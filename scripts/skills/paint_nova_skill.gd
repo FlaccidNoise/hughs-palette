@@ -27,4 +27,4 @@ func activate(owner_node: CharacterBody3D, _target_pos: Vector3) -> void:
 			continue
 		var dist := origin.distance_to(enemy.global_position)
 		if dist <= nova_radius and enemy.has_method("take_damage"):
-			enemy.take_damage(nova_damage * owner_node.damage_multiplier)
+			enemy.take_damage(nova_damage * owner_node.get_stat(&"damage"))

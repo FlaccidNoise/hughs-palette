@@ -24,4 +24,4 @@ func activate(owner_node: CharacterBody3D, _target_pos: Vector3) -> void:
 		if not is_instance_valid(enemy) or not enemy is Node3D:
 			continue
 		if origin.distance_to(enemy.global_position) <= BLAST_RANGE and enemy.has_method("take_damage"):
-			enemy.take_damage(BLAST_DAMAGE * owner_node.damage_multiplier)
+			enemy.take_damage(BLAST_DAMAGE * owner_node.get_stat(&"damage"))

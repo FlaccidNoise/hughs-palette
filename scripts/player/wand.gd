@@ -23,7 +23,7 @@ func _physics_process(delta: float) -> void:
 	var target := _find_nearest_enemy()
 	if target:
 		_fire_at(target)
-		_fire_timer = 1.0 / (fire_rate * _player.attack_speed_multiplier)
+		_fire_timer = 1.0 / (fire_rate * _player.get_stat(&"attack_speed"))
 
 
 func _find_nearest_enemy() -> Node3D:
@@ -55,4 +55,4 @@ func _fire_at(target: Node3D) -> void:
 	direction = direction.normalized()
 
 	if projectile.has_method("setup"):
-		projectile.setup(direction, _player.damage_multiplier)
+		projectile.setup(direction, _player.get_stat(&"damage"))

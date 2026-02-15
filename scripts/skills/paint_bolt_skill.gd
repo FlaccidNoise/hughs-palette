@@ -20,4 +20,4 @@ func activate(owner_node: CharacterBody3D, target_pos: Vector3) -> void:
 	direction = direction.normalized()
 
 	if projectile.has_method("setup"):
-		projectile.setup(direction, owner_node.damage_multiplier)
+		projectile.setup(direction, owner_node.get_stat(&"damage"))
