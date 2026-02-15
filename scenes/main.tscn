@@ -26,8 +26,8 @@ script = ExtResource("8_main")
 script = ExtResource("13_levelbuilder")
 
 [node name="PaintDecal" type="Decal" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15, 0)
-size = Vector3(50, 30, 50)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+size = Vector3(50, 5, 50)
 albedo_mix = 1.0
 upper_fade = 0.0
 lower_fade = 0.0

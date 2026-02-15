@@ -28,8 +28,8 @@ func _ready() -> void:
 	var ws := level_builder.get_world_size()
 	var center := Vector2(bounds.position.x + bounds.size.x * 0.5, bounds.position.z + bounds.size.z * 0.5)
 	PaintManager.set_world_bounds(center, ws)
-	$PaintDecal.size = Vector3(ws, 30, ws)
-	$PaintDecal.global_position = Vector3(center.x, 15, center.y)
+	$PaintDecal.size = Vector3(ws, 5, ws)
+	$PaintDecal.global_position = Vector3(center.x, 2.5, center.y)
 
 	# Move player to spawn
 	player.global_position = level_builder.get_player_spawn()

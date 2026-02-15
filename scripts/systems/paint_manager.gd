@@ -17,6 +17,7 @@ var world_center := Vector2.ZERO
 var paint_image: Image
 var paint_texture: ImageTexture
 var _dirty: bool = false
+var texture_updated_this_frame: bool = false
 var _decay_timer: float = 0.0
 var _decay_band: int = 0
 
@@ -95,6 +96,7 @@ func splatter(world_pos: Vector3, color: Color, radius: float) -> void:
 
 
 func _process(delta: float) -> void:
+	texture_updated_this_frame = false
 	_decay_timer -= delta
 	if _decay_timer <= 0.0:
 		_decay_timer = DECAY_INTERVAL
@@ -103,6 +105,7 @@ func _process(delta: float) -> void:
 	if _dirty:
 		paint_texture.update(paint_image)
 		_dirty = false
+		texture_updated_this_frame = true
 
 
 func _decay_band_pass() -> void:

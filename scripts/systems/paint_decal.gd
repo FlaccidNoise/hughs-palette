@@ -11,3 +11,6 @@ func _process(_delta: float) -> void:
 	if tex != _current_tex:
 		texture_albedo = tex
 		_current_tex = tex
+	elif PaintManager.texture_updated_this_frame:
+		texture_albedo = null
+		texture_albedo = tex
