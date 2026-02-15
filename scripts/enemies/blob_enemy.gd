@@ -10,6 +10,15 @@ var _target: CharacterBody3D
 var _damage_timer: float = 0.0
 var _dying: bool = false
 var _death_tween: Tween
+var _paint_speed_multiplier: float = 1.0
+var _paint_dot_timer: float = 0.0
+
+# Paint debuff constants
+const BLUE_SLOW_MULTIPLIER := 0.5
+const PURPLE_DOT_DPS := 3.0
+const PAINT_SAMPLE_INTERVAL := 0.2
+const MIN_PAINT_ALPHA := 0.2
+const COLOR_THRESHOLD := 0.3
 
 signal enemy_died(enemy: CharacterBody3D)
 
@@ -32,11 +41,37 @@ func _physics_process(delta: float) -> void:
 	if _dying or not _target or not is_instance_valid(_target):
 		return
 
+	_check_paint_debuffs(delta)
+
 	# Chase player
 	var direction := (_target.global_position - global_position).normalized()
 	direction.y = 0.0
-	velocity = direction * move_speed
+	velocity = direction * move_speed * _paint_speed_multiplier
 	move_and_slide()
+
+
+func _check_paint_debuffs(delta: float) -> void:
+	_paint_speed_multiplier = 1.0
+
+	if not PaintManager:
+		return
+
+	var color := PaintManager.get_color_at_world_pos(global_position)
+	if color.a < MIN_PAINT_ALPHA:
+		return
+
+	# Blue paint = slow
+	var is_blue := color.b > COLOR_THRESHOLD and color.b > color.r * 2.0 and color.b > color.g * 2.0
+	if is_blue:
+		_paint_speed_multiplier = BLUE_SLOW_MULTIPLIER
+
+	# Purple paint = damage over time
+	var is_purple := color.r > COLOR_THRESHOLD and color.b > COLOR_THRESHOLD and color.g < COLOR_THRESHOLD
+	if is_purple:
+		_paint_dot_timer -= delta
+		if _paint_dot_timer <= 0.0:
+			take_damage(PURPLE_DOT_DPS * PAINT_SAMPLE_INTERVAL)
+			_paint_dot_timer = PAINT_SAMPLE_INTERVAL
 
 
 func take_damage(amount: float) -> void:

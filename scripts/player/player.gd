@@ -14,6 +14,8 @@ const ISO_SIN := sin(ISO_ANGLE)
 var max_hp: float = 100.0
 var hp: float = 100.0
 var damage_multiplier: float = 1.0
+var speed_multiplier: float = 1.0
+var attack_speed_multiplier: float = 1.0
 var is_dead: bool = false
 
 var _dash_timer: float = 0.0
@@ -50,7 +52,7 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length_squared() > 0.01:
 		_last_move_direction = move_dir.normalized()
 
-	velocity = move_dir * move_speed
+	velocity = move_dir * move_speed * speed_multiplier
 	move_and_slide()
 
 	if Input.is_action_just_pressed("dash"):
@@ -79,3 +81,10 @@ func take_damage(amount: float) -> void:
 	if hp <= 0.0:
 		is_dead = true
 		player_died.emit()
+
+
+func heal(amount: float) -> void:
+	if is_dead:
+		return
+	hp = min(max_hp, hp + amount)
+	health_changed.emit(hp, max_hp)
