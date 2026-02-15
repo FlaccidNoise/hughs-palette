@@ -6,7 +6,6 @@ extends Node
 ## gameplay queries and rendering.
 
 const PAINT_RESOLUTION := 1024
-const DECAY_INTERVAL := 0.25
 
 # --- Color identification ---
 const COLOR_THRESHOLD := 0.3
@@ -36,9 +35,6 @@ static func identify_color(color: Color) -> PaintColor:
 
 func identify_color_at_world_pos(world_pos: Vector3) -> PaintColor:
 	return PaintManager.identify_color(get_color_at_world_pos(world_pos))
-const DECAY_AMOUNT := 0.013  # ~20s full-to-zero (1.0 / (4 bands * 20s / 0.25s))
-const BAND_COUNT := 4
-const BAND_HEIGHT := PAINT_RESOLUTION / BAND_COUNT
 
 var world_size := 50.0
 var world_center := Vector2.ZERO
@@ -47,8 +43,6 @@ var paint_image: Image
 var paint_texture: ImageTexture
 var _dirty: bool = false
 var texture_updated_this_frame: bool = false
-var _decay_timer: float = 0.0
-var _decay_band: int = 0
 
 
 func _ready() -> void:
@@ -124,36 +118,12 @@ func splatter(world_pos: Vector3, color: Color, radius: float) -> void:
 	_dirty = true
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	texture_updated_this_frame = false
-	_decay_timer -= delta
-	if _decay_timer <= 0.0:
-		_decay_timer = DECAY_INTERVAL
-		_decay_band_pass()
-
 	if _dirty:
 		paint_texture.update(paint_image)
 		_dirty = false
 		texture_updated_this_frame = true
-
-
-func _decay_band_pass() -> void:
-	var y_start := _decay_band * BAND_HEIGHT
-	var y_end := y_start + BAND_HEIGHT
-	var changed := false
-
-	for y in range(y_start, y_end):
-		for x in range(PAINT_RESOLUTION):
-			var c := paint_image.get_pixel(x, y)
-			if c.a > 0.0:
-				c.a = maxf(c.a - DECAY_AMOUNT, 0.0)
-				paint_image.set_pixel(x, y, c)
-				changed = true
-
-	if changed:
-		_dirty = true
-
-	_decay_band = (_decay_band + 1) % BAND_COUNT
 
 
 ## Write a circle with smooth organic edge wobble to the paint image.
