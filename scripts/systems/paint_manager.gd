@@ -122,20 +122,21 @@ func _decay_band_pass() -> void:
 	_decay_band = (_decay_band + 1) % BAND_COUNT
 
 
-## Write a circle with organic edge wobble to the paint image.
+## Write a circle with smooth organic edge wobble to the paint image.
 func _stamp_circle(center: Vector2, radius: float, color: Color) -> void:
 	if radius < 0.5:
 		return
-	var min_x := maxi(int(center.x - radius - 2), 0)
-	var max_x := mini(int(center.x + radius + 2), PAINT_RESOLUTION - 1)
-	var min_y := maxi(int(center.y - radius - 2), 0)
-	var max_y := mini(int(center.y + radius + 2), PAINT_RESOLUTION - 1)
+	var margin := radius * 0.3
+	var min_x := maxi(int(center.x - radius - margin), 0)
+	var max_x := mini(int(center.x + radius + margin), PAINT_RESOLUTION - 1)
+	var min_y := maxi(int(center.y - radius - margin), 0)
+	var max_y := mini(int(center.y + radius + margin), PAINT_RESOLUTION - 1)
 
-	# Random edge wobbles for organic shape
-	var wobble_count := 6
+	# More control points with smooth interpolation for organic shape
+	var wobble_count := 12
 	var wobble_offsets: Array[float] = []
 	for i in wobble_count:
-		wobble_offsets.append(randf_range(-0.25, 0.25))
+		wobble_offsets.append(randf_range(-0.18, 0.18))
 
 	for y in range(min_y, max_y + 1):
 		for x in range(min_x, max_x + 1):
@@ -143,8 +144,15 @@ func _stamp_circle(center: Vector2, radius: float, color: Color) -> void:
 			var dy := float(y) - center.y
 			var dist := sqrt(dx * dx + dy * dy)
 			var angle := atan2(dy, dx)
-			var wobble_idx := int((angle + PI) / TAU * wobble_count) % wobble_count
-			var effective_radius := radius * (1.0 + wobble_offsets[wobble_idx])
+
+			# Cosine interpolation between wobble points for smooth edges
+			var t_angle := (angle + PI) / TAU * wobble_count
+			var idx_lo := int(t_angle) % wobble_count
+			var idx_hi := (idx_lo + 1) % wobble_count
+			var blend_t := fmod(t_angle, 1.0)
+			var smooth := (1.0 - cos(blend_t * PI)) * 0.5
+			var wobble := wobble_offsets[idx_lo] * (1.0 - smooth) + wobble_offsets[idx_hi] * smooth
+			var effective_radius := radius * (1.0 + wobble)
 
 			if dist <= effective_radius:
 				var t: float = clampf(dist / effective_radius, 0.0, 1.0)

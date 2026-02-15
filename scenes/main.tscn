@@ -21,7 +21,6 @@ shader_parameter/grayscale_strength = 0.95
 size = Vector2(2, 2)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_paint"]
-render_priority = 1
 shader = ExtResource("11_paintshader")
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_paint"]
