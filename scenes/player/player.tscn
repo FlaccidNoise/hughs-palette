@@ -1,12 +1,9 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/wand.gd" id="2_wand"]
 [ext_resource type="PackedScene" path="res://scenes/spells/red_projectile.tscn" id="3_projectile"]
 [ext_resource type="Script" path="res://scripts/player/skill_manager.gd" id="4_skillmgr"]
-[ext_resource type="Script" path="res://scripts/spells/spell_caster.gd" id="5_spellcaster"]
-[ext_resource type="PackedScene" path="res://scenes/spells/blue_projectile.tscn" id="6_blue"]
-[ext_resource type="PackedScene" path="res://scenes/spells/purple_projectile.tscn" id="7_purple"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 radius = 0.4
@@ -36,11 +33,6 @@ shape = SubResource("CapsuleShape3D_body")
 [node name="Wand" type="Node3D" parent="."]
 script = ExtResource("2_wand")
 projectile_scene = ExtResource("3_projectile")
-
-[node name="SpellCaster" type="Node3D" parent="."]
-script = ExtResource("5_spellcaster")
-blue_projectile_scene = ExtResource("6_blue")
-purple_projectile_scene = ExtResource("7_purple")
 
 [node name="SkillManager" type="Node" parent="."]
 script = ExtResource("4_skillmgr")

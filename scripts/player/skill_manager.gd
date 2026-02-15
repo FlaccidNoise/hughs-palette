@@ -12,16 +12,18 @@ var cooldown_timers: PackedFloat64Array = []
 var _player: CharacterBody3D
 var _camera: Camera3D
 
+signal loadout_changed
+
 
 func _ready() -> void:
 	_player = get_parent() as CharacterBody3D
 
 	# Initialize with default skills
 	skills.resize(SLOT_COUNT)
-	skills[0] = PaintBoltSkill.new()
-	skills[1] = PaintNovaSkill.new()
-	skills[2] = PaintShieldSkill.new()
-	skills[3] = PaintTrailSkill.new()
+	skills[0] = PaintBoltSkill.new()    # LMB — fast red bolt
+	skills[1] = BlueBoltSkill.new()     # RMB — blue slow bolt
+	skills[2] = PaintNovaSkill.new()    # Q   — blue AoE
+	skills[3] = OrangeBlastSkill.new()  # E   — orange AoE + damage
 
 	cooldown_timers.resize(SLOT_COUNT)
 	cooldown_timers.fill(0.0)
@@ -40,6 +42,13 @@ func _process(delta: float) -> void:
 	for i in SLOT_COUNT:
 		if Input.is_action_just_pressed(SKILL_ACTIONS[i]):
 			_try_activate(i)
+
+
+func set_loadout(new_skills: Array[Skill]) -> void:
+	for i in SLOT_COUNT:
+		skills[i] = new_skills[i] if i < new_skills.size() else null
+	cooldown_timers.fill(0.0)
+	loadout_changed.emit()
 
 
 func _try_activate(slot: int) -> void:

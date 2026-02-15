@@ -15,6 +15,8 @@ func _ready() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		_skill_manager = player.get_node_or_null("SkillManager")
+		if _skill_manager and _skill_manager.has_signal("loadout_changed"):
+			_skill_manager.loadout_changed.connect(_setup_slots)
 
 	# Gather slot panels (children of this HBox)
 	for child in get_children():
