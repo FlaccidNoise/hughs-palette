@@ -1,8 +1,13 @@
 extends Decal
 
 ## Projects the paint texture onto all 3D geometry from above.
-## The texture is set once — PaintManager updates it in-place via
-## ImageTexture.update(), so the Decal sees changes automatically.
+## Syncs the texture reference each frame because PaintManager may
+## recreate it (e.g. when set_world_size() is called during level load).
 
-func _ready() -> void:
-	texture_albedo = PaintManager.get_paint_texture()
+var _current_tex: ImageTexture
+
+func _process(_delta: float) -> void:
+	var tex := PaintManager.get_paint_texture()
+	if tex != _current_tex:
+		texture_albedo = tex
+		_current_tex = tex

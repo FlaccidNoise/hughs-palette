@@ -21,12 +21,12 @@ func _ready() -> void:
 	damage_area.body_exited.connect(_on_damage_area_body_exited)
 
 	# Load level
-	level_builder.build_from_file("res://data/levels/test_dungeon.json")
+	level_builder.build_from_file("res://data/levels/level_01_sunken_gallery.json")
 
-	# Resize paint plane to computed world bounds
+	# Resize paint decal to computed world bounds
 	var ws := level_builder.get_world_size()
 	PaintManager.set_world_size(ws)
-	($PaintGroundPlane.mesh as PlaneMesh).size = Vector2(ws, ws)
+	$PaintDecal.size = Vector3(ws, 30, ws)
 
 	# Move player to spawn
 	player.global_position = level_builder.get_player_spawn()
