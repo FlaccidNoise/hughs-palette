@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/ranged_enemy.gd" id="1_ranged"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ranged"]
+radius = 0.3
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_ranged"]
+albedo_color = Color(0.15, 0.6, 0.3, 1)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ranged"]
+radius = 0.3
+height = 1.0
+
+[node name="RangedEnemy" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_ranged")
+
+[node name="RangedMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("CapsuleMesh_ranged")
+surface_material_override/0 = SubResource("Mat_ranged")
+
+[node name="Collider" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CapsuleShape3D_ranged")

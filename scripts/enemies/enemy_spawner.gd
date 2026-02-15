@@ -1,12 +1,14 @@
 extends Node3D
 
 @export var enemy_scene: PackedScene
+@export var ranged_enemy_scene: PackedScene
 @export var initial_spawn_interval: float = 3.0
 @export var min_spawn_interval: float = 0.5
-@export var spawn_acceleration: float = 0.95  # multiplier per spawn
+@export var spawn_acceleration: float = 0.95
 @export var min_spawn_distance: float = 12.0
 @export var max_spawn_distance: float = 20.0
 @export var max_enemies: int = 30
+@export var ranged_spawn_chance: float = 0.35  # 35% chance for ranged
 
 var _spawn_timer: float = 0.0
 var _current_interval: float
@@ -16,7 +18,7 @@ var _active_enemies: int = 0
 
 func _ready() -> void:
 	_current_interval = initial_spawn_interval
-	_spawn_timer = 5.0  # Grace period at start
+	_spawn_timer = 5.0
 	await get_tree().process_frame
 	var players := get_tree().get_nodes_in_group("player")
 	if players.size() > 0:
@@ -37,13 +39,18 @@ func _process(delta: float) -> void:
 
 
 func _spawn_enemy() -> void:
-	if not enemy_scene:
+	var scene: PackedScene
+	if ranged_enemy_scene and randf() < ranged_spawn_chance:
+		scene = ranged_enemy_scene
+	else:
+		scene = enemy_scene
+
+	if not scene:
 		return
 
-	var enemy := enemy_scene.instantiate() as CharacterBody3D
+	var enemy := scene.instantiate() as CharacterBody3D
 	get_tree().current_scene.add_child(enemy)
 
-	# Spawn in a donut around the player
 	var angle := randf() * TAU
 	var dist := randf_range(min_spawn_distance, max_spawn_distance)
 	var spawn_pos := _player.global_position + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)

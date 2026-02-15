@@ -1,10 +1,11 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="3_camrig"]
 [ext_resource type="Script" path="res://scripts/enemies/enemy_spawner.gd" id="4_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/blob_enemy.tscn" id="5_blob"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="10_ranged"]
 [ext_resource type="Shader" path="res://shaders/post_process_grayscale.gdshader" id="6_shader"]
 [ext_resource type="Script" path="res://scripts/systems/post_process_feeder.gd" id="7_feeder"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="8_main"]
@@ -48,6 +49,7 @@ shadow_enabled = true
 [node name="EnemySpawner" type="Node3D" parent="."]
 script = ExtResource("4_spawner")
 enemy_scene = ExtResource("5_blob")
+ranged_enemy_scene = ExtResource("10_ranged")
 
 [node name="PostProcessQuad" type="MeshInstance3D" parent="CameraRig/Camera3D"]
 extra_cull_margin = 16384.0
