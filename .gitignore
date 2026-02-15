@@ -1,0 +1,8 @@
+# Godot generated
+.godot/
+
+# Screenshots and logs
+screenshot.png
+godot.log
+godot_stdout.log
+godot_stderr.log

@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/blob_enemy.gd" id="1_blob"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_blob"]
+radius = 0.5
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_blob"]
+albedo_color = Color(0.6, 0.15, 0.5, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_blob"]
+radius = 0.5
+
+[node name="BlobEnemy" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_blob")
+
+[node name="BlobMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("SphereMesh_blob")
+surface_material_override/0 = SubResource("Mat_blob")
+
+[node name="Collider" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("SphereShape3D_blob")
