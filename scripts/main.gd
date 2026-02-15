@@ -67,10 +67,7 @@ func _on_player_died() -> void:
 
 
 func _update_buff_indicator() -> void:
-	if player.damage_multiplier > 1.0:
-		buff_indicator.text = "DAMAGE x%.0f" % player.damage_multiplier
-		buff_indicator.add_theme_color_override("font_color", Color(1, 0.3, 0.3))
-	elif player.speed_multiplier > 1.0:
+	if player.speed_multiplier > 1.0:
 		buff_indicator.text = "SPEED x%.1f" % player.speed_multiplier
 		buff_indicator.add_theme_color_override("font_color", Color(0.95, 0.85, 0.1))
 	elif player.attack_speed_multiplier > 1.0:

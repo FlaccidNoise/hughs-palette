@@ -18,7 +18,7 @@ func activate(owner_node: CharacterBody3D, _target_pos: Vector3) -> void:
 
 	# Stamp blue paint at player position
 	if PaintManager:
-		PaintManager.stamp(origin, paint_color, paint_radius)
+		PaintManager.splatter(origin, paint_color, paint_radius)
 
 	# Damage all enemies within nova_radius
 	var enemies := owner_node.get_tree().get_nodes_in_group("enemies")

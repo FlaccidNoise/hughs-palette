@@ -15,7 +15,6 @@ const COLOR_THRESHOLD := 0.3  # Minimum channel value to count
 
 # Buff values
 const BASE_DAMAGE_MULTIPLIER := 1.0
-const RED_DAMAGE_MULTIPLIER := 2.0
 const BASE_SPEED_MULTIPLIER := 1.0
 const YELLOW_SPEED_MULTIPLIER := 1.5
 const BASE_ATTACK_SPEED := 1.0
@@ -69,11 +68,9 @@ func _update_buffs(effective_delta: float) -> void:
 		_player.speed_multiplier = YELLOW_SPEED_MULTIPLIER
 	elif is_orange:
 		_player.attack_speed_multiplier = ORANGE_ATTACK_SPEED
-	elif is_red:
-		_player.damage_multiplier = RED_DAMAGE_MULTIPLIER
 	elif is_green:
 		_player.heal(GREEN_HEAL_PER_SEC * effective_delta)
-	# Blue and purple affect enemies, not player — handled in blob_enemy.gd
+	# Red, blue, and purple affect enemies, not player — handled in enemy scripts
 
 
 func _reset_buffs() -> void:
