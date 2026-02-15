@@ -7,6 +7,35 @@ extends Node
 
 const PAINT_RESOLUTION := 1024
 const DECAY_INTERVAL := 0.25
+
+# --- Color identification ---
+const COLOR_THRESHOLD := 0.3
+const COLOR_DOMINANCE := 2.0
+const MIN_PAINT_ALPHA := 0.2
+
+enum PaintColor { NONE, RED, GREEN, BLUE, YELLOW, PURPLE, ORANGE }
+
+static func identify_color(color: Color) -> PaintColor:
+	if color.a < MIN_PAINT_ALPHA:
+		return PaintColor.NONE
+	# Compound colors first (require multiple channels high)
+	if color.r > COLOR_THRESHOLD and color.g > COLOR_THRESHOLD and color.b < COLOR_THRESHOLD:
+		if color.g < color.r and color.b < 0.2:
+			return PaintColor.ORANGE
+		return PaintColor.YELLOW
+	if color.r > COLOR_THRESHOLD and color.b > COLOR_THRESHOLD and color.g < COLOR_THRESHOLD:
+		return PaintColor.PURPLE
+	# Single-channel dominant
+	if color.r > COLOR_THRESHOLD and color.r > color.g * COLOR_DOMINANCE and color.r > color.b * COLOR_DOMINANCE:
+		return PaintColor.RED
+	if color.g > COLOR_THRESHOLD and color.g > color.r * COLOR_DOMINANCE and color.g > color.b * COLOR_DOMINANCE:
+		return PaintColor.GREEN
+	if color.b > COLOR_THRESHOLD and color.b > color.r * COLOR_DOMINANCE and color.b > color.g * COLOR_DOMINANCE:
+		return PaintColor.BLUE
+	return PaintColor.NONE
+
+func identify_color_at_world_pos(world_pos: Vector3) -> PaintColor:
+	return PaintManager.identify_color(get_color_at_world_pos(world_pos))
 const DECAY_AMOUNT := 0.013  # ~20s full-to-zero (1.0 / (4 bands * 20s / 0.25s))
 const BAND_COUNT := 4
 const BAND_HEIGHT := PAINT_RESOLUTION / BAND_COUNT
