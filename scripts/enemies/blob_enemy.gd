@@ -26,9 +26,18 @@ var _paint_dot_timer: float = 0.0
 # Paint debuff constants
 const BLUE_SLOW_MULTIPLIER := 0.5
 const PURPLE_DOT_DPS := 3.0
+const RED_DOT_DPS := 5.0
 const PAINT_SAMPLE_INTERVAL := 0.2
 const MIN_PAINT_ALPHA := 0.2
 const COLOR_THRESHOLD := 0.3
+
+# Direct projectile debuffs
+const DIRECT_SLOW_DURATION := 3.0
+const DIRECT_DOT_DURATION := 5.0
+const DIRECT_DOT_DPS := 3.0
+
+var _direct_slow_timer: float = 0.0
+var _direct_dot_timer: float = 0.0
 
 signal enemy_died(enemy: CharacterBody3D)
 
@@ -63,8 +72,26 @@ func _physics_process(delta: float) -> void:
 			_do_cooldown(delta)
 
 
+func apply_slow() -> void:
+	_direct_slow_timer = DIRECT_SLOW_DURATION
+
+
+func apply_dot() -> void:
+	_direct_dot_timer = DIRECT_DOT_DURATION
+
+
 func _check_paint_debuffs(delta: float) -> void:
 	_paint_speed_multiplier = 1.0
+
+	# Direct projectile slow
+	if _direct_slow_timer > 0.0:
+		_direct_slow_timer -= delta
+		_paint_speed_multiplier = BLUE_SLOW_MULTIPLIER
+
+	# Direct projectile DoT
+	if _direct_dot_timer > 0.0:
+		_direct_dot_timer -= delta
+		take_damage(DIRECT_DOT_DPS * delta)
 
 	if not PaintManager:
 		return
@@ -85,6 +112,11 @@ func _check_paint_debuffs(delta: float) -> void:
 		if _paint_dot_timer <= 0.0:
 			take_damage(PURPLE_DOT_DPS * PAINT_SAMPLE_INTERVAL)
 			_paint_dot_timer = PAINT_SAMPLE_INTERVAL
+
+	# Red paint = damage over time
+	var is_red := color.r > COLOR_THRESHOLD and color.r > color.g * 2.0 and color.r > color.b * 2.0
+	if is_red:
+		take_damage(RED_DOT_DPS * delta)
 
 
 func _do_approach(_delta: float) -> void:

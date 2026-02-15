@@ -6,6 +6,7 @@ extends Area3D
 
 var _direction := Vector3.FORWARD
 var _age: float = 0.0
+var _hit: bool = false
 
 
 func setup(direction: Vector3) -> void:
@@ -17,13 +18,31 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _hit:
+		return
+
 	global_position += _direction * speed * delta
+
 	_age += delta
 	if _age >= lifetime:
 		queue_free()
+		return
+
+	for body in get_overlapping_bodies():
+		_handle_hit(body)
+		return
 
 
 func _on_body_entered(body: Node3D) -> void:
+	_handle_hit(body)
+
+
+func _handle_hit(body: Node3D) -> void:
+	if _hit:
+		return
+	_hit = true
+
 	if body.is_in_group("player") and body.has_method("take_damage"):
 		body.take_damage(damage)
+
 	queue_free()

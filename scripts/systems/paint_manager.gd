@@ -7,10 +7,16 @@ extends Node
 
 const PAINT_RESOLUTION := 1024
 const WORLD_SIZE := 50.0  # Must match arena floor size
+const DECAY_INTERVAL := 0.25
+const DECAY_AMOUNT := 0.013  # ~20s full-to-zero (1.0 / (4 bands * 20s / 0.25s))
+const BAND_COUNT := 4
+const BAND_HEIGHT := PAINT_RESOLUTION / BAND_COUNT
 
 var paint_image: Image
 var paint_texture: ImageTexture
 var _dirty: bool = false
+var _decay_timer: float = 0.0
+var _decay_band: int = 0
 
 
 func _ready() -> void:
@@ -38,41 +44,115 @@ func world_to_pixel(world_pos: Vector3) -> Vector2i:
 	return Vector2i(px, py)
 
 
-## Stamp a paint circle at the given world position.
+## Simple stamp — single circle. Use splatter() for explosive impact feel.
 func stamp(world_pos: Vector3, color: Color, radius: float) -> void:
 	var uv := world_to_uv(world_pos)
 	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0:
 		return
-
 	var pixel_pos := Vector2(uv.x * PAINT_RESOLUTION, uv.y * PAINT_RESOLUTION)
 	var pixel_radius := (radius / WORLD_SIZE) * PAINT_RESOLUTION
-
-	_stamp_image(pixel_pos, pixel_radius, color)
+	_stamp_circle(pixel_pos, pixel_radius, color)
 	_dirty = true
 
 
-func _process(_delta: float) -> void:
+## Explosive paint splatter — center blob + satellite splashes.
+func splatter(world_pos: Vector3, color: Color, radius: float) -> void:
+	var uv := world_to_uv(world_pos)
+	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0:
+		return
+
+	var center := Vector2(uv.x * PAINT_RESOLUTION, uv.y * PAINT_RESOLUTION)
+	var base_radius := (radius / WORLD_SIZE) * PAINT_RESOLUTION
+
+	# Main center blob
+	_stamp_circle(center, base_radius, color)
+
+	# Satellite splashes flung outward
+	var num_satellites := randi_range(5, 8)
+	for i in num_satellites:
+		var angle := randf() * TAU
+		var dist := base_radius * randf_range(0.6, 1.8)
+		var sat_center := center + Vector2(cos(angle), sin(angle)) * dist
+		var sat_radius := base_radius * randf_range(0.15, 0.45)
+		var sat_color := color
+		sat_color.r = clampf(color.r + randf_range(-0.08, 0.08), 0.0, 1.0)
+		sat_color.g = clampf(color.g + randf_range(-0.08, 0.08), 0.0, 1.0)
+		sat_color.b = clampf(color.b + randf_range(-0.08, 0.08), 0.0, 1.0)
+		_stamp_circle(sat_center, sat_radius, sat_color)
+
+	# Tiny droplets flung further
+	var num_droplets := randi_range(3, 6)
+	for i in num_droplets:
+		var angle := randf() * TAU
+		var dist := base_radius * randf_range(1.5, 2.8)
+		var drop_center := center + Vector2(cos(angle), sin(angle)) * dist
+		var drop_radius := base_radius * randf_range(0.06, 0.15)
+		_stamp_circle(drop_center, drop_radius, color)
+
+	_dirty = true
+
+
+func _process(delta: float) -> void:
+	_decay_timer -= delta
+	if _decay_timer <= 0.0:
+		_decay_timer = DECAY_INTERVAL
+		_decay_band_pass()
+
 	if _dirty:
 		paint_texture.update(paint_image)
 		_dirty = false
 
 
-## Write a soft circle to the paint image.
-func _stamp_image(center: Vector2, radius: float, color: Color) -> void:
-	var min_x := maxi(int(center.x - radius), 0)
-	var max_x := mini(int(center.x + radius), PAINT_RESOLUTION - 1)
-	var min_y := maxi(int(center.y - radius), 0)
-	var max_y := mini(int(center.y + radius), PAINT_RESOLUTION - 1)
+func _decay_band_pass() -> void:
+	var y_start := _decay_band * BAND_HEIGHT
+	var y_end := y_start + BAND_HEIGHT
+	var changed := false
+
+	for y in range(y_start, y_end):
+		for x in range(PAINT_RESOLUTION):
+			var c := paint_image.get_pixel(x, y)
+			if c.a > 0.0:
+				c.a = maxf(c.a - DECAY_AMOUNT, 0.0)
+				paint_image.set_pixel(x, y, c)
+				changed = true
+
+	if changed:
+		_dirty = true
+
+	_decay_band = (_decay_band + 1) % BAND_COUNT
+
+
+## Write a circle with organic edge wobble to the paint image.
+func _stamp_circle(center: Vector2, radius: float, color: Color) -> void:
+	if radius < 0.5:
+		return
+	var min_x := maxi(int(center.x - radius - 2), 0)
+	var max_x := mini(int(center.x + radius + 2), PAINT_RESOLUTION - 1)
+	var min_y := maxi(int(center.y - radius - 2), 0)
+	var max_y := mini(int(center.y + radius + 2), PAINT_RESOLUTION - 1)
+
+	# Random edge wobbles for organic shape
+	var wobble_count := 6
+	var wobble_offsets: Array[float] = []
+	for i in wobble_count:
+		wobble_offsets.append(randf_range(-0.25, 0.25))
 
 	for y in range(min_y, max_y + 1):
 		for x in range(min_x, max_x + 1):
-			var dist := Vector2(x, y).distance_to(center)
-			if dist <= radius:
-				var alpha: float = clampf(1.0 - (dist / radius), 0.0, 1.0)
-				alpha = alpha * alpha
+			var dx := float(x) - center.x
+			var dy := float(y) - center.y
+			var dist := sqrt(dx * dx + dy * dy)
+			var angle := atan2(dy, dx)
+			var wobble_idx := int((angle + PI) / TAU * wobble_count) % wobble_count
+			var effective_radius := radius * (1.0 + wobble_offsets[wobble_idx])
+
+			if dist <= effective_radius:
+				var t: float = clampf(dist / effective_radius, 0.0, 1.0)
+				# Cubic falloff — hard center, soft edges
+				var alpha: float = (1.0 - t * t * t) * color.a
 				var existing := paint_image.get_pixel(x, y)
 				var blended := existing.lerp(color, alpha)
-				blended.a = max(existing.a, alpha * color.a)
+				blended.a = maxf(existing.a, alpha)
 				paint_image.set_pixel(x, y, blended)
 
 

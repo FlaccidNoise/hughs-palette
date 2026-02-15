@@ -18,7 +18,7 @@ var _active_enemies: int = 0
 
 func _ready() -> void:
 	_current_interval = initial_spawn_interval
-	_spawn_timer = 5.0
+	_spawn_timer = 3.0
 	await get_tree().process_frame
 	var players := get_tree().get_nodes_in_group("player")
 	if players.size() > 0:

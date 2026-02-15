@@ -72,14 +72,14 @@ func _process(delta: float) -> void:
 func _cast_yellow() -> void:
 	if _cooldowns["yellow"] > 0.0:
 		return
-	PaintManager.stamp(_player.global_position, YELLOW_COLOR, YELLOW_RADIUS)
+	PaintManager.splatter(_player.global_position, YELLOW_COLOR, YELLOW_RADIUS)
 	_cooldowns["yellow"] = YELLOW_COOLDOWN
 
 
 func _cast_green() -> void:
 	if _cooldowns["green"] > 0.0:
 		return
-	PaintManager.stamp(_player.global_position, GREEN_COLOR, GREEN_RADIUS)
+	PaintManager.splatter(_player.global_position, GREEN_COLOR, GREEN_RADIUS)
 	_cooldowns["green"] = GREEN_COOLDOWN
 
 
@@ -118,7 +118,7 @@ func _cast_purple() -> void:
 func _cast_orange() -> void:
 	if _cooldowns["orange"] > 0.0:
 		return
-	PaintManager.stamp(_player.global_position, ORANGE_COLOR, ORANGE_RADIUS)
+	PaintManager.splatter(_player.global_position, ORANGE_COLOR, ORANGE_RADIUS)
 	var enemies := get_tree().get_nodes_in_group("enemies")
 	for enemy: Node3D in enemies:
 		if _player.global_position.distance_to(enemy.global_position) <= ORANGE_DAMAGE_RANGE:

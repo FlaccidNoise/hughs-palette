@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -10,21 +10,33 @@
 [ext_resource type="Script" path="res://scripts/systems/post_process_feeder.gd" id="7_feeder"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="8_main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_bar.tscn" id="9_skillbar"]
+[ext_resource type="Shader" path="res://shaders/paint_ground.gdshader" id="11_paintshader"]
+[ext_resource type="Script" path="res://scripts/systems/paint_ground_plane.gd" id="12_paintplane"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pp"]
 shader = ExtResource("6_shader")
-shader_parameter/world_size = 50.0
-shader_parameter/grayscale_strength = 1.0
-shader_parameter/paint_blend_sharpness = 3.0
-shader_parameter/debug_mode = 0
+shader_parameter/grayscale_strength = 0.95
 
 [sub_resource type="QuadMesh" id="QuadMesh_pp"]
 size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_paint"]
+render_priority = -1
+shader = ExtResource("11_paintshader")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_paint"]
+size = Vector2(50, 50)
 
 [node name="Main" type="Node3D"]
 script = ExtResource("8_main")
 
 [node name="Arena" parent="." instance=ExtResource("1_arena")]
+
+[node name="PaintGroundPlane" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("PlaneMesh_paint")
+material_override = SubResource("ShaderMaterial_paint")
+script = ExtResource("12_paintplane")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

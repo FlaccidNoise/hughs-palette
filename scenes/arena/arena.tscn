@@ -4,7 +4,7 @@
 size = Vector2(50, 50)
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
-albedo_color = Color(0.45, 0.55, 0.45, 1)
+albedo_color = Color(0.5, 0.5, 0.5, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(50, 0.1, 50)
@@ -13,7 +13,7 @@ size = Vector3(50, 0.1, 50)
 size = Vector3(3, 2, 3)
 
 [sub_resource type="StandardMaterial3D" id="Mat_obs"]
-albedo_color = Color(0.5, 0.5, 0.55, 1)
+albedo_color = Color(0.55, 0.55, 0.55, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_obs1"]
 size = Vector3(3, 2, 3)
