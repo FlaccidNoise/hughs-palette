@@ -27,12 +27,6 @@ func _process(delta: float) -> void:
 		get_tree().reload_current_scene()
 
 
-func _physics_process(_delta: float) -> void:
-	# Debug: spacebar stamps paint at player position
-	if Input.is_action_just_pressed("debug_paint") and not player.is_dead:
-		PaintManager.stamp(player.global_position, Color(0.9, 0.1, 0.1, 1.0), 2.0)
-
-
 func _process_contact_damage(delta: float) -> void:
 	if player.is_dead:
 		return

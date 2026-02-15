@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="1_arena"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -8,6 +8,7 @@
 [ext_resource type="Shader" path="res://shaders/post_process_grayscale.gdshader" id="6_shader"]
 [ext_resource type="Script" path="res://scripts/systems/post_process_feeder.gd" id="7_feeder"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="8_main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/skill_bar.tscn" id="9_skillbar"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pp"]
 shader = ExtResource("6_shader")
@@ -79,6 +80,8 @@ offset_top = 62.0
 offset_right = 220.0
 offset_bottom = 82.0
 text = ""
+
+[node name="SkillBar" parent="UILayer" instance=ExtResource("9_skillbar")]
 
 [node name="GameOverLabel" type="Label" parent="UILayer"]
 anchors_preset = 8

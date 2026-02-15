@@ -1,0 +1,42 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/skill_slot_panel.gd" id="1_slot"]
+
+[node name="SkillSlotPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(60, 76)
+script = ExtResource("1_slot")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="IconBG" type="Panel" parent="VBox"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="IconColor" type="ColorRect" parent="VBox/IconBG"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+color = Color(0.5, 0.5, 0.5, 1)
+
+[node name="CooldownOverlay" type="ColorRect" parent="VBox/IconBG"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+color = Color(0, 0, 0, 0.7)
+
+[node name="KeybindLabel" type="Label" parent="VBox"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "?"
