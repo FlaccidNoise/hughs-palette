@@ -23,7 +23,7 @@ func _physics_process(delta: float) -> void:
 	var target := _find_nearest_enemy()
 	if target:
 		_fire_at(target)
-		_fire_timer = 1.0 / fire_rate
+		_fire_timer = 1.0 / (fire_rate * _player.attack_speed_multiplier)
 
 
 func _find_nearest_enemy() -> Node3D:

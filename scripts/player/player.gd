@@ -11,6 +11,8 @@ const ISO_SIN := sin(ISO_ANGLE)
 var max_hp: float = 100.0
 var hp: float = 100.0
 var damage_multiplier: float = 1.0
+var speed_multiplier: float = 1.0
+var attack_speed_multiplier: float = 1.0
 var is_dead: bool = false
 
 signal health_changed(current_hp: float, max_hp: float)
@@ -30,7 +32,7 @@ func _physics_process(_delta: float) -> void:
 	var rotated_x := input.x * ISO_COS - input.y * ISO_SIN
 	var rotated_y := input.x * ISO_SIN + input.y * ISO_COS
 
-	velocity = Vector3(rotated_x, 0.0, rotated_y) * move_speed
+	velocity = Vector3(rotated_x, 0.0, rotated_y) * move_speed * speed_multiplier
 	move_and_slide()
 
 
@@ -42,3 +44,10 @@ func take_damage(amount: float) -> void:
 	if hp <= 0.0:
 		is_dead = true
 		player_died.emit()
+
+
+func heal(amount: float) -> void:
+	if is_dead:
+		return
+	hp = min(max_hp, hp + amount)
+	health_changed.emit(hp, max_hp)
