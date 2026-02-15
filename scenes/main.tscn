@@ -31,7 +31,7 @@ size = Vector3(50, 30, 50)
 albedo_mix = 1.0
 upper_fade = 0.0
 lower_fade = 0.0
-normal_fade = 0.6
+normal_fade = 0.0
 script = ExtResource("12_paintdecal")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]

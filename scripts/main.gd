@@ -24,15 +24,15 @@ func _ready() -> void:
 	level_builder.build_from_file("res://data/levels/level_01_sunken_gallery.json")
 
 	# Resize paint decal to computed world bounds
+	var bounds := level_builder.get_world_bounds()
 	var ws := level_builder.get_world_size()
-	PaintManager.set_world_size(ws)
+	var center := Vector2(bounds.position.x + bounds.size.x * 0.5, bounds.position.z + bounds.size.z * 0.5)
+	PaintManager.set_world_bounds(center, ws)
 	$PaintDecal.size = Vector3(ws, 30, ws)
+	$PaintDecal.global_position = Vector3(center.x, 15, center.y)
 
 	# Move player to spawn
 	player.global_position = level_builder.get_player_spawn()
-
-	# Configure spawner from level data
-	var bounds := level_builder.get_world_bounds()
 	enemy_spawner.configure(8.0, 12.0, 15, bounds)
 
 

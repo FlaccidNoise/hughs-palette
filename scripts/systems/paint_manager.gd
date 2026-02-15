@@ -12,6 +12,7 @@ const BAND_COUNT := 4
 const BAND_HEIGHT := PAINT_RESOLUTION / BAND_COUNT
 
 var world_size := 50.0
+var world_center := Vector2.ZERO
 
 var paint_image: Image
 var paint_texture: ImageTexture
@@ -32,8 +33,8 @@ func _setup_paint_image() -> void:
 
 ## Convert a world XZ position to paint texture UV coordinates (0-1 range).
 func world_to_uv(world_pos: Vector3) -> Vector2:
-	var u := (world_pos.x + world_size * 0.5) / world_size
-	var v := (world_pos.z + world_size * 0.5) / world_size
+	var u := (world_pos.x - world_center.x + world_size * 0.5) / world_size
+	var v := (world_pos.z - world_center.y + world_size * 0.5) / world_size
 	return Vector2(u, v)
 
 
@@ -165,10 +166,16 @@ func get_color_at_world_pos(world_pos: Vector3) -> Color:
 	return paint_image.get_pixel(pixel.x, pixel.y)
 
 
-## Resize the paint system to cover a different world size.
-func set_world_size(size: float) -> void:
+## Resize the paint system to cover a different world area.
+func set_world_bounds(center: Vector2, size: float) -> void:
+	world_center = center
 	world_size = size
 	_setup_paint_image()
+
+
+## Resize the paint system (legacy — assumes center at origin).
+func set_world_size(size: float) -> void:
+	set_world_bounds(Vector2.ZERO, size)
 
 
 ## Get the paint texture for shader use.

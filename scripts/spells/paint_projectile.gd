@@ -31,6 +31,8 @@ func _physics_process(delta: float) -> void:
 
 	_age += delta
 	if _age >= lifetime:
+		if PaintManager:
+			PaintManager.splatter(global_position, paint_color, paint_radius)
 		queue_free()
 		return
 
