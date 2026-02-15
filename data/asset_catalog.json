@@ -1,0 +1,653 @@
+{
+	"floors": {
+		"floor_dirt_large": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_dirt_large.gltf.glb",
+			"mesh_lib_id": 0
+		},
+		"floor_dirt_large_rocky": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_dirt_large_rocky.gltf.glb",
+			"mesh_lib_id": 1
+		},
+		"floor_dirt_small_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_dirt_small_A.gltf.glb",
+			"mesh_lib_id": 2
+		},
+		"floor_dirt_small_B": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_dirt_small_B.gltf.glb",
+			"mesh_lib_id": 3
+		},
+		"floor_dirt_small_C": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_dirt_small_C.gltf.glb",
+			"mesh_lib_id": 4
+		},
+		"floor_dirt_small_D": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_dirt_small_D.gltf.glb",
+			"mesh_lib_id": 5
+		},
+		"floor_dirt_small_corner": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_dirt_small_corner.gltf.glb",
+			"mesh_lib_id": 6
+		},
+		"floor_dirt_small_weeds": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_dirt_small_weeds.gltf.glb",
+			"mesh_lib_id": 7
+		},
+		"floor_foundation_allsides": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_foundation_allsides.gltf.glb",
+			"mesh_lib_id": 8
+		},
+		"floor_foundation_corner": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_foundation_corner.gltf.glb",
+			"mesh_lib_id": 9
+		},
+		"floor_foundation_diagonal_corner": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_foundation_diagonal_corner.gltf.glb",
+			"mesh_lib_id": 10
+		},
+		"floor_foundation_front": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_foundation_front.gltf.glb",
+			"mesh_lib_id": 11
+		},
+		"floor_foundation_front_and_back": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_foundation_front_and_back.gltf.glb",
+			"mesh_lib_id": 12
+		},
+		"floor_foundation_front_and_sides": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_foundation_front_and_sides.gltf.glb",
+			"mesh_lib_id": 13
+		},
+		"floor_tile_big_grate": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_big_grate.gltf.glb",
+			"mesh_lib_id": 14
+		},
+		"floor_tile_big_grate_open": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_big_grate_open.gltf.glb",
+			"mesh_lib_id": 15
+		},
+		"floor_tile_big_spikes": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_big_spikes.glb",
+			"mesh_lib_id": 16
+		},
+		"floor_tile_extralarge_grates": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_extralarge_grates.gltf.glb",
+			"mesh_lib_id": 17
+		},
+		"floor_tile_extralarge_grates_open": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_extralarge_grates_open.gltf.glb",
+			"mesh_lib_id": 18
+		},
+		"floor_tile_grate": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_grate.gltf.glb",
+			"mesh_lib_id": 19
+		},
+		"floor_tile_grate_open": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_grate_open.gltf.glb",
+			"mesh_lib_id": 20
+		},
+		"floor_tile_large": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_large.gltf.glb",
+			"mesh_lib_id": 21
+		},
+		"floor_tile_large_rocks": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_large_rocks.gltf.glb",
+			"mesh_lib_id": 22
+		},
+		"floor_tile_small": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_small.gltf.glb",
+			"mesh_lib_id": 23
+		},
+		"floor_tile_small_broken_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_small_broken_A.gltf.glb",
+			"mesh_lib_id": 24
+		},
+		"floor_tile_small_broken_B": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_small_broken_B.gltf.glb",
+			"mesh_lib_id": 25
+		},
+		"floor_tile_small_corner": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_small_corner.gltf.glb",
+			"mesh_lib_id": 26
+		},
+		"floor_tile_small_decorated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_small_decorated.gltf.glb",
+			"mesh_lib_id": 27
+		},
+		"floor_tile_small_weeds_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_small_weeds_A.gltf.glb",
+			"mesh_lib_id": 28
+		},
+		"floor_tile_small_weeds_B": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_tile_small_weeds_B.gltf.glb",
+			"mesh_lib_id": 29
+		},
+		"floor_wood_large": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_wood_large.gltf.glb",
+			"mesh_lib_id": 30
+		},
+		"floor_wood_large_dark": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_wood_large_dark.gltf.glb",
+			"mesh_lib_id": 31
+		},
+		"floor_wood_small": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_wood_small.gltf.glb",
+			"mesh_lib_id": 32
+		},
+		"floor_wood_small_dark": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/floor_wood_small_dark.gltf.glb",
+			"mesh_lib_id": 33
+		}
+	},
+	"grid_cell_size": 2.0,
+	"props": {
+		"banner_blue": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_blue.gltf.glb"
+		},
+		"banner_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_brown.gltf.glb"
+		},
+		"banner_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_green.gltf.glb"
+		},
+		"banner_patternA_blue": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternA_blue.gltf.glb"
+		},
+		"banner_patternA_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternA_brown.gltf.glb"
+		},
+		"banner_patternA_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternA_green.gltf.glb"
+		},
+		"banner_patternA_red": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternA_red.gltf.glb"
+		},
+		"banner_patternA_white": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternA_white.gltf.glb"
+		},
+		"banner_patternA_yellow": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternA_yellow.gltf.glb"
+		},
+		"banner_patternB_blue": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternB_blue.gltf.glb"
+		},
+		"banner_patternB_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternB_brown.gltf.glb"
+		},
+		"banner_patternB_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternB_green.gltf.glb"
+		},
+		"banner_patternB_red": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternB_red.gltf.glb"
+		},
+		"banner_patternB_white": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternB_white.gltf.glb"
+		},
+		"banner_patternB_yellow": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternB_yellow.gltf.glb"
+		},
+		"banner_patternC_blue": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternC_blue.gltf.glb"
+		},
+		"banner_patternC_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternC_brown.gltf.glb"
+		},
+		"banner_patternC_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternC_green.gltf.glb"
+		},
+		"banner_patternC_red": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternC_red.gltf.glb"
+		},
+		"banner_patternC_white": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternC_white.gltf.glb"
+		},
+		"banner_patternC_yellow": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_patternC_yellow.gltf.glb"
+		},
+		"banner_red": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_red.gltf.glb"
+		},
+		"banner_shield_blue": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_shield_blue.gltf.glb"
+		},
+		"banner_shield_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_shield_brown.gltf.glb"
+		},
+		"banner_shield_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_shield_green.gltf.glb"
+		},
+		"banner_shield_red": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_shield_red.gltf.glb"
+		},
+		"banner_shield_white": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_shield_white.gltf.glb"
+		},
+		"banner_shield_yellow": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_shield_yellow.gltf.glb"
+		},
+		"banner_thin_blue": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_thin_blue.gltf.glb"
+		},
+		"banner_thin_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_thin_brown.gltf.glb"
+		},
+		"banner_thin_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_thin_green.gltf.glb"
+		},
+		"banner_thin_red": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_thin_red.gltf.glb"
+		},
+		"banner_thin_white": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_thin_white.gltf.glb"
+		},
+		"banner_thin_yellow": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_thin_yellow.gltf.glb"
+		},
+		"banner_triple_blue": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_triple_blue.gltf.glb"
+		},
+		"banner_triple_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_triple_brown.gltf.glb"
+		},
+		"banner_triple_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_triple_green.gltf.glb"
+		},
+		"banner_triple_red": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_triple_red.gltf.glb"
+		},
+		"banner_triple_white": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_triple_white.gltf.glb"
+		},
+		"banner_triple_yellow": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_triple_yellow.gltf.glb"
+		},
+		"banner_white": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_white.gltf.glb"
+		},
+		"banner_yellow": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/banner_yellow.gltf.glb"
+		},
+		"barrel_large": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/barrel_large.gltf.glb"
+		},
+		"barrel_large_decorated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/barrel_large_decorated.gltf.glb"
+		},
+		"barrel_small": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/barrel_small.gltf.glb"
+		},
+		"barrel_small_stack": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/barrel_small_stack.gltf.glb"
+		},
+		"barrier": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/barrier.gltf.glb"
+		},
+		"barrier_colum_half": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/barrier_colum_half.gltf.glb"
+		},
+		"barrier_column": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/barrier_column.gltf.glb"
+		},
+		"barrier_corner": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/barrier_corner.gltf.glb"
+		},
+		"barrier_half": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/barrier_half.gltf.glb"
+		},
+		"bed_decorated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bed_decorated.gltf.glb"
+		},
+		"bed_floor": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bed_floor.gltf.glb"
+		},
+		"bed_frame": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bed_frame.gltf.glb"
+		},
+		"bottle_A_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bottle_A_brown.gltf.glb"
+		},
+		"bottle_A_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bottle_A_green.gltf.glb"
+		},
+		"bottle_A_labeled_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bottle_A_labeled_brown.gltf.glb"
+		},
+		"bottle_A_labeled_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bottle_A_labeled_green.gltf.glb"
+		},
+		"bottle_B_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bottle_B_brown.gltf.glb"
+		},
+		"bottle_B_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bottle_B_green.gltf.glb"
+		},
+		"bottle_C_brown": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bottle_C_brown.gltf.glb"
+		},
+		"bottle_C_green": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/bottle_C_green.gltf.glb"
+		},
+		"box_large": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/box_large.gltf.glb"
+		},
+		"box_small": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/box_small.gltf.glb"
+		},
+		"box_small_decorated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/box_small_decorated.gltf.glb"
+		},
+		"box_stacked": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/box_stacked.gltf.glb"
+		},
+		"candle": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/candle.gltf.glb"
+		},
+		"candle_lit": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/candle_lit.gltf.glb"
+		},
+		"candle_melted": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/candle_melted.gltf.glb"
+		},
+		"candle_thin": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/candle_thin.gltf.glb"
+		},
+		"candle_thin_lit": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/candle_thin_lit.gltf.glb"
+		},
+		"candle_triple": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/candle_triple.gltf.glb"
+		},
+		"chair": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/chair.gltf.glb"
+		},
+		"chest": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/chest.glb"
+		},
+		"chest_gold": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/chest_gold.glb"
+		},
+		"coin": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/coin.gltf.glb"
+		},
+		"coin_stack_large": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/coin_stack_large.gltf.glb"
+		},
+		"coin_stack_medium": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/coin_stack_medium.gltf.glb"
+		},
+		"coin_stack_small": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/coin_stack_small.gltf.glb"
+		},
+		"column": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/column.gltf.glb"
+		},
+		"crates_stacked": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/crates_stacked.gltf.glb"
+		},
+		"keg": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/keg.gltf.glb"
+		},
+		"keg_decorated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/keg_decorated.gltf.glb"
+		},
+		"key": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/key.gltf.glb"
+		},
+		"keyring": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/keyring.gltf.glb"
+		},
+		"keyring_hanging": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/keyring_hanging.gltf.glb"
+		},
+		"pillar": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/pillar.gltf.glb"
+		},
+		"pillar_decorated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/pillar_decorated.gltf.glb"
+		},
+		"plate": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/plate.gltf.glb"
+		},
+		"plate_food_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/plate_food_A.gltf.glb"
+		},
+		"plate_food_B": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/plate_food_B.gltf.glb"
+		},
+		"plate_small": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/plate_small.gltf.glb"
+		},
+		"plate_stack": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/plate_stack.gltf.glb"
+		},
+		"rubble_half": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/rubble_half.gltf.glb"
+		},
+		"rubble_large": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/rubble_large.gltf.glb"
+		},
+		"shelf_large": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/shelf_large.gltf.glb"
+		},
+		"shelf_small": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/shelf_small.gltf.glb"
+		},
+		"shelf_small_candles": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/shelf_small_candles.gltf.glb"
+		},
+		"shelves": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/shelves.gltf.glb"
+		},
+		"stairs": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/stairs.gltf.glb"
+		},
+		"stairs_narrow": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/stairs_narrow.gltf.glb"
+		},
+		"stairs_wall_left": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/stairs_wall_left.gltf.glb"
+		},
+		"stairs_wall_right": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/stairs_wall_right.gltf.glb"
+		},
+		"stairs_walled": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/stairs_walled.gltf.glb"
+		},
+		"stairs_wide": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/stairs_wide.gltf.glb"
+		},
+		"stairs_wood": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/stairs_wood.gltf.glb"
+		},
+		"stairs_wood_decorated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/stairs_wood_decorated.gltf.glb"
+		},
+		"stool": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/stool.gltf.glb"
+		},
+		"sword_shield": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/sword_shield.gltf.glb"
+		},
+		"sword_shield_broken": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/sword_shield_broken.gltf.glb"
+		},
+		"sword_shield_gold": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/sword_shield_gold.gltf.glb"
+		},
+		"table_long": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_long.gltf.glb"
+		},
+		"table_long_broken": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_long_broken.gltf.glb"
+		},
+		"table_long_decorated_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_long_decorated_A.gltf.glb"
+		},
+		"table_long_decorated_C": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_long_decorated_C.gltf.glb"
+		},
+		"table_long_tablecloth": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_long_tablecloth.gltf.glb"
+		},
+		"table_long_tablecloth_decorated_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_long_tablecloth_decorated_A.gltf.glb"
+		},
+		"table_medium": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_medium.gltf.glb"
+		},
+		"table_medium_broken": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_medium_broken.gltf.glb"
+		},
+		"table_medium_decorated_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_medium_decorated_A.gltf.glb"
+		},
+		"table_medium_tablecloth": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_medium_tablecloth.gltf.glb"
+		},
+		"table_medium_tablecloth_decorated_B": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_medium_tablecloth_decorated_B.gltf.glb"
+		},
+		"table_small": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_small.gltf.glb"
+		},
+		"table_small_decorated_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_small_decorated_A.gltf.glb"
+		},
+		"table_small_decorated_B": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/table_small_decorated_B.gltf.glb"
+		},
+		"torch": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/torch.gltf.glb"
+		},
+		"torch_lit": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/torch_lit.gltf.glb"
+		},
+		"torch_mounted": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/torch_mounted.gltf.glb"
+		},
+		"trunk_large_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/trunk_large_A.gltf.glb"
+		},
+		"trunk_large_B": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/trunk_large_B.gltf.glb"
+		},
+		"trunk_large_C": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/trunk_large_C.gltf.glb"
+		},
+		"trunk_medium_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/trunk_medium_A.gltf.glb"
+		},
+		"trunk_medium_B": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/trunk_medium_B.gltf.glb"
+		},
+		"trunk_medium_C": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/trunk_medium_C.gltf.glb"
+		},
+		"trunk_small_A": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/trunk_small_A.gltf.glb"
+		},
+		"trunk_small_B": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/trunk_small_B.gltf.glb"
+		},
+		"trunk_small_C": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/trunk_small_C.gltf.glb"
+		}
+	},
+	"version": 1,
+	"walls": {
+		"wall": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall.gltf.glb"
+		},
+		"wall_Tsplit": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_Tsplit.gltf.glb"
+		},
+		"wall_Tsplit_sloped": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_Tsplit_sloped.gltf.glb"
+		},
+		"wall_arched": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_arched.gltf.glb"
+		},
+		"wall_archedwindow_gated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_archedwindow_gated.gltf.glb"
+		},
+		"wall_archedwindow_gated_scaffold": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_archedwindow_gated_scaffold.gltf.glb"
+		},
+		"wall_archedwindow_open": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_archedwindow_open.gltf.glb"
+		},
+		"wall_broken": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_broken.gltf.glb"
+		},
+		"wall_corner": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_corner.gltf.glb"
+		},
+		"wall_corner_gated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_corner_gated.gltf.glb"
+		},
+		"wall_corner_scaffold": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_corner_scaffold.gltf.glb"
+		},
+		"wall_corner_small": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_corner_small.gltf.glb"
+		},
+		"wall_cracked": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_cracked.gltf.glb"
+		},
+		"wall_crossing": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_crossing.gltf.glb"
+		},
+		"wall_doorway": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_doorway.glb"
+		},
+		"wall_doorway_Tsplit": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_doorway_Tsplit.gltf.glb"
+		},
+		"wall_doorway_scaffold": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_doorway_scaffold.glb"
+		},
+		"wall_doorway_sides": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_doorway_sides.gltf.glb"
+		},
+		"wall_endcap": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_endcap.gltf.glb"
+		},
+		"wall_gated": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_gated.gltf.glb"
+		},
+		"wall_half": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_half.gltf.glb"
+		},
+		"wall_half_endcap": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_half_endcap.gltf.glb"
+		},
+		"wall_half_endcap_sloped": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_half_endcap_sloped.gltf.glb"
+		},
+		"wall_open_scaffold": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_open_scaffold.gltf.glb"
+		},
+		"wall_pillar": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_pillar.gltf.glb"
+		},
+		"wall_scaffold": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_scaffold.gltf.glb"
+		},
+		"wall_shelves": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_shelves.gltf.glb"
+		},
+		"wall_sloped": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_sloped.gltf.glb"
+		},
+		"wall_window_closed": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_window_closed.gltf.glb"
+		},
+		"wall_window_closed_scaffold": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_window_closed_scaffold.gltf.glb"
+		},
+		"wall_window_open": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_window_open.gltf.glb"
+		},
+		"wall_window_open_scaffold": {
+			"glb": "res://addons/kaykit_dungeon_remastered/Assets/gltf/wall_window_open_scaffold.gltf.glb"
+		}
+	}
+}

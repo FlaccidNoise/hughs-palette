@@ -14,6 +14,14 @@ var _spawn_timer: float = 0.0
 var _current_interval: float
 var _player: Node3D
 var _active_enemies: int = 0
+var _level_bounds: AABB
+
+
+func configure(min_dist: float, max_dist: float, max_count: int, bounds: AABB = AABB()) -> void:
+	min_spawn_distance = min_dist
+	max_spawn_distance = max_dist
+	max_enemies = max_count
+	_level_bounds = bounds
 
 
 func _ready() -> void:
@@ -55,6 +63,11 @@ func _spawn_enemy() -> void:
 	var dist := randf_range(min_spawn_distance, max_spawn_distance)
 	var spawn_pos := _player.global_position + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
 	spawn_pos.y = 0.0
+
+	if _level_bounds.size.length() > 0.0:
+		spawn_pos.x = clampf(spawn_pos.x, _level_bounds.position.x, _level_bounds.end.x)
+		spawn_pos.z = clampf(spawn_pos.z, _level_bounds.position.z, _level_bounds.end.z)
+
 	enemy.global_position = spawn_pos
 
 	_active_enemies += 1

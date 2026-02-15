@@ -6,11 +6,12 @@ extends Node
 ## gameplay queries and rendering.
 
 const PAINT_RESOLUTION := 1024
-const WORLD_SIZE := 50.0  # Must match arena floor size
 const DECAY_INTERVAL := 0.25
 const DECAY_AMOUNT := 0.013  # ~20s full-to-zero (1.0 / (4 bands * 20s / 0.25s))
 const BAND_COUNT := 4
 const BAND_HEIGHT := PAINT_RESOLUTION / BAND_COUNT
+
+var world_size := 50.0
 
 var paint_image: Image
 var paint_texture: ImageTexture
@@ -31,8 +32,8 @@ func _setup_paint_image() -> void:
 
 ## Convert a world XZ position to paint texture UV coordinates (0-1 range).
 func world_to_uv(world_pos: Vector3) -> Vector2:
-	var u := (world_pos.x + WORLD_SIZE * 0.5) / WORLD_SIZE
-	var v := (world_pos.z + WORLD_SIZE * 0.5) / WORLD_SIZE
+	var u := (world_pos.x + world_size * 0.5) / world_size
+	var v := (world_pos.z + world_size * 0.5) / world_size
 	return Vector2(u, v)
 
 
@@ -50,7 +51,7 @@ func stamp(world_pos: Vector3, color: Color, radius: float) -> void:
 	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0:
 		return
 	var pixel_pos := Vector2(uv.x * PAINT_RESOLUTION, uv.y * PAINT_RESOLUTION)
-	var pixel_radius := (radius / WORLD_SIZE) * PAINT_RESOLUTION
+	var pixel_radius := (radius / world_size) * PAINT_RESOLUTION
 	_stamp_circle(pixel_pos, pixel_radius, color)
 	_dirty = true
 
@@ -62,7 +63,7 @@ func splatter(world_pos: Vector3, color: Color, radius: float) -> void:
 		return
 
 	var center := Vector2(uv.x * PAINT_RESOLUTION, uv.y * PAINT_RESOLUTION)
-	var base_radius := (radius / WORLD_SIZE) * PAINT_RESOLUTION
+	var base_radius := (radius / world_size) * PAINT_RESOLUTION
 
 	# Main center blob
 	_stamp_circle(center, base_radius, color)
@@ -155,19 +156,19 @@ func _stamp_circle(center: Vector2, radius: float, color: Color) -> void:
 			var effective_radius := radius * (1.0 + wobble)
 
 			if dist <= effective_radius:
-				var t: float = clampf(dist / effective_radius, 0.0, 1.0)
-				# Cubic falloff — hard center, soft edges
-				var alpha: float = (1.0 - t * t * t) * color.a
-				var existing := paint_image.get_pixel(x, y)
-				var blended := existing.lerp(color, alpha)
-				blended.a = maxf(existing.a, alpha)
-				paint_image.set_pixel(x, y, blended)
+				paint_image.set_pixel(x, y, Color(color.r, color.g, color.b, 1.0))
 
 
 ## Query paint color at a world position (CPU-side, authoritative for gameplay).
 func get_color_at_world_pos(world_pos: Vector3) -> Color:
 	var pixel := world_to_pixel(world_pos)
 	return paint_image.get_pixel(pixel.x, pixel.y)
+
+
+## Resize the paint system to cover a different world size.
+func set_world_size(size: float) -> void:
+	world_size = size
+	_setup_paint_image()
 
 
 ## Get the paint texture for shader use.

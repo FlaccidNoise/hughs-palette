@@ -7,6 +7,8 @@ extends Node3D
 @onready var buff_indicator: Label = $UILayer/BuffIndicator
 @onready var game_over_label: Label = $UILayer/GameOverLabel
 @onready var damage_area: Area3D = $Player/DamageArea
+@onready var level_builder: LevelBuilder = $LevelBuilder
+@onready var enemy_spawner: Node3D = $EnemySpawner
 
 var _contact_enemies: Dictionary = {}  # enemy -> timer
 var _contact_damage_interval: float = 0.5
@@ -17,6 +19,21 @@ func _ready() -> void:
 	player.player_died.connect(_on_player_died)
 	damage_area.body_entered.connect(_on_damage_area_body_entered)
 	damage_area.body_exited.connect(_on_damage_area_body_exited)
+
+	# Load level
+	level_builder.build_from_file("res://data/levels/test_dungeon.json")
+
+	# Resize paint plane to computed world bounds
+	var ws := level_builder.get_world_size()
+	PaintManager.set_world_size(ws)
+	($PaintGroundPlane.mesh as PlaneMesh).size = Vector2(ws, ws)
+
+	# Move player to spawn
+	player.global_position = level_builder.get_player_spawn()
+
+	# Configure spawner from level data
+	var bounds := level_builder.get_world_bounds()
+	enemy_spawner.configure(8.0, 12.0, 15, bounds)
 
 
 func _process(delta: float) -> void:
