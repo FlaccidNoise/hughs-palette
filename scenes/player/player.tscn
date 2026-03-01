@@ -23,6 +23,7 @@ script = ExtResource("1_player")
 
 [node name="BodyMesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+layers = 2
 mesh = SubResource("CapsuleMesh_body")
 surface_material_override/0 = SubResource("Mat_player")
 

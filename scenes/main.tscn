@@ -29,6 +29,7 @@ script = ExtResource("13_levelbuilder")
 [node name="PaintDecal" type="Decal" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 size = Vector3(50, 5, 50)
+cull_mask = 1
 albedo_mix = 1.0
 upper_fade = 0.0
 lower_fade = 0.0
@@ -138,3 +139,18 @@ offset_right = 940.0
 offset_bottom = 678.0
 horizontal_alignment = 1
 text = "MEGABLOB"
+
+[node name="PauseLabel" type="Label" parent="UILayer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -30.0
+offset_right = 100.0
+offset_bottom = 30.0
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "PAUSED"
+visible = false

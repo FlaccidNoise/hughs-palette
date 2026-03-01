@@ -77,6 +77,12 @@ func get_state() -> WaveState:
 	return _state
 
 
+func get_time_remaining() -> float:
+	if _state == WaveState.SPAWNING:
+		return maxf(_state_timer, 0.0)
+	return 0.0
+
+
 func _process(delta: float) -> void:
 	match _state:
 		WaveState.SPAWNING:

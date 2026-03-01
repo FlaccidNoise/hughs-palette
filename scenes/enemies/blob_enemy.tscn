@@ -21,6 +21,7 @@ contact_damage = 15.0
 
 [node name="BlobMesh" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0.3, 0)
+layers = 2
 mesh = SubResource("SphereMesh_blob")
 surface_material_override/0 = SubResource("Mat_blob")
 

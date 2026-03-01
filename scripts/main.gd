@@ -13,6 +13,7 @@ extends Node3D
 @onready var wave_label: Label = $UILayer/WaveLabel
 @onready var boss_health_bar: ProgressBar = $UILayer/BossHealthBar
 @onready var boss_label: Label = $UILayer/BossLabel
+@onready var pause_label: Label = $UILayer/PauseLabel
 
 var _contact_enemies: Dictionary = {}  # enemy -> timer
 var _contact_damage_interval: float = 0.5
@@ -20,6 +21,7 @@ var _current_boss: Node = null
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	player.health_changed.connect(_on_health_changed)
 	player.player_died.connect(_on_player_died)
 	damage_area.body_entered.connect(_on_damage_area_body_entered)
@@ -49,10 +51,20 @@ func _ready() -> void:
 	wave_manager.configure(enemy_spawner, player, bounds)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		get_tree().paused = not get_tree().paused
+		pause_label.visible = get_tree().paused
+
+
 func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+
 	_process_contact_damage(delta)
 	_update_buff_indicator()
 	_update_boss_health_bar()
+	_update_wave_label()
 
 	if player.is_dead and Input.is_physical_key_pressed(KEY_R):
 		get_tree().reload_current_scene()
@@ -112,6 +124,15 @@ func _update_buff_indicator() -> void:
 
 func _on_wave_started(wave_num: int) -> void:
 	wave_label.text = "Wave %d" % wave_num
+
+
+func _update_wave_label() -> void:
+	var state = wave_manager.get_state()
+	if state == wave_manager.WaveState.SPAWNING:
+		var secs := int(wave_manager.get_time_remaining())
+		var minutes := secs / 60
+		var seconds := secs % 60
+		wave_label.text = "Wave %d  %d:%02d" % [wave_manager.get_current_wave(), minutes, seconds]
 
 
 func _on_boss_spawned(boss: Node) -> void:
