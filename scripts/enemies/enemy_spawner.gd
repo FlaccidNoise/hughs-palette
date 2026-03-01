@@ -76,3 +76,25 @@ func _spawn_enemy() -> void:
 
 func _on_enemy_died(_enemy: CharacterBody3D) -> void:
 	_active_enemies -= 1
+
+
+func stop() -> void:
+	set_process(false)
+
+
+func start() -> void:
+	_spawn_timer = initial_spawn_interval
+	_current_interval = initial_spawn_interval
+	set_process(true)
+
+
+func get_active_enemy_count() -> int:
+	return _active_enemies
+
+
+func clear_all_enemies() -> void:
+	var enemies := get_tree().get_nodes_in_group("enemies")
+	for enemy in enemies:
+		if is_instance_valid(enemy) and enemy.has_method("take_damage"):
+			enemy.take_damage(99999.0)
+	_active_enemies = 0
