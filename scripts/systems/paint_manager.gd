@@ -118,6 +118,66 @@ func splatter(world_pos: Vector3, color: Color, radius: float) -> void:
 	_dirty = true
 
 
+## Erase all paint within a circle, returning it to unpainted state.
+func erase_radius(world_pos: Vector3, radius: float) -> void:
+	var uv := world_to_uv(world_pos)
+	if uv.x < 0.0 or uv.x > 1.0 or uv.y < 0.0 or uv.y > 1.0:
+		return
+	var center := Vector2(uv.x * PAINT_RESOLUTION, uv.y * PAINT_RESOLUTION)
+	var pixel_radius := (radius / world_size) * PAINT_RESOLUTION
+	_erase_circle(center, pixel_radius)
+	_dirty = true
+
+
+func _erase_circle(center: Vector2, radius: float) -> void:
+	if radius < 0.5:
+		return
+	var min_x := maxi(int(center.x - radius), 0)
+	var max_x := mini(int(center.x + radius), PAINT_RESOLUTION - 1)
+	var min_y := maxi(int(center.y - radius), 0)
+	var max_y := mini(int(center.y + radius), PAINT_RESOLUTION - 1)
+	var clear_color := Color(0, 0, 0, 0)
+	for y in range(min_y, max_y + 1):
+		for x in range(min_x, max_x + 1):
+			var dx := float(x) - center.x
+			var dy := float(y) - center.y
+			if dx * dx + dy * dy <= radius * radius:
+				paint_image.set_pixel(x, y, clear_color)
+
+
+## Erase paint along a line segment with given width.
+func erase_line(start: Vector3, end_pos: Vector3, width: float) -> void:
+	var uv_start := world_to_uv(start)
+	var uv_end := world_to_uv(end_pos)
+	var p0 := Vector2(uv_start.x * PAINT_RESOLUTION, uv_start.y * PAINT_RESOLUTION)
+	var p1 := Vector2(uv_end.x * PAINT_RESOLUTION, uv_end.y * PAINT_RESOLUTION)
+	var pixel_width := (width / world_size) * PAINT_RESOLUTION
+
+	var dir := p1 - p0
+	var seg_len := dir.length()
+	if seg_len < 0.5:
+		return
+	dir = dir / seg_len  # normalize
+
+	var min_x := maxi(int(minf(p0.x, p1.x) - pixel_width), 0)
+	var max_x := mini(int(maxf(p0.x, p1.x) + pixel_width), PAINT_RESOLUTION - 1)
+	var min_y := maxi(int(minf(p0.y, p1.y) - pixel_width), 0)
+	var max_y := mini(int(maxf(p0.y, p1.y) + pixel_width), PAINT_RESOLUTION - 1)
+	var clear_color := Color(0, 0, 0, 0)
+	for y in range(min_y, max_y + 1):
+		for x in range(min_x, max_x + 1):
+			var px := Vector2(float(x), float(y))
+			var to_px := px - p0
+			var proj := to_px.dot(dir)
+			proj = clampf(proj, 0.0, seg_len)
+			var closest := p0 + dir * proj
+			var dist := px.distance_to(closest)
+			if dist <= pixel_width * 0.5:
+				paint_image.set_pixel(x, y, clear_color)
+
+	_dirty = true
+
+
 func _process(_delta: float) -> void:
 	texture_updated_this_frame = false
 	if _dirty:
@@ -152,7 +212,7 @@ func _stamp_circle(center: Vector2, radius: float, color: Color) -> void:
 			# Cosine interpolation between wobble points for smooth edges
 			var t_angle := (angle + PI) / TAU * wobble_count
 			var idx_lo := int(t_angle) % wobble_count
-			var idx_hi := (idx_lo + 1) % wobble_count
+			var idx_hi := (idx_lo - 1 + wobble_count) % wobble_count
 			var blend_t := fmod(t_angle, 1.0)
 			var smooth := (1.0 - cos(blend_t * PI)) * 0.5
 			var wobble := wobble_offsets[idx_lo] * (1.0 - smooth) + wobble_offsets[idx_hi] * smooth
