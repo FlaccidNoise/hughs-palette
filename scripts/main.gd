@@ -1,6 +1,6 @@
 extends Node3D
 
-## Main scene controller. Wires up UI, contact damage, and game-over state.
+## Main scene controller. Wires up UI, contact damage, wave system, and game-over state.
 
 @onready var player: CharacterBody3D = $Player
 @onready var health_bar: ProgressBar = $UILayer/HealthBar
@@ -9,9 +9,14 @@ extends Node3D
 @onready var damage_area: Area3D = $Player/DamageArea
 @onready var level_builder: LevelBuilder = $LevelBuilder
 @onready var enemy_spawner: Node3D = $EnemySpawner
+@onready var wave_manager: Node = $WaveManager
+@onready var wave_label: Label = $UILayer/WaveLabel
+@onready var boss_health_bar: ProgressBar = $UILayer/BossHealthBar
+@onready var boss_label: Label = $UILayer/BossLabel
 
 var _contact_enemies: Dictionary = {}  # enemy -> timer
 var _contact_damage_interval: float = 0.5
+var _current_boss: Node = null
 
 
 func _ready() -> void:
@@ -19,6 +24,12 @@ func _ready() -> void:
 	player.player_died.connect(_on_player_died)
 	damage_area.body_entered.connect(_on_damage_area_body_entered)
 	damage_area.body_exited.connect(_on_damage_area_body_exited)
+
+	# Wave manager signals
+	wave_manager.wave_started.connect(_on_wave_started)
+	wave_manager.boss_spawned.connect(_on_boss_spawned)
+	wave_manager.boss_defeated.connect(_on_boss_defeated)
+	wave_manager.all_waves_completed.connect(_on_all_waves_completed)
 
 	# Load level
 	level_builder.build_from_file("res://data/levels/level_01_sunken_gallery.json")
@@ -33,12 +44,15 @@ func _ready() -> void:
 
 	# Move player to spawn
 	player.global_position = level_builder.get_player_spawn()
-	enemy_spawner.configure(8.0, 12.0, 15, bounds)
+
+	# Configure and start wave system
+	wave_manager.configure(enemy_spawner, player, bounds)
 
 
 func _process(delta: float) -> void:
 	_process_contact_damage(delta)
 	_update_buff_indicator()
+	_update_boss_health_bar()
 
 	if player.is_dead and Input.is_physical_key_pressed(KEY_R):
 		get_tree().reload_current_scene()
@@ -67,7 +81,7 @@ func _process_contact_damage(delta: float) -> void:
 
 func _on_damage_area_body_entered(body: Node3D) -> void:
 	if body.is_in_group("enemies"):
-		_contact_enemies[body] = 0.0  # Damage immediately on contact
+		_contact_enemies[body] = 0.0
 
 
 func _on_damage_area_body_exited(body: Node3D) -> void:
@@ -92,3 +106,34 @@ func _update_buff_indicator() -> void:
 		buff_indicator.add_theme_color_override("font_color", Color(0.95, 0.5, 0.05))
 	else:
 		buff_indicator.text = ""
+
+
+# --- Wave system callbacks ---
+
+func _on_wave_started(wave_num: int) -> void:
+	wave_label.text = "Wave %d" % wave_num
+
+
+func _on_boss_spawned(boss: Node) -> void:
+	_current_boss = boss
+	wave_label.text = "BOSS!"
+	boss_health_bar.visible = true
+	boss_label.visible = true
+	if "max_hp" in boss:
+		boss_health_bar.max_value = boss.max_hp
+		boss_health_bar.value = boss.hp
+
+
+func _on_boss_defeated() -> void:
+	_current_boss = null
+	boss_health_bar.visible = false
+	boss_label.visible = false
+
+
+func _on_all_waves_completed() -> void:
+	wave_label.text = "Victory!"
+
+
+func _update_boss_health_bar() -> void:
+	if _current_boss and is_instance_valid(_current_boss):
+		boss_health_bar.value = _current_boss.hp

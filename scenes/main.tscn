@@ -1,6 +1,7 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/systems/wave_manager.gd" id="14_wavemanager"]
 [ext_resource type="Script" path="res://scripts/level/level_builder.gd" id="13_levelbuilder"]
 [ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="3_camrig"]
 [ext_resource type="Script" path="res://scripts/enemies/enemy_spawner.gd" id="4_spawner"]
@@ -107,3 +108,33 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text = "GAME OVER - Press R to restart"
 visible = false
+
+[node name="WaveManager" type="Node" parent="."]
+script = ExtResource("14_wavemanager")
+
+[node name="WaveLabel" type="Label" parent="UILayer"]
+offset_left = 540.0
+offset_top = 20.0
+offset_right = 740.0
+offset_bottom = 50.0
+horizontal_alignment = 1
+text = "Wave 1"
+
+[node name="BossHealthBar" type="ProgressBar" parent="UILayer"]
+visible = false
+offset_left = 340.0
+offset_top = 680.0
+offset_right = 940.0
+offset_bottom = 705.0
+max_value = 400.0
+value = 400.0
+show_percentage = false
+
+[node name="BossLabel" type="Label" parent="UILayer"]
+visible = false
+offset_left = 340.0
+offset_top = 655.0
+offset_right = 940.0
+offset_bottom = 678.0
+horizontal_alignment = 1
+text = "MEGABLOB"
