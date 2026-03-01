@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/megablob.gd" id="1_mega"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_mega"]
+radius = 1.5
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_mega"]
+albedo_color = Color(0.15, 0.15, 0.18, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_mega"]
+radius = 1.5
+
+[node name="Megablob" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_mega")
+max_hp = 400.0
+contact_damage = 25.0
+
+[node name="BlobMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("SphereMesh_mega")
+surface_material_override/0 = SubResource("Mat_mega")
+
+[node name="Collider" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("SphereShape3D_mega")
