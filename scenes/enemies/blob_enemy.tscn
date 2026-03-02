@@ -3,14 +3,15 @@
 [ext_resource type="Script" path="res://scripts/enemies/blob_enemy.gd" id="1_blob"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_blob"]
-radius = 0.5
-height = 0.6
+radius = 0.45
+height = 1.2
 
 [sub_resource type="StandardMaterial3D" id="Mat_blob"]
-albedo_color = Color(0.4, 0.4, 0.4, 1)
+albedo_color = Color(0.3, 0.55, 0.3, 1)
+roughness = 0.15
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_blob"]
-radius = 0.5
+radius = 0.45
 
 [node name="BlobEnemy" type="CharacterBody3D"]
 collision_layer = 2
@@ -20,7 +21,7 @@ max_hp = 30.0
 contact_damage = 15.0
 
 [node name="BlobMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 layers = 2
 mesh = SubResource("SphereMesh_blob")
 surface_material_override/0 = SubResource("Mat_blob")

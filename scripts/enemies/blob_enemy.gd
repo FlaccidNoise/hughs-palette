@@ -12,6 +12,9 @@ enum State { APPROACH, WINDUP, LUNGE, COOLDOWN }
 var _state: State = State.APPROACH
 var _state_timer: float = 0.0
 var _lunge_direction: Vector3 = Vector3.ZERO
+var _bob_time: float = 0.0
+const BOB_SPEED := 3.0
+const BOB_AMOUNT := 0.06
 
 
 func _physics_process(delta: float) -> void:
@@ -29,6 +32,15 @@ func _physics_process(delta: float) -> void:
 			_do_lunge(delta)
 		State.COOLDOWN:
 			_do_cooldown(delta)
+
+	_bob_time += delta
+	var bob := sin(_bob_time * BOB_SPEED) * BOB_AMOUNT
+	var mesh := _find_mesh()
+	if mesh and _state == State.APPROACH:
+		mesh.position.y = 0.6 + bob
+		mesh.scale.y = 1.0 + bob
+		mesh.scale.x = 1.0 - bob * 0.5
+		mesh.scale.z = 1.0 - bob * 0.5
 
 
 func _do_approach(_delta: float) -> void:

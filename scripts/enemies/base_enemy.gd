@@ -8,6 +8,8 @@ var hp: float
 var _target: CharacterBody3D
 var _dying: bool = false
 var _death_tween: Tween
+var _flash_tween: Tween
+var _flash_original_color: Color
 var _paint_speed_multiplier: float = 1.0
 var _paint_dot_timer: float = 0.0
 var _direct_slow_timer: float = 0.0
@@ -96,13 +98,22 @@ func _flash_hit() -> void:
 	var mesh := _find_mesh()
 	if not mesh:
 		return
-	var mat := mesh.get_active_material(0) as StandardMaterial3D
-	if mat:
-		var orig_color := mat.albedo_color
-		mat.albedo_color = Color.WHITE
-		await get_tree().create_timer(0.05).timeout
-		if is_instance_valid(self) and mat:
-			mat.albedo_color = orig_color
+	# Duplicate material into material_override so we never mutate a shared resource
+	if not mesh.material_override:
+		var base_mat := mesh.get_active_material(0) as StandardMaterial3D
+		if not base_mat:
+			return
+		_flash_original_color = base_mat.albedo_color
+		mesh.material_override = base_mat.duplicate()
+	var mat := mesh.material_override as StandardMaterial3D
+	if not mat:
+		return
+	# Kill any in-progress flash tween (handles rapid hits)
+	if _flash_tween and _flash_tween.is_valid():
+		_flash_tween.kill()
+	mat.albedo_color = Color.WHITE
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(mat, "albedo_color", _flash_original_color, 0.15)
 
 
 func _die() -> void:

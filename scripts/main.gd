@@ -22,6 +22,9 @@ var _current_boss: Node = null
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	child_entered_tree.connect(_on_child_entered_tree)
+	for child in get_children():
+		child.process_mode = Node.PROCESS_MODE_PAUSABLE
 	player.health_changed.connect(_on_health_changed)
 	player.player_died.connect(_on_player_died)
 	damage_area.body_entered.connect(_on_damage_area_body_entered)
@@ -158,3 +161,7 @@ func _on_all_waves_completed() -> void:
 func _update_boss_health_bar() -> void:
 	if _current_boss and is_instance_valid(_current_boss):
 		boss_health_bar.value = _current_boss.hp
+
+
+func _on_child_entered_tree(node: Node) -> void:
+	node.set_deferred("process_mode", Node.PROCESS_MODE_PAUSABLE)
