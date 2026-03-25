@@ -12,9 +12,9 @@
 
 | Source (game-studios repo) | Destination (PainterGame) | Notes |
 |---|---|---|
-| `.claude/` (entire directory) | `.claude/` | 48 agents, 37 skills, 8 hooks, 11 rules, 16 docs |
+| `.claude/` (entire directory) | `.claude/` | 48 agents, 37 skills, 8 hooks, 11 rules, 15 docs |
 | `CLAUDE.md` | `CLAUDE.md` | Rewritten for PainterGame (see Section 3) |
-| `docs/engine-reference/` | `docs/engine-reference/` | Godot 4.6 VERSION.md + reference files |
+| `docs/engine-reference/godot/` | `docs/engine-reference/godot/` | Godot 4.6 only — Unity/UE reference trees excluded |
 
 ### What Gets Excluded
 
@@ -26,7 +26,7 @@
 
 ### What Stays Untouched in PainterGame
 
-All 32 scripts, 13 scenes, 9 design docs, Makefile, project.godot, shaders/, data/, resources/, addons/, assets/, HANDOFF.md, .gitignore (updated per Section 10 only).
+All 32 scripts, 14 scenes, 8 design docs, Makefile, project.godot, shaders/, data/, resources/, addons/, assets/, HANDOFF.md, .gitignore (updated per Section 10 only).
 
 ---
 
@@ -36,12 +36,12 @@ PainterGame's directory layout differs from Game Studios' expected structure. Al
 
 | Game Studios expects | PainterGame actual | Remapped in |
 |---|---|---|
-| `src/` | `scripts/` | Rules frontmatter, 6 file-writing skills, directory-structure.md |
+| `src/` | `scripts/` | Rules frontmatter, 7 file-writing skills, directory-structure.md |
 | `src/gameplay/` | `scripts/player/`, `scripts/enemies/`, `scripts/skills/`, `scripts/spells/`, `scripts/pickups/` | Rules frontmatter, skill body text |
-| `src/core/`, `src/engine/` | `scripts/systems/` | Rules frontmatter |
+| `src/core/` | `scripts/systems/` | Rules frontmatter |
 | `src/ai/` | `scripts/enemies/` | Rules frontmatter |
 | `src/ui/` | `scripts/ui/` | Rules frontmatter |
-| `design/gdd/` | `docs/` | 6 file-writing skills |
+| `design/gdd/` | `docs/` | 7 file-writing skills |
 | `design/narrative/` | `docs/narrative/` (future) | Rules frontmatter |
 | `assets/shaders/` | `shaders/` | Rules frontmatter + body text |
 | `assets/` | `assets/` + `addons/` | directory-structure.md |
@@ -210,6 +210,7 @@ Hooks removed entirely from settings.json. Hook scripts preserved in `.claude/ho
       "Bash(chmod 777*)",
       "Bash(*>.env*)",
       "Bash(cat *.env*)",
+      "Bash(type *.env*)",
       "Read(**/.env*)"
     ]
   }
@@ -240,7 +241,7 @@ All 11 rule files get their `paths:` frontmatter updated. Rules that are structu
 
 ## 7. Coding Standards Edits
 
-The copied `coding-standards.md` requires two edits to be compatible with GDScript/Godot:
+The copied `coding-standards.md` requires three edits to be compatible with GDScript/Godot:
 
 **Original line:** "Every system must have a corresponding architecture decision record in `docs/architecture/`."
 **Replacement:** "Architecture decisions documented in `docs/` design files and `technical-preferences.md`."
@@ -248,22 +249,44 @@ The copied `coding-standards.md` requires two edits to be compatible with GDScri
 **Original line:** "All public methods must be unit-testable (dependency injection over singletons)."
 **Replacement:** "Prefer signal-based decoupling over direct autoload calls where feasible. Godot autoloads are the approved singleton pattern."
 
+**Original line:** "Each mechanic has a dedicated document in `design/gdd/`"
+**Replacement:** "Each mechanic has a dedicated document in `docs/`"
+
 ---
 
 ## 8. Skill Body Text Path Fixes
 
-6 skills that *write files* to hardcoded paths need targeted find/replace. The remaining 50+ reference-only mentions are left as-is (agents adapt from CLAUDE.md context).
+7 skills that *write files* to hardcoded paths need targeted find/replace. The remaining 50+ reference-only mentions are left as-is (agents adapt from CLAUDE.md context).
 
-| Skill | Find | Replace |
-|---|---|---|
-| `brainstorm/SKILL.md` | `design/gdd/game-concept.md` | `docs/game-concept.md` |
-| `map-systems/SKILL.md` | `design/gdd/systems-index.md` | `docs/systems-index.md` |
-| `design-system/SKILL.md` | `design/gdd/[system-name].md` | `docs/[system-name].md` |
-| `team-combat/SKILL.md` | `design/gdd/` | `docs/` |
-| `team-audio/SKILL.md` | `design/gdd/` | `docs/` |
-| `team-level/SKILL.md` | `design/gdd/` | `docs/` |
+**Global replacement** applied to all 7 skills below: `design/gdd/` → `docs/` (covers all occurrences in each file).
 
-Additionally, in these same 6 skills, replace `src/gameplay/` → `scripts/` where it appears in file-creation paths.
+Per-skill additional replacements:
+
+### brainstorm/SKILL.md
+- `design/gdd/game-concept.md` → `docs/game-concept.md` (4 occurrences)
+- `design/gdd/game-pillars.md` → `docs/game-pillars.md` (1 occurrence)
+
+### map-systems/SKILL.md
+- `design/gdd/game-concept.md` → `docs/game-concept.md` (2 occurrences)
+- `design/gdd/game-pillars.md` → `docs/game-pillars.md` (1 occurrence)
+- `design/gdd/systems-index.md` → `docs/systems-index.md` (1 occurrence)
+- `design/gdd/*.md` → `docs/*.md` (1 occurrence — glob pattern)
+
+### design-system/SKILL.md
+- `design/gdd/game-concept.md` → `docs/game-concept.md` (2 occurrences)
+- `design/gdd/systems-index.md` → `docs/systems-index.md` (2 occurrences)
+- `design/gdd/game-pillars.md` → `docs/game-pillars.md` (1 occurrence)
+- `design/gdd/*.md` → `docs/*.md` (1 occurrence — glob pattern)
+- `design/gdd/[system-name].md` → `docs/[system-name].md` (multiple occurrences)
+
+### reverse-document/SKILL.md
+- `design/gdd/[system-name].md` → `docs/[system-name].md` (multiple occurrences)
+- `src/` → `scripts/` in file-creation paths
+
+### team-combat/SKILL.md, team-audio/SKILL.md, team-level/SKILL.md
+- `design/gdd/` → `docs/` (all occurrences — covered by global replacement)
+
+**Implementation note:** The simplest approach is `sed -i '' 's|design/gdd/|docs/|g'` across all 7 SKILL.md files, which handles all occurrences including globs and template paths. Then a targeted `sed -i '' 's|src/|scripts/|g'` on `reverse-document/SKILL.md`.
 
 ---
 
@@ -287,7 +310,7 @@ Replaces the generic Game Studios structure with PainterGame's actual layout.
 │   ├── skills/                  # Skill implementations (7 of 36)
 │   ├── spells/                  # Projectile physics
 │   ├── pickups/                 # Thanks orbs
-│   ├── systems/                 # Autoload singletons (paint, buff, wave, keybind)
+│   ├── systems/                 # Autoloads (paint, buff, keybind) + non-autoload systems (wave, post-process)
 │   ├── level/                   # Arena construction
 │   ├── ui/                      # HUD, skill bar
 │   └── tools/                   # Asset import utilities
@@ -297,9 +320,11 @@ Replaces the generic Game Studios structure with PainterGame's actual layout.
 ├── addons/                      # KayKit asset packs (4 packs)
 ├── data/                        # Level configs, balance data
 ├── resources/                   # Godot .tres resource files
-├── docs/                        # Design documents (9 docs + boss plans)
+├── docs/                        # Design documents (8 docs + boss plans)
+│   ├── decisions/               # Architecture decision log
 │   ├── engine-reference/godot/  # VERSION.md for agent version awareness
-│   └── plans/                   # Implementation plans
+│   ├── plans/                   # Implementation plans
+│   └── superpowers/specs/       # Design specs
 ├── tests/                       # Test suites (future)
 ├── prototypes/                  # Throwaway prototypes (future)
 └── production/                  # Session state & logs (gitignored, future)
@@ -327,12 +352,30 @@ Hooks are disabled in `settings.json` but scripts are preserved in `.claude/hook
 
 ### Path Rewrites
 
-| Hook script | Find | Replace |
-|---|---|---|
-| `detect-gaps.sh` | `src/` | `scripts/` |
-| `validate-commit.sh` | `^design/gdd/` | `^docs/systems/` |
-| `validate-commit.sh` | `^src/gameplay/` | `^scripts/(player\|enemies\|skills\|spells\|pickups)/` |
-| `validate-commit.sh` | `^src/` | `^scripts/` |
+**detect-gaps.sh** — Has 12+ path references. Effectively dead for PainterGame without a full rewrite. Recommended: disable this hook separately even when re-enabling others, or perform the following comprehensive replacements:
+
+| Find | Replace |
+|---|---|
+| `src/` (source code check) | `scripts/` |
+| `design/gdd/game-concept.md` | `docs/game-concept.md` |
+| `design/gdd` (glob checks) | `docs` |
+| `src/core` / `src/engine` | `scripts/systems` |
+| `src/gameplay` | `scripts/player` (or broader check) |
+
+**validate-commit.sh:**
+
+| Find | Replace |
+|---|---|
+| `^design/gdd/` | `^docs/systems/` |
+| `^src/gameplay/` | `^scripts/(player\|enemies\|skills\|spells\|pickups)/` |
+| `^src/` | `^scripts/` |
+| `^assets/data/.*\.json$` | `^data/.*\.json$` |
+
+**validate-assets.sh:**
+
+| Find | Replace |
+|---|---|
+| `assets/data/` (JSON path filter) | `data/` |
 
 ### Permission Dependencies
 
@@ -347,7 +390,7 @@ Re-add the hook configuration from the original Game Studios `settings.json` (pr
 
 ## 12. Engine Reference
 
-Copy `docs/engine-reference/` from Game Studios. The tree contains Godot 4.6 reference files that Godot specialist agents check before suggesting APIs. The `VERSION.md` includes:
+Copy `docs/engine-reference/godot/` only (not `unity/` or `unreal/`). The tree contains Godot 4.6 reference files that Godot specialist agents check before suggesting APIs. The `VERSION.md` includes:
 
 - Godot 4.6 version pin
 - Key APIs in use (Decal, CharacterBody3D, Area3D, AnimationPlayer, autoloads)
@@ -361,7 +404,7 @@ Copy `docs/engine-reference/` from Game Studios. The tree contains Godot 4.6 ref
 The following are copied verbatim with no modifications:
 
 - **48 agent definitions** (`.claude/agents/`) — includes Godot, Unity, UE, and cross-cutting specialists. Non-Godot agents are inert but preserved for future project reuse.
-- **37 skill definitions** (`.claude/skills/`) — except the 6 file-writing skills noted in Section 8
+- **37 skill definitions** (`.claude/skills/`) — except the 7 file-writing skills noted in Section 8
 - **8 hook scripts** (`.claude/hooks/`) — disabled but preserved per Section 11
 - **Coordination rules** (`.claude/docs/coordination-rules.md`) — 5 delegation rules, project-agnostic
 - **Context management** (`.claude/docs/context-management.md`) — session continuity guidance
@@ -371,8 +414,19 @@ The following are copied verbatim with no modifications:
 
 ## Audit Trail
 
-This design was reviewed by an auditor agent that identified 21 findings (4 CRITICAL, 9 HIGH, 5 MEDIUM, 3 LOW). All CRITICAL and HIGH findings are addressed in the sections above. Key systemic fixes:
-
+### Round 1 (Pre-spec)
+Auditor identified 21 findings (4 CRITICAL, 9 HIGH, 5 MEDIUM, 3 LOW). Key fixes:
 1. **Incomplete copy** → Added `docs/engine-reference/` to manifest, excluded dead files
-2. **Path remapping stopped at frontmatter** → Extended to 6 file-writing skills and rule body text
+2. **Path remapping stopped at frontmatter** → Extended to file-writing skills and rule body text
 3. **Structurally incompatible rules** → Edited `gameplay-code.md`, `coding-standards.md`, `ui-code.md`, `data-files.md` for GDScript/Godot compatibility
+
+### Round 2 (Post-spec)
+Auditor identified 17 findings (7 HIGH, 5 MEDIUM, 5 LOW). Key fixes applied:
+1. **Section 8 undercounted skill substitutions** → Expanded from 6 skills/partial refs to 7 skills with all `design/gdd/` occurrences enumerated. Added `reverse-document/SKILL.md`.
+2. **Section 8 false instruction** → Removed claim that `src/gameplay/` appears in the 6 original skills (it doesn't). Kept targeted `src/` → `scripts/` fix for `reverse-document` only.
+3. **Section 7 missed coding-standards.md line 15** → Added third edit: `design/gdd/` → `docs/`
+4. **Section 11 hook rewrites incomplete** → Expanded `detect-gaps.sh` to document all 12 path references and recommend separate disablement. Added `validate-commit.sh` `assets/data/` fix and `validate-assets.sh` fix.
+5. **Copy scope ambiguity** → Clarified `docs/engine-reference/godot/` only (not unity/unreal)
+6. **Count corrections** → 15 docs (not 16), 8 design docs (not 9), 14 scenes (not 13), `src/engine/` row removed from mapping table
+7. **Directory tree updated** → Added `docs/decisions/`, `docs/superpowers/`, fixed `systems/` comment to distinguish autoloads from non-autoload systems
+8. **Missing deny entry** → Restored `Bash(type *.env*)` to settings deny list
