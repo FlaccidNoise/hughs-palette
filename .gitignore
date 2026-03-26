@@ -6,3 +6,9 @@ screenshot.png
 godot.log
 godot_stdout.log
 godot_stderr.log
+
+# Game Studios framework (session ephemera)
+production/session-logs/
+production/session-state/
+.claude/settings.local.json
+CLAUDE.local.md
