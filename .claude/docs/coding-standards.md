@@ -1,9 +1,9 @@
 # Coding Standards
 
 - All game code must include doc comments on public APIs
-- Every system must have a corresponding architecture decision record in `docs/architecture/`
+- Architecture decisions documented in `docs/` design files and `technical-preferences.md`
 - Gameplay values must be data-driven (external config), never hardcoded
-- All public methods must be unit-testable (dependency injection over singletons)
+- Prefer signal-based decoupling over direct autoload calls where feasible. Godot autoloads are the approved singleton pattern.
 - Commits must reference the relevant design document or task ID
 - **Verification-driven development**: Write tests first when adding gameplay systems.
   For UI changes, verify with screenshots. Compare expected output to actual output
@@ -12,7 +12,7 @@
 # Design Document Standards
 
 - All design docs use Markdown
-- Each mechanic has a dedicated document in `design/gdd/`
+- Each mechanic has a dedicated document in `docs/`
 - Documents must include these 8 required sections:
   1. **Overview** -- one-paragraph summary
   2. **Player Fantasy** -- intended feeling and experience

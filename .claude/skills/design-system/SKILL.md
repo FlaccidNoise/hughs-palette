@@ -27,9 +27,9 @@ primary advantage over ad-hoc design — it arrives informed.
 
 ### 2a: Required Reads
 
-- **Game concept**: Read `design/gdd/game-concept.md` — fail if missing:
+- **Game concept**: Read `docs/game-concept.md` — fail if missing:
   > "No game concept found. Run `/brainstorm` first."
-- **Systems index**: Read `design/gdd/systems-index.md` — fail if missing:
+- **Systems index**: Read `docs/systems-index.md` — fail if missing:
   > "No systems index found. Run `/map-systems` first to map your systems."
 - **Target system**: Find the system in the index. If not listed, warn:
   > "[system-name] is not in the systems index. Would you like to add it, or
@@ -51,10 +51,10 @@ For each dependency GDD that exists, extract and hold in context:
 
 ### 2c: Optional Reads
 
-- **Game pillars**: Read `design/gdd/game-pillars.md` if it exists
-- **Existing GDD**: Read `design/gdd/[system-name].md` if it exists (resume, don't
+- **Game pillars**: Read `docs/game-pillars.md` if it exists
+- **Existing GDD**: Read `docs/[system-name].md` if it exists (resume, don't
   restart from scratch)
-- **Related GDDs**: Glob `design/gdd/*.md` and read any that are thematically related
+- **Related GDDs**: Glob `docs/*.md` and read any that are thematically related
   (e.g., if designing "status-effects", also read "combat-system" even if it's not
   a direct dependency)
 
@@ -150,12 +150,12 @@ Use the template structure from `.claude/docs/templates/game-design-document.md`
 [To be designed]
 ```
 
-Ask: "May I create the skeleton file at `design/gdd/[system-name].md`?"
+Ask: "May I create the skeleton file at `docs/[system-name].md`?"
 
 After writing, update `production/session-state/active.md` with:
 - Task: Designing [system-name] GDD
 - Current section: Starting (skeleton created)
-- File: design/gdd/[system-name].md
+- File: docs/[system-name].md
 
 ---
 
@@ -405,17 +405,17 @@ After the GDD is complete (and optionally reviewed):
   - If design-review was run and verdict is NEEDS REVISION: Status → "In Review"
   - If design-review was skipped: Status → "Designed" (pending review)
   - If the user chose "I'll review it myself first": Status → "Designed"
-  - Design Doc: link to `design/gdd/[system-name].md`
+  - Design Doc: link to `docs/[system-name].md`
 - Update the Progress Tracker counts
 
-Ask: "May I update the systems index at `design/gdd/systems-index.md`?"
+Ask: "May I update the systems index at `docs/systems-index.md`?"
 
 ### 5d: Update Session State
 
 Update `production/session-state/active.md` with:
 - Task: [system-name] GDD
 - Status: Complete (or In Review if design-review was run)
-- File: design/gdd/[system-name].md
+- File: docs/[system-name].md
 - Sections: All 8 written
 - Next: [suggest next system from design order]
 
@@ -464,7 +464,7 @@ If the session is interrupted (compaction, crash, new session):
 
 1. Read `production/session-state/active.md` — it records the current system and
    which sections are complete
-2. Read `design/gdd/[system-name].md` — sections with real content are done;
+2. Read `docs/[system-name].md` — sections with real content are done;
    sections with `[To be designed]` still need work
 3. Resume from the next incomplete section — no need to re-discuss completed ones
 

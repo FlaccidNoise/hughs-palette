@@ -17,8 +17,8 @@ The user must approve before moving to the next step.
    `forest dungeon`, `hub town`, `final boss arena`).
 
 2. **Gather context**:
-   - Read the game concept at `design/gdd/game-concept.md`
-   - Read game pillars at `design/gdd/game-pillars.md`
+   - Read the game concept at `docs/game-concept.md`
+   - Read game pillars at `docs/game-pillars.md`
    - Read existing level docs in `design/levels/`
    - Read relevant narrative docs in `design/narrative/`
    - Read world-building docs for the area's region/faction

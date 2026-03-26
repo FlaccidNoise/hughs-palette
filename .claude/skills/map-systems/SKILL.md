@@ -25,15 +25,15 @@ Read the game concept and any existing design work. This provides the raw materi
 for systems decomposition.
 
 **Required:**
-- Read `design/gdd/game-concept.md` — **fail with a clear message if missing**:
-  > "No game concept found at `design/gdd/game-concept.md`. Run `/brainstorm` first
+- Read `docs/game-concept.md` — **fail with a clear message if missing**:
+  > "No game concept found at `docs/game-concept.md`. Run `/brainstorm` first
   > to create one, then come back to decompose it into systems."
 
 **Optional (read if they exist):**
-- Read `design/gdd/game-pillars.md` — pillars constrain priority and scope
-- Read `design/gdd/systems-index.md` — if exists, **resume** from where it left off
+- Read `docs/game-pillars.md` — pillars constrain priority and scope
+- Read `docs/systems-index.md` — if exists, **resume** from where it left off
   (update, don't recreate from scratch)
-- Glob `design/gdd/*.md` — check which system GDDs already exist
+- Glob `docs/*.md` — check which system GDDs already exist
 
 **If the systems index already exists:**
 - Read it and present current status to the user
@@ -196,7 +196,7 @@ Present a summary of the document:
 - First 3 systems in the design order
 - Any high-risk items
 
-Ask: "May I write the systems index to `design/gdd/systems-index.md`?"
+Ask: "May I write the systems index to `docs/systems-index.md`?"
 
 Wait for approval. Write the file only after "yes."
 
@@ -205,7 +205,7 @@ Wait for approval. Write the file only after "yes."
 After writing, update `production/session-state/active.md` with:
 - Task: Systems decomposition
 - Status: Systems index created
-- File: design/gdd/systems-index.md
+- File: docs/systems-index.md
 - Next: Design individual system GDDs
 
 ---
