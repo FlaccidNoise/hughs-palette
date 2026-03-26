@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/ai/**"
+  - "scripts/enemies/**"
 ---
 
 # AI Code Rules

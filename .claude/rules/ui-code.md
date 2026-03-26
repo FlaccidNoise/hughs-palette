@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/ui/**"
+  - "scripts/ui/**"
 ---
 
 # UI Code Rules
@@ -13,3 +13,9 @@ paths:
 - UI must never block the game thread
 - Scalable text and colorblind modes are mandatory, not optional
 - Test all screens at minimum and maximum supported resolutions
+
+## PainterGame Overrides
+
+- **Localization**: Deferred — no localization system in place. Hardcoded English strings are acceptable for now.
+- **Gamepad**: Out of scope — keyboard/mouse only.
+- **Colorblind modes**: Future consideration — not required for current development.

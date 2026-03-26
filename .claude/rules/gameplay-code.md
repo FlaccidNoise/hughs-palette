@@ -1,6 +1,10 @@
 ---
 paths:
-  - "src/gameplay/**"
+  - "scripts/player/**"
+  - "scripts/enemies/**"
+  - "scripts/skills/**"
+  - "scripts/spells/**"
+  - "scripts/pickups/**"
 ---
 
 # Gameplay Code Rules
@@ -13,6 +17,7 @@ paths:
 - Write unit tests for all gameplay logic — separate logic from presentation
 - Document which design doc each feature implements in code comments
 - No static singletons for game state — use dependency injection
+- **Godot exception**: Autoloads (PaintManager, BuffSystem, KeybindManager) are the approved singleton pattern. The "no singletons" guideline above does not apply to Godot autoloads.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 ---
 paths:
-  - "design/gdd/**"
+  - "docs/systems/**"
 ---
 
 # Design Document Rules

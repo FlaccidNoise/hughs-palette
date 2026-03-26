@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/core/**"
+  - "scripts/systems/**"
 ---
 
 # Engine Code Rules

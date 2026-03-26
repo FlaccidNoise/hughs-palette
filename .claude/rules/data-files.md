@@ -1,12 +1,13 @@
 ---
 paths:
-  - "assets/data/**"
+  - "data/**"
+  - "resources/**"
 ---
 
 # Data File Rules
 
 - All JSON files must be valid JSON — broken JSON blocks the entire build pipeline
-- File naming: lowercase with underscores only, following `[system]_[name].json` pattern
+- File naming: lowercase with underscores only, `snake_case.json` pattern (e.g., `asset_catalog.json`, `level_01_sunken_gallery.json`)
 - Every data file must have a documented schema (either JSON Schema or documented in the corresponding design doc)
 - Numeric values must include comments or companion docs explaining what the numbers mean
 - Use consistent key naming: camelCase for keys within JSON files
@@ -43,4 +44,4 @@ paths:
 }
 ```
 
-Violations: uppercase filename, uppercase key, no `[system]_[name]` pattern, missing required fields.
+Violations: uppercase filename, uppercase key, no `snake_case` pattern, missing required fields.
