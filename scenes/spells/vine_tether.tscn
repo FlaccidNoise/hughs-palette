@@ -1,0 +1,13 @@
+[gd_scene load_steps=1 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/vine_tether.gd" id="1_tether"]
+
+[node name="VineTether" type="Node3D"]
+script = ExtResource("1_tether")
+duration = 3.0
+dot_dps = 8.0
+heal_fraction = 0.5
+max_range = 15.0
+paint_color = Color(0.18, 0.84, 0.45, 1)
+paint_tick_interval = 0.4
+paint_radius = 1.8

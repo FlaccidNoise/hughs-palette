@@ -20,10 +20,10 @@ func _ready() -> void:
 
 	# Initialize with default skills
 	skills.resize(SLOT_COUNT)
-	skills[0] = PaintBoltSkill.new()    # LMB — fast red bolt
-	skills[1] = BlueBoltSkill.new()     # RMB — blue slow bolt
-	skills[2] = PaintNovaSkill.new()    # Q   — blue AoE
-	skills[3] = OrangeBlastSkill.new()  # E   — orange AoE + damage
+	skills[0] = PaintBoltSkill.new()    # LMB — red linear projectile (Splat Shot)
+	skills[1] = BlueBoltSkill.new()     # RMB — blue cone spray (Frost Spray)
+	skills[2] = IceWallSkill.new()      # Q   — blue wall construct (Ice Wall)
+	skills[3] = QuickCoatSkill.new()    # E   — orange attack speed self-buff (Quick Coat)
 
 	cooldown_timers.resize(SLOT_COUNT)
 	cooldown_timers.fill(0.0)

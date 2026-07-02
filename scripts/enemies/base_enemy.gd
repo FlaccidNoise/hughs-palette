@@ -90,6 +90,8 @@ func take_damage(amount: float) -> void:
 		return
 	hp -= amount
 	_flash_hit()
+	if AudioManager:
+		AudioManager.play_sfx("enemy_hit", global_position)
 	if hp <= 0.0:
 		_die()
 
@@ -120,6 +122,8 @@ func _die() -> void:
 	_dying = true
 	remove_from_group("enemies")
 	enemy_died.emit(self)
+	if AudioManager:
+		AudioManager.play_sfx("enemy_death", global_position)
 	_death_tween = create_tween()
 	_death_tween.tween_property(self, "scale", Vector3.ZERO, 0.3).set_ease(Tween.EASE_IN)
 	_death_tween.tween_callback(queue_free)

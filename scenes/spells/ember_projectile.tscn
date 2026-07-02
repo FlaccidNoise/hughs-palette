@@ -1,0 +1,36 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/ember_projectile.gd" id="1_ember"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_ember"]
+radius = 0.14
+height = 0.28
+
+[sub_resource type="StandardMaterial3D" id="Mat_ember"]
+albedo_color = Color(1, 0.62, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.5, 0.05, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ember"]
+radius = 0.18
+
+[node name="EmberProjectile" type="Area3D"]
+collision_layer = 8
+collision_mask = 6
+script = ExtResource("1_ember")
+speed = 14.0
+gravity = 18.0
+bounce_dampen = 0.55
+base_damage = 18.0
+explosion_radius = 2.5
+paint_color = Color(1, 0.62, 0.26, 1)
+paint_radius = 2.5
+lifetime = 2.0
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_ember")
+surface_material_override/0 = SubResource("Mat_ember")
+
+[node name="Collider" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_ember")

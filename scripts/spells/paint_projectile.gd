@@ -33,6 +33,8 @@ func _physics_process(delta: float) -> void:
 	if _age >= lifetime:
 		if PaintManager:
 			PaintManager.splatter(global_position, paint_color, paint_radius)
+		if AudioManager:
+			AudioManager.play_sfx("paint_splat", global_position)
 		queue_free()
 		return
 
@@ -59,8 +61,12 @@ func _handle_hit(body: Node3D) -> void:
 			body.apply_slow()
 		if apply_dot and body.has_method("apply_dot"):
 			body.apply_dot()
+		if AudioManager:
+			AudioManager.play_sfx("spell_impact", global_position)
 
 	if PaintManager:
 		PaintManager.splatter(global_position, paint_color, paint_radius)
+	if AudioManager:
+		AudioManager.play_sfx("paint_splat", global_position)
 
 	queue_free()

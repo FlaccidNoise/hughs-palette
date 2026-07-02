@@ -1,0 +1,106 @@
+class_name RicochetProjectile
+extends Area3D
+
+## Ricochet Bolt projectile — implements Red T2 from spell-system-design.md.
+##
+## Bounces off walls up to [max_bounces] times using raycast wall detection.
+## Pierces through enemies (does not stop on hit). Each bounce increases
+## restoration power by [damage_increase_per_bounce]. Paints red at every
+## impact point.
+
+@export var speed: float = 18.0
+@export var base_damage: float = 12.0
+@export var lifetime: float = 4.0
+@export var paint_color: Color = Color(0.9, 0.1, 0.1, 1.0)
+@export var paint_radius: float = 2.5
+@export var max_bounces: int = 3
+@export var damage_increase_per_bounce: float = 0.25
+
+var _direction: Vector3 = Vector3.FORWARD
+var _damage_multiplier: float = 1.0
+var _bounce_count: int = 0
+var _age: float = 0.0
+# Track enemies already pierced this flight segment to avoid double-hits
+var _pierced_enemies: Array[Node] = []
+
+
+## Called by RicochetBoltSkill to set travel direction and player damage stat.
+func setup(direction: Vector3, damage_multiplier: float = 1.0) -> void:
+	_direction = direction.normalized()
+	_direction.y = 0.0
+	_direction = _direction.normalized()
+	_damage_multiplier = damage_multiplier
+
+
+func _ready() -> void:
+	body_entered.connect(_on_body_entered)
+
+
+func _physics_process(delta: float) -> void:
+	_age += delta
+	if _age >= lifetime:
+		_despawn()
+		return
+
+	# Wall-bounce via raycast — cast ahead by the movement step plus a small
+	# margin so we catch surfaces before embedding into them.
+	var space_state := get_world_3d().direct_space_state
+	var ray_params := PhysicsRayQueryParameters3D.create(
+		global_position,
+		global_position + _direction * (speed * delta + 0.25)
+	)
+	# Mask 2 = static world geometry (walls/floor) — same layer walls occupy.
+	# We do NOT include layer 4 (enemies) here; enemy hits are via body_entered.
+	ray_params.collision_mask = 2
+	ray_params.exclude = [self]
+	var result := space_state.intersect_ray(ray_params)
+
+	if result and _bounce_count < max_bounces:
+		# Reflect direction off the wall normal (keep Y=0 for flat arenas)
+		var normal: Vector3 = result["normal"]
+		normal.y = 0.0
+		if normal.length_squared() > 0.001:
+			normal = normal.normalized()
+			_direction = _direction.reflect(normal)
+			_direction.y = 0.0
+			_direction = _direction.normalized()
+
+		var hit_pos: Vector3 = result["position"]
+		if PaintManager:
+			PaintManager.splatter(hit_pos, paint_color, paint_radius)
+
+		_bounce_count += 1
+		# Boost damage multiplier on each bounce
+		_damage_multiplier *= (1.0 + damage_increase_per_bounce)
+		# Clear pierce memory — new flight segment can re-hit the same enemies
+		_pierced_enemies.clear()
+	elif result:
+		# Out of bounces — stop at the wall
+		_despawn()
+		return
+
+	global_position += _direction * speed * delta
+
+	# Check for enemy overlaps (pierce — do NOT stop, just deal damage and mark)
+	for body in get_overlapping_bodies():
+		if body.is_in_group("enemies") and body not in _pierced_enemies:
+			_pierced_enemies.append(body)
+			if base_damage > 0.0 and body.has_method("take_damage"):
+				body.take_damage(base_damage * _damage_multiplier)
+			if PaintManager:
+				PaintManager.splatter(body.global_position, paint_color, paint_radius)
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if body.is_in_group("enemies") and body not in _pierced_enemies:
+		_pierced_enemies.append(body)
+		if base_damage > 0.0 and body.has_method("take_damage"):
+			body.take_damage(base_damage * _damage_multiplier)
+		if PaintManager:
+			PaintManager.splatter(body.global_position, paint_color, paint_radius)
+
+
+func _despawn() -> void:
+	if PaintManager:
+		PaintManager.splatter(global_position, paint_color, paint_radius)
+	queue_free()

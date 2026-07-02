@@ -1,0 +1,12 @@
+[gd_scene load_steps=1 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/plague_zone.gd" id="1_plague"]
+
+[node name="PlagueZone" type="Area3D"]
+script = ExtResource("1_plague")
+start_radius = 2.0
+end_radius = 8.0
+duration = 5.0
+dot_dps = 3.0
+paint_color = Color(0.65, 0.12, 0.92, 1)
+paint_interval = 0.5

@@ -1,30 +1,58 @@
-class_name PaintNovaSkill
+class_name IceWallSkill
 extends Skill
 
-@export var nova_radius: float = 5.0
-@export var nova_damage: float = 20.0
-@export var paint_color := Color(0.1, 0.3, 0.9, 1.0)
-@export var paint_radius: float = 4.0
+## Blue T2 — Ice Wall (docs/spell-system-design.md)
+## Raises a wall of ice at the cursor position, perpendicular to the
+## player-to-cursor aim direction. Blocks enemy movement for [wall_duration]
+## seconds, then shatters. Paints a line of blue beneath the wall on spawn.
+
+@export var wall_duration: float = 5.0
+@export var paint_line_half_length: float = 3.0  # Half-length of blue paint line
+@export var paint_line_width: float = 0.8
+@export var paint_stamp_radius: float = 1.2  # Radius per stamp along the line
+@export var paint_stamp_count: int = 5       # Number of stamps along the line
+
+var _wall_scene: PackedScene = preload("res://scenes/spells/ice_wall.tscn")
 
 
 func _init() -> void:
-	skill_name = "Paint Nova"
-	cooldown = 3.0
-	icon_color = Color(0.1, 0.3, 0.9)
+	skill_name = "Ice Wall"
+	cooldown = 10.0
+	icon_color = Color(0.27, 0.67, 0.95)
 
 
-func activate(owner_node: CharacterBody3D, _target_pos: Vector3) -> void:
-	var origin := owner_node.global_position
+## Spawns a wall construct at [target_pos], oriented perpendicular to the
+## player-to-target vector so the wall faces the player.
+func activate(owner_node: CharacterBody3D, target_pos: Vector3) -> void:
+	var aim_dir := (target_pos - owner_node.global_position)
+	aim_dir.y = 0.0
+	if aim_dir.length_squared() < 0.001:
+		aim_dir = Vector3.FORWARD
+	aim_dir = aim_dir.normalized()
 
-	# Stamp blue paint at player position
-	if PaintManager:
-		PaintManager.splatter(origin, paint_color, paint_radius)
+	# Wall faces the player — rotate aim 90° to get the wall's long axis
+	var wall_facing := aim_dir.rotated(Vector3.UP, PI * 0.5)
 
-	# Damage all enemies within nova_radius
-	var enemies := owner_node.get_tree().get_nodes_in_group("enemies")
-	for enemy in enemies:
-		if not is_instance_valid(enemy) or not enemy is Node3D:
-			continue
-		var dist := origin.distance_to(enemy.global_position)
-		if dist <= nova_radius and enemy.has_method("take_damage"):
-			enemy.take_damage(nova_damage * owner_node.get_stat(&"damage"))
+	var wall := _wall_scene.instantiate() as Node3D
+	owner_node.get_tree().current_scene.add_child(wall)
+
+	var spawn_pos := target_pos
+	spawn_pos.y = 0.0
+	wall.global_position = spawn_pos
+	wall.look_at(spawn_pos + wall_facing, Vector3.UP)
+
+	if wall.has_method("setup"):
+		wall.setup(wall_duration)
+
+	# Paint a line of blue along the wall's footprint
+	_paint_wall_footprint(spawn_pos, wall_facing)
+
+
+func _paint_wall_footprint(center: Vector3, wall_axis: Vector3) -> void:
+	if not PaintManager:
+		return
+	var blue := Color(0.27, 0.67, 0.95, 1.0)
+	for i in paint_stamp_count:
+		var t: float = float(i) / float(paint_stamp_count - 1)
+		var offset := wall_axis * lerpf(-paint_line_half_length, paint_line_half_length, t)
+		PaintManager.stamp(center + offset, blue, paint_stamp_radius)

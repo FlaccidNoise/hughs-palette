@@ -1,0 +1,27 @@
+class_name PlagueCreepSkill
+extends Skill
+
+## Purple T2 — Plague Creep. Implements spell-system-design.md Purple Tier 2.
+##
+## Places a small purple puddle at target_pos that grows outward automatically
+## over several seconds. Corrupted enemies standing in it take continuous
+## restoration ticks. Set it and forget it — the cure spreads on its own.
+
+var _zone_scene: PackedScene = preload("res://scenes/spells/plague_zone.tscn")
+
+
+func _init() -> void:
+	skill_name = "Plague Creep"
+	cooldown = 10.0
+	icon_color = Color(0.65, 0.12, 0.92)
+
+
+## Spawn an expanding purple DoT zone at target_pos.
+func activate(owner_node: CharacterBody3D, target_pos: Vector3) -> void:
+	var zone := _zone_scene.instantiate() as Node3D
+	owner_node.get_tree().current_scene.add_child(zone)
+	zone.global_position = Vector3(target_pos.x, 0.0, target_pos.z)
+
+	# Scale DoT with player damage stat
+	if zone is PlagueZone:
+		(zone as PlagueZone).dot_dps *= owner_node.get_stat(&"damage")
