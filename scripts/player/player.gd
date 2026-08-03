@@ -66,6 +66,9 @@ const COLOR_STAT_BASES := {
 var hp: float = 100.0
 var is_dead: bool = false
 
+var _damage_flash_tween: Tween
+var _mesh_base_color := Color.TRANSPARENT  # captured on first flash
+
 ## Single source of truth for maximum health: the computed stat. There is no
 ## separate raw field to drift out of sync with it.
 var max_hp: float:
@@ -314,9 +317,32 @@ func take_damage(amount: float) -> void:
 		return
 	hp = max(0.0, hp - amount)
 	health_changed.emit(hp, max_hp)
+	_flash_damage()
+	if AudioManager:
+		AudioManager.play_sfx("player_hit", global_position)
 	if hp <= 0.0:
 		is_dead = true
 		player_died.emit()
+
+
+## Getting hit must read on the body, not only on the HP bar (M1 gate).
+func _flash_damage() -> void:
+	var mesh := get_node_or_null(^"BodyMesh") as MeshInstance3D
+	if not mesh:
+		return
+	ImpactVFX.burst(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.9, 0.15, 0.15), 10, 1.0)
+	if _damage_flash_tween and _damage_flash_tween.is_valid():
+		_damage_flash_tween.kill()
+	var mat := mesh.get_surface_override_material(0) as StandardMaterial3D
+	if not mat:
+		return
+	# Capture the true base color once — a rapid second hit must not capture
+	# the flashed red as "original" and leave the player stuck red.
+	if _mesh_base_color == Color.TRANSPARENT:
+		_mesh_base_color = mat.albedo_color
+	mat.albedo_color = Color(1.0, 0.25, 0.25)
+	_damage_flash_tween = create_tween()
+	_damage_flash_tween.tween_property(mat, "albedo_color", _mesh_base_color, 0.25)
 
 
 func heal(amount: float) -> void:
