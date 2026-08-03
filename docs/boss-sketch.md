@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Sketch is the second boss (end of wave 2) and the thematic opposite of the Megablob. Where the Megablob is massive, slow, and hits like a truck, The Sketch is fast, elusive, and wears the player down with rapid harassment.
+The Sketch is the second rung of the boss ladder and the thematic opposite of the Megablob. It becomes a run's finale once the player has beaten the Megablob, and stays the finale until the player beats it. Where the Megablob is massive, slow, and hits like a truck, The Sketch is fast, elusive, and wears the player down with rapid harassment.
 
 This boss has been so thoroughly drained of color that it's barely there — a jittery, incomplete outline of a person. It moves in quick, jerky bursts like a charcoal drawing flickering to life. It's hard to hit, hard to pin down, and always pressuring — but any single attack it lands won't hurt much. The danger is cumulative: death by a thousand paper cuts.
 
@@ -32,13 +32,19 @@ This boss has been so thoroughly drained of color that it's barely there — a j
 
 ## Stats
 
+Source: [combat-math.md](combat-math.md). Speeds are ratios of player base speed
+(1.00×); the absolute value lives in `player.gd` and is tuned there only.
+
 | Stat | Value | Notes |
 |---|---|---|
-| HP | ~200-300 | Lower than Megablob. Fight is shorter but harder to land hits |
-| Contact damage | 8 | Low per hit |
-| Move speed (base) | 5.0 | Significantly faster than player |
+| HP | **3,200** | 70 raw player DPS × 0.45 dodge-heavy uptime × ~100s target fight |
+| Contact damage | 8 | 8% of player HP, per player-stats.md |
+| Move speed (base) | **1.43×** | Outruns the player. The chase is the fight |
 | Dodge chance | See Attack 3 | Not RNG — it's a specific mechanic |
 | Damage interval | 0.3 | Hits more frequently than Megablob's 0.5 |
+
+Higher HP than the Megablob despite the shorter-feeling fight: the budget assumes
+0.45 uptime here versus 0.55, so more of the fight is spent chasing than hitting.
 
 ---
 
@@ -134,17 +140,70 @@ This is the mechanic that makes The Sketch hard to hit. It's not a random dodge 
 
 ### What It Dodges
 
-- Single-target projectiles (Splat Shot, Frost Bolt, Toxic Shot, etc.) — dodged frequently
-- AoE spells (Burst Ball, Freeze Snap, Plague Burst, etc.) — **cannot dodge**. The area is too wide to sidestep.
-- Ground paint (Slick Trail, Venom Pool, etc.) — **cannot dodge**. It's on the ground, not a projectile.
-- Rapid-fire or multi-projectile spells (Scarlet Barrage, Pandemic Swarm, etc.) — can dodge the first, but followups during cooldown will connect.
+**The governing rule:** Paper Turn beats anything that has to *travel to the boss
+along a line*. It does nothing against areas, ground state, or effects already
+attached to the boss. Only projectile-class mechanics even trigger it — a spell
+that can't be dodged also doesn't burn the 3s cooldown, which is why baiting
+matters.
+
+Coverage for all 36 delivery mechanisms (classes named per the Delivery Mechanism
+Audit in [spell-system-design.md](spell-system-design.md)):
+
+| Delivery mechanism | Example | Paper Turn result |
+|---|---|---|
+| Linear projectile | Splat Shot (R1) | **Dodged.** The archetype this ability exists to punish |
+| Bounce / pierce | Ricochet Bolt (R2) | **Dodged** on the triggering pass. Later bounces land during cooldown |
+| Cursor skillshot (delayed) | Crimson Meteor (R3) | Not dodged — no trigger. The meteor falls; the boss can still walk out of the crater, so lead it |
+| Deployable trap | Splatter Mine (R4) | Not dodged. Detonation is an area |
+| Paint detonation | Eruption (R5) | Not dodged |
+| Nova / expanding ring | Inferno Wave (R6) | Not dodged |
+| Cone / spray | Frost Spray (B1) | Not dodged. Turning edge-on does not leave the cone |
+| Construct / barrier | Ice Wall (B2) | Not dodged — it's terrain. But the reposition blink can put the boss on the far side |
+| Tether (multi-target) | Glacial Chain (B3) | **Snaps the tether.** The chain must be re-established. Re-tethering after the 0.4s works |
+| AoE burst + conditional | Shatter Snap (B4) | Not dodged. The freeze lands — this is the answer to the boss |
+| Paint transformation | Permafrost (B5) | Not dodged. Ground state, and the root catches it mid-slide |
+| Screen freeze | Absolute Zero (B6) | Not dodged |
+| Instant self-heal | Mending Drop (G1) | No interaction |
+| Life-drain tether | Vine Tether (G2) | **Snaps the tether**, same as Glacial Chain |
+| Absorb barrier | Verdant Shield (G3) | No interaction |
+| Paint expansion | Overgrowth (G4) | Not dodged |
+| Reactive / thorns | Thorn Mantle (G5) | Not dodged. The counter-slash puts the boss in contact — Paper Turn feeds the thorns |
+| Ultimate heal + conversion | Life Canvas (G6) | Not dodged |
+| Auto-targeting | Static Jolt (Y1) | **Dodged.** See below — the guaranteed hit is not guaranteed here |
+| Movement trail | Slick Trail (Y2) | Not dodged. Ground |
+| Blink / teleport | Flash Step (Y3) | No interaction. The paint at both ends is ground |
+| Displacement / knockback | Gale Push (Y4) | Not dodged. The Sketch is the lightest boss and gets pushed furthest |
+| Paint consumption | Overcharge (Y5) | No interaction |
+| Vortex | Velocity Storm (Y6) | Not dodged |
+| Arcing projectile | Toxic Lob (P1) | **Direct hit dodged, splash is not.** The vial passes through and still lands |
+| Expanding autonomous zone | Plague Creep (P2) | Not dodged |
+| AoE + spread mechanic | Contagion (P3) | Not dodged |
+| Autonomous moving entity | Miasma Cloud (P4) | Not dodged — it drifts, it doesn't arrive. The boss can outrun it instead |
+| Paint activation | Blight Bloom (P5) | Not dodged |
+| Conditional chain reaction | Blight Cascade (P6) | Not dodged, but the affliction has to already be on the boss |
+| Instant self-buff | Quick Coat (O1) | No interaction |
+| Single-target mark | Blaze Mark (O2) | **Dodged.** Losing the mark is a real cost — bait first |
+| Summon / construct | War Banner (O3) | No interaction. The banner is terrain and the boss can attack it |
+| Multi-projectile scatter | Ember Volley (O4) | **First grenade dodged, the other four land** |
+| Paint amplification (channel) | Amplify (O5) | No interaction |
+| Transformation | Berserker's Canvas (O6) | No interaction. Faster casting burns through the 3s cooldown sooner |
+
+### Static Jolt Loses to Paper Turn
+
+Static Jolt (Yellow T1) is the game's only auto-targeting spell and is described
+everywhere else as a guaranteed hit. **Paper Turn is the exception, and it is
+deliberate.** The bolt auto-acquires the boss and still passes through an edge-on
+target — auto-aim solves *aiming*, and the Sketch's defense is not an aiming
+problem. This is the one encounter that punishes a pure Static Jolt primary, and
+it is the clearest possible teacher for the fight's actual lesson: bring area
+damage or ground paint.
 
 ### Player Counterplay
 
 - **Use AoE spells**. AoE spells can't be Paper Turned. This boss teaches the player to diversify their spell loadout.
 - **Bait the dodge, then fire**. Throw a cheap single-target spell to trigger Paper Turn, then hit with your real damage spell during the 3s cooldown.
-- **Paint the ground**. Trail and zone spells can't be dodged. Standing-on-paint debuffs (blue slow, purple DoT) still work because The Sketch has to touch the ground.
-- **Rapid fire**. Multi-projectile spells like Scarlet Barrage trigger Paper Turn on the first hit, but the rest connect during the cooldown.
+- **Paint the ground**. Trail and zone spells can't be dodged. Standing-on-paint effects (blue slow, red and purple ticks) still work because The Sketch has to touch the ground. Boss slow resistance still applies — blue gives ×0.75, not ×0.5.
+- **Rapid fire**. Multi-projectile spells like Ember Volley (Orange T4) trigger Paper Turn with the first grenade; the remaining four connect during the cooldown.
 - The counter-slash after the dodge is actually a brief moment where the boss is committed to an animation — advanced players can dodge the counter and punish.
 
 ---
@@ -159,7 +218,7 @@ Unlike the Megablob's stationary vacuum, The Sketch drains color by *running ove
 
 1. **Telegraph**: The Sketch drops into a low crouch, limbs splayed out. Lines along its body thicken. ~0.5s tell.
 2. **Slide**: The boss launches into a fast, sweeping slide across the arena floor.
-   - Moves at ~8.0 speed (faster than its normal movement)
+   - Moves at ~2.3× player speed (faster than its normal 1.43×)
    - Follows a path that prioritizes painted ground — it seeks out your paint
    - Leaves a white/gray clean streak behind it wherever it goes
    - Duration: 3-4 seconds of continuous sliding
@@ -180,6 +239,21 @@ Unlike the Megablob's stationary vacuum, The Sketch drains color by *running ove
 - Does not erase paint damage / restoration progress on the boss itself
 - Does not affect Thanks orbs on the ground
 - Does not pull or displace the player
+
+### Damage During the Slide
+
+Eraser Slide is a committed channel and takes the canon channel rule from
+[combat-math.md](combat-math.md):
+
+- **Not interruptible.** The slide always runs its full duration.
+- **Direct spell damage stays at full value** throughout. The slide is a free
+  damage window for anything you can actually land on a moving target.
+- **Ground-paint tick damage against the boss is reduced 90%** while it slides.
+  The boss is driving through your paint and eating it, not standing in it —
+  laying a red carpet on its likely path is worth doing, but it will not shred
+  the boss on its own.
+- Bosses **resist slows 50%** at all times: blue paint gives ×0.75 speed, not
+  ×0.5. Blue on the slide path shortens the slide; it does not stop it.
 
 ### Contrast with Megablob's Color Drain
 
@@ -242,7 +316,7 @@ When The Sketch reaches 0 HP:
 2. **Fill**: Color floods inward from the edges of its outline, like a coloring book being filled in. The sketch lines soften into smooth forms. Features resolve — a face, clothing, expression.
 3. **Solidify**: The 2D sketch quality falls away. A fully realized, three-dimensional person stands where the outline was. A performer — maybe a juggler or acrobat — blinking, looking at their own hands.
 4. **Thanks**: Extended gratitude moment. Unique dialogue reflecting their experience ("I was... trapped in the lines. I could see everything but couldn't stop moving."). Possibly demonstrates a brief acrobatic move — a flip or bow — as their restored self.
-5. **Reward**: Thanks orbs burst outward. Fewer than Megablob (it's a smaller entity) but higher-value orbs. Possible unique reward: a spell upgrade related to speed or precision.
+5. **Reward**: Thanks orbs burst outward. Fewer than Megablob (it's a smaller entity) but higher-value orbs. First clear grants a large one-time Color bonus, larger than the Megablob's — exact value lives in the Color economy doc.
 
 ---
 
@@ -261,4 +335,4 @@ The Sketch fight plays best in a more open arena than the Megablob:
 - **Eraser Slide interruptibility**: Not interruptible. Always runs its full duration. The counterplay is punishing during the 0.8s recovery window at the end.
 - **Scribble Dash ground effect**: Yes — Scribble Dash leaves fading charcoal marks on the ground where the boss dashed. Cosmetic only, no gameplay effect. Adds visual flair.
 - **Needle Spray paint erasure**: Yes — Needle Spray projectiles leave tiny paint-erasing dots where they land. Minor paint pressure, thematically consistent with the grayscale theme.
-- **Boss spawn trigger**: End of wave 2. Boss order: Megablob (W1) → Sketch (W2) → Palette (W3) → Dr. Grayscale (W4).
+- **Boss spawn trigger**: A run is 9 escalating waves followed by exactly one boss finale. The Sketch is that finale once the Megablob has been beaten, and stays it until the Sketch is beaten. Ladder order: Megablob → Sketch → Palette → Dr. Grayscale. After the first Dr. Grayscale clear, the pre-run boss picker makes the Sketch selectable at will; harder bosses pay more Color.

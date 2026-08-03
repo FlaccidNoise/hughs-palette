@@ -88,7 +88,7 @@ The before/after should be dramatic:
 
 **Damage reference vs. 100 HP player**: Blob hit = 10% HP. Ranged projectile = 6% HP. Individually manageable, dangerous in groups.
 
-**Restoration reference**: A base Splat Shot should restore a Blob in 2-3 hits and a Ranged in 3-4 hits. Exact Splat Shot damage values need tuning to match.
+**Restoration reference**: Splat Shot = 8 restoration (canon anchor in [combat-math.md](combat-math.md)): Blob in 2-3 hits, Ranged in 3-4 hits.
 
 ### Future Types (Estimates — Tuning TBD)
 
@@ -96,9 +96,15 @@ The before/after should be dramatic:
 |------|------|-------|-----------|-------|
 | **HP** | 80-100 | 8-10 | 25-35 | 150-200 |
 | **Contact damage** | 15 | 5 | 8 | 20 |
-| **Move speed** | 1.5 | 4.0 | 3.0 | 2.5 |
-| **Thanks dropped** | 3-5 | 1 each | 2-3 | 8-10 |
+| **Move speed (ratio)** | 0.43× | 1.14× | 0.86× | 0.71× |
+| **Thanks dropped** | 4 | 1 each | 3 | 8 |
 | **Key trait** | Slow, high HP, body-blocks | Weak, fast, appears in groups of 5-8 | Corrupts player paint on the ground (same rules as Palette corruption) | Mini-boss patterns, rare spawn |
+
+Speeds are ratios of player base speed; Thanks values are canon in
+[combat-math.md](combat-math.md). Corruptors appear from mid-run onward — they
+are the standing counter-pressure to permanent paint (locked 2026-08-02).
+Wave scaling for all types: `HP = base × 1.12^(wave-1)`,
+`damage = base × 1.05^(wave-1)` (see combat-math.md).
 
 ---
 
@@ -113,7 +119,7 @@ Each enemy type maps to a townsperson role. This gives the restoration moment pe
 | *Future: Tank* | Slow, high HP, body-blocks | Blacksmith / Guard | Flexes restored arms, salutes the player |
 | *Future: Swarm* | Weak, appears in groups | Children / Animals | Cluster together after restoration, run off as a group |
 | *Future: Corruptor* | Corrupts player paint on the ground | Corrupted Artist / Apprentice | Looks at restored paint in wonder, thanks the player tearfully |
-| *Future: Elite* | Mini-boss patterns | Town Elder / Leader | Longer gratitude moment, gives gameplay reward (buff, item) |
+| *Future: Elite* | Mini-boss patterns | Town Elder / Leader | Longer gratitude moment, drops a large Thanks payout (there is no item system) |
 
 ---
 
@@ -173,7 +179,9 @@ The current spawner places enemies in a ring around the player. Narratively:
 ## Design Decisions
 
 - **Enemy spawning**: Enemies spawn from off-screen. No visible corruption source in the arena. The narrative context (why enemies are corrupted, who Dr. Grayscale is, etc.) is conveyed through a cutscene or comic strip before gameplay — TBD format.
-- **Restored NPCs**: No post-restoration gameplay role. They drop Thanks, run off-screen, and despawn. Purely a feel-good moment wrapping a standard enemy defeat. No returning as allies or quest-givers.
-- **Re-corruption**: Not possible. Once an enemy is fully restored, they are invincible during their departure. They hustle off-screen quickly and despawn. No mechanic for corrupted enemies to undo restoration.
+- **Restored NPCs**: No post-restoration gameplay role. They drop Thanks, run off-screen, and despawn. No returning as allies or quest-givers. Exception: Dr. Grayscale's Phase 4 summons the townspeople restored during the current run (see boss-dr-grayscale.md).
+- **Restored NPCs are fully non-interactive** (locked 2026-08-02): no collision, immune to everything, walk through enemies, player, and projectiles. Diegetically normal for this world — they just want to thank the player and get off-screen. Departure speed 1.2× player base.
+- **Ceremony density**: Every restoration plays the full lifecycle regardless of how many trigger at once. No cap, no downgraded ceremony for trash mobs. Non-interactivity above is what makes this safe.
+- **Re-corruption**: Not possible. Once an enemy is fully restored, they are invincible during their departure. No mechanic for corrupted enemies to undo restoration.
 - **Paint color vs. enemy type**: No type matchups. All paint colors restore all enemy types. Different spells restore different amounts based on the spell's design and tier, not color-vs-enemy-type rock-paper-scissors.
 - **Experience / reward system**: Handled by the Thanks system (see [thanks-system.md](thanks-system.md)). Thanks orbs are in-run XP dropped on enemy restoration.

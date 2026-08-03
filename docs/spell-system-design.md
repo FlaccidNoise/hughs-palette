@@ -78,6 +78,15 @@ At least one spell per color (typically T5) **interacts with existing ground pai
 - **T5**: Paint-interactive. Reads the ground state. Rewards strategic setup.
 - **T6**: Ultimate. Dramatically changes the fight. Peak game feel. Mass restoration.
 
+### Input Constraint (locked 2026-08-02)
+
+No spell may require a held button, a charge-up, or a two-stage confirm.
+Every spell resolves on a single press; channels (Amplify) are press-once
+with movement free. Spell ranges use the camera-bound range ladder in
+[combat-math.md](combat-math.md) — hard ceiling 10 units. Dual-input
+targeting per spell is specified in
+[controller-input.md](controller-input.md).
+
 ### Combo Potential
 
 Spells should create setup/payoff loops both within a color and across colors. "I freeze them with blue, then shatter them with red for double restoration" is the kind of emergent strategy that keeps loadout selection interesting across hundreds of runs.
@@ -273,11 +282,18 @@ This is the deeper layer players discover:
 
 ### Unlock Rules
 
-- **Starting spell**: Only Red T1 (Splat Shot) is unlocked for a brand new player. First run starts with Splat Shot in one slot, three empty slots.
+- **Starting spells** (locked 2026-08-02): A brand new player owns four T1
+  spells in different colors — Splat Shot (red), Frost Spray (blue), Mending
+  Drop (green), Static Jolt (yellow). The first run starts with a full 4-slot
+  loadout that teaches both paint categories from minute one.
 - **Unlocking spells**: All other 35 spells are unlocked permanently using Color (meta-progression currency). See [player-stats.md](player-stats.md) for Color details.
 - **Loadout selection**: Before each run, the player picks up to 4 spells from their unlocked pool. Loadout is locked for the duration of the run.
 - **Unlock order**: Players choose what to unlock. No forced order, but T1 spells should be cheap (encouraging early color diversity) and T6 spells should be expensive (endgame rewards that feel earned).
-- **Tier prerequisites**: TBD — should unlocking T3 in a color require owning T2 first, or can players skip tiers if they save enough Color?
+- **Tier prerequisites** (locked 2026-08-02): Sequential within color —
+  unlocking a tier requires owning the tier below it. No skipping.
+- **Damage and cooldown values**: every spell's numbers are expressed as the
+  tier ladder in [combat-math.md](combat-math.md) (T1 8/0.5s → T6 120/45s).
+  Ground paint magnitudes also live there.
 
 ---
 

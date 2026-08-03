@@ -13,7 +13,7 @@ Starting stats for every new run (before Color meta-progression bonuses).
 | Stat | Base Value | Description |
 |------|-----------|-------------|
 | **Max HP** | 100 | Total health. Zero = death, run ends. |
-| **Move Speed** | 3.5 | Base movement speed. For reference, Megablob walks at 1.5, Sketch moves at 5.0. |
+| **Move Speed** | 1.0× | Speeds are ratios of player base speed (see [combat-math.md](combat-math.md)). Absolute value lives in the engine. For reference, Megablob walks at 0.43×, Sketch moves at 1.43×. |
 | **Base Damage** | 1.0x | Multiplier applied to all spell damage/restoration values. |
 | **Attack Speed** | 1.0x | Multiplier on cast speed and cooldown recovery. |
 | **Magnet Radius** | 3-4 units | Pickup range for Thanks orbs. |
@@ -47,7 +47,13 @@ Thanks are the in-run XP currency. Collected from restored enemies (see [thanks-
 
 ### Level-Up Cards
 
-On level-up, the player is offered 3 random cards from a mixed pool of **general stat upgrades** and **color-specific upgrades**. Pick one, the rest go back into the pool.
+On level-up, the player is offered 3 random cards. Pick one, the rest go back into the pool.
+
+**Pool rules** (locked 2026-08-02):
+- Color-specific cards appear **only for colors in the equipped loadout**. A mono-red player never draws a green card.
+- The general stat pool expands to ~15 distinct cards so draws stay varied for narrow loadouts.
+- The player has **1 reroll charge and 1 banish charge per run** (banish removes a card from the pool for the rest of the run). Charges can be increased by upgrades later.
+- Cards are additive within a stat, **capped at +100% per stat per run** (see [combat-math.md](combat-math.md) stacking rules).
 
 #### General Stat Upgrades
 
@@ -116,16 +122,19 @@ Standing on painted ground provides buffs that multiply with base stats:
 | Blue | Enemies slowed | No direct stat interaction |
 | Purple | Enemies take poison | Scales with Base Damage |
 
-### Corrupted Paint Debuffs (from boss-palette.md)
+### Corrupted Paint (canon: corruption inverts the TARGET, not the effect)
 
-| Corrupted Color | Debuff | Interaction |
-|----------------|--------|-------------|
-| Red | 1.5x damage taken | Applied after all other calculations |
-| Orange | 0.6x attack speed | Reduces effective Attack Speed |
-| Green | 1 HP/sec poison | Counters Regeneration upgrades |
-| Yellow | 0.6x move speed | Reduces effective Move Speed |
-| Blue | Slows player | Stacks with Yellow corruption |
-| Purple | DoT to player | Flat damage, not stat-dependent |
+Every paint keeps its effect; corruption flips who it applies to
+(see [combat-math.md](combat-math.md)):
+
+| Corrupted Color | Effect |
+|----------------|--------|
+| Red | PLAYER standing in it takes 5 damage/s |
+| Blue | PLAYER standing in it is slowed ×0.5 (slow floor applies) |
+| Purple | PLAYER standing in it takes 3 damage/s |
+| Green | ENEMIES standing in it heal |
+| Yellow | ENEMIES standing in it move ×1.5 |
+| Orange | ENEMIES standing in it attack ×1.5 |
 
 ---
 
@@ -133,9 +142,12 @@ Standing on painted ground provides buffs that multiply with base stats:
 
 - **Healing sources**: Green spells, green ground paint, and the Regeneration Thanks upgrade. No health potions, no life steal, no other healing mechanics.
 
-## Open Questions
+## Resolved Questions (2026-08-02)
 
-- What are the exact level-up curve thresholds? (e.g., 10, 25, 50, 100, 175, 275...)
-- How much Color is earned per run, and what are the costs for permanent unlocks?
-- Should there be a cap on how many times a stat can be upgraded in a single run?
-- Should the player have any base armor / damage reduction stat?
+- **Level-up thresholds**: 10, 18, 28, 40, 54, 70, 88, 108, 130, 154 — tuned
+  for 10 level-ups per run. Canon in [combat-math.md](combat-math.md).
+- **Stat cap per run**: +100% per stat, additive within the stat.
+- **Armor stat**: No. HP, healing, and dodging are the only defenses (matches
+  the healing-sources decision above).
+- **Color earning and unlock costs**: defined in the Color economy doc
+  (Phase 3). First-clear of each boss grants a large one-time Color bonus.

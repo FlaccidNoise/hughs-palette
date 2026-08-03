@@ -2,7 +2,9 @@
 
 ## Overview
 
-The Megablob is the first boss encounter. It's a massive, imposing version of the standard blob enemy — same basic silhouette, but 3-4x the size, darker, and more menacing. Where regular blobs are corrupted townspeople, the Megablob is something Dr. Grayscale *made* — a concentrated mass of stolen color, weaponized.
+The Megablob is the first rung of the boss ladder. A run ends in exactly one boss finale, and until the player beats the Megablob, that finale is always the Megablob. It's a massive, imposing version of the standard blob enemy — same basic silhouette, but 3-4x the size, darker, and more menacing. Where regular blobs are corrupted townspeople, the Megablob is something Dr. Grayscale *made* — a concentrated mass of stolen color, weaponized.
+
+Beating it unlocks The Sketch as the next finale. After the first Dr. Grayscale clear, the pre-run boss picker makes the Megablob selectable again as a short, low-Color run.
 
 It has three distinct attack patterns that cycle in phases. Each attack tests a different player skill: dodging precision, sustained movement, and paint resource management.
 
@@ -17,14 +19,17 @@ It has three distinct attack patterns that cycle in phases. Each attack tests a 
 
 ---
 
-## Stats (Tuning Pass Needed)
+## Stats
+
+Source: [combat-math.md](combat-math.md). Speeds are ratios of player base speed
+(1.00×); the absolute value lives in `player.gd` and is tuned there only.
 
 | Stat | Value | Notes |
 |---|---|---|
-| HP | ~300-500 | Roughly 10-15x a standard blob. Long fight, not a damage race |
-| Contact damage | 25 | Punishing but not instant death |
-| Move speed (walk) | 1.5 | Slower than standard blob's 2.5. Menacing, not fast |
-| Lunge speed | 12.0 | Slightly slower than standard blob's 14.0, but covers more ground |
+| HP | **2,800** | 58 raw player DPS × 0.55 uptime × ~88s target fight |
+| Contact damage | 25 | 25% of player HP, per player-stats.md |
+| Move speed (walk) | **0.43×** | Slower than a standard blob's 0.71×. Menacing, not fast |
+| Lunge speed | **3.4×** | Slightly slower than a standard blob's 4.0×, but covers more ground |
 | Damage interval | 0.5 | Same as standard blob |
 
 ---
@@ -37,7 +42,7 @@ This is the enhanced version of the standard blob's APPROACH → WINDUP → LUNG
 
 ### Behavior
 
-1. **Stalk**: Walks slowly toward the player (speed 1.5). Relentless, deliberate. No rush.
+1. **Stalk**: Walks slowly toward the player (0.43× player speed). Relentless, deliberate. No rush.
 2. **Windup**: When in range (~7 units, wider than standard blob's 5), stops and telegraphs. The Megablob compresses downward — squishing flat and wide — for ~0.6s (longer than standard blob's 0.3s, giving the player more time to read it).
 3. **Lunge**: Launches forward in a straight line at high speed. Covers more distance than a regular blob. Leaves a gray smear on the ground along the lunge path (foreshadowing Attack 3's paint-erasure theme).
 4. **Cooldown**: Sits stunned for ~1.5s after the lunge. **This is the primary damage window** — the player should be punishing during cooldowns.
@@ -52,10 +57,10 @@ This is the enhanced version of the standard blob's APPROACH → WINDUP → LUNG
 
 | Aspect | Standard Blob | Megablob |
 |---|---|---|
-| Approach speed | 2.5 | 1.5 |
+| Approach speed | 0.71× player | 0.43× player |
 | Lunge range trigger | 5 units | 7 units |
 | Windup duration | 0.3s | 0.6s |
-| Lunge speed | 14.0 | 12.0 |
+| Lunge speed | 4.0× player | 3.4× player |
 | Lunge distance | Short | Long (travels further due to larger lunge duration) |
 | Post-lunge cooldown | 1.0s | 1.5s |
 | Lunge trail | None | Gray smear on ground |
@@ -113,7 +118,7 @@ The Megablob starts hopping toward the player. Each landing sends out a shockwav
 
 **The boss sucks paint off the ground, erasing your buffs and reclaiming color.**
 
-This is the thematically crucial attack. The Megablob stops, opens wide, and inhales — creating a visible vacuum effect that pulls paint off the ground in a large radius. Painted areas within range are drained back to gray. This directly counters the player's buff system (standing on paint for red damage boost, yellow speed, green heal, etc.) and undoes their territorial control.
+This is the thematically crucial attack. The Megablob stops, opens wide, and inhales — creating a visible vacuum effect that pulls paint off the ground in a large radius. Painted areas within range are drained back to gray. It strips both halves of the paint system at once: the buffs the player stands in (green heal, yellow speed, orange attack speed) and the restoration zones they've laid down for the boss to stand in (red and purple ticks, blue slow). It undoes their territorial control.
 
 ### Behavior
 
@@ -129,8 +134,8 @@ This is the thematically crucial attack. The Megablob stops, opens wide, and inh
 ### What Gets Drained
 
 - **All paint colors** within the radius are affected
-- Player buff zones (red, yellow, orange, green on the ground) are erased
-- Blue paint (enemy slow zones) and purple paint (enemy DoT zones) are also erased — double-edged, but the boss removing its own debuffs makes thematic sense
+- Player-side buff zones (green heal, yellow speed, orange attack speed) are erased
+- Enemy-side zones (red 5/s ticks, purple 3/s ticks, blue ×0.5 slow) are erased too — the boss is eating its own debuffs, which is exactly what a creature made of stolen color would do
 - Paint on the boss itself (restoration progress / HP damage) is **NOT** reversed — you don't lose combat progress
 
 ### What Does NOT Happen
@@ -149,9 +154,22 @@ This is the thematically crucial attack. The Megablob stops, opens wide, and inh
 | Exhale / recovery | 1.0s | Brief pause, no threat |
 | Total | 5.0s | Long channel — this is a damage window too |
 
+### Damage During the Channel
+
+Canon channel rule, from [combat-math.md](combat-math.md):
+
+- The channel is **not interruptible** and always runs its full duration.
+- **Direct spell damage stays at full value** for the whole 5 seconds. The
+  channel is the free damage window and stays that way.
+- **Ground-paint tick damage against the boss is reduced 90%** while it
+  channels. Pre-painting the drain spot still pays off, but paint alone cannot
+  carry the phase.
+- Bosses **resist slows 50%** at all times: blue paint gives the Megablob ×0.75
+  speed, not ×0.5.
+
 ### Player Counterplay
 
-- **Punish the channel**: The boss is stationary for 5 full seconds. Get in there and deal damage.
+- **Punish the channel**: The boss is stationary for 5 full seconds. Get in there and deal direct damage — paint ticks are 90% reduced here.
 - **Repaint after**: The drain is temporary setback. Repaint your buff zones after the attack ends.
 - **Positioning**: Stay near the boss during drain to maximize damage output, then repaint around yourself after
 - **Strategic painting**: Don't paint too far from the fight — spread-out paint is harder to lose all at once. Dense paint near the boss will get drained, but that's where you're fighting anyway
@@ -201,12 +219,10 @@ The paint explosion should make the arena dramatically more colorful than it was
 
 ## Design Decisions
 
-- **Boss spawn trigger**: Bosses appear at the end of each wave. Waves are timed (~2 minutes), with difficulty ramping within each wave (e.g., wave 1 ramps from very easy to medium, wave 2 starts at lower-medium and ramps to upper-medium, etc.). The Megablob is the end-of-wave-1 boss.
+- **Boss spawn trigger**: A run is 9 escalating waves followed by exactly one boss finale (wave durations and counts per [combat-math.md](combat-math.md)). Bosses do not appear between waves. The Megablob is the finale of run 1.
+- **Position in the ladder**: First rung. Megablob → Sketch → Palette → Dr. Grayscale. Beating a boss unlocks the next one as the finale. After the first Dr. Grayscale clear, a pre-run boss picker lets the player choose any beaten boss; harder bosses pay more Color.
 - **Adds during fight**: No adds. The Megablob is a pure 1v1 encounter.
-- **Color Drain interruptibility**: Not interruptible. Color Drain always runs its full duration. The counterplay is dealing free damage while the boss is stationary for 5 seconds.
-- **Recurring or one-time**: One-time encounter. However, build the implementation modularly so the boss can be reused, re-skinned, or extended for potential harder variants in later waves.
+- **Color Drain interruptibility**: Not interruptible. Color Drain always runs its full duration. The counterplay is dealing free direct damage while the boss is stationary for 5 seconds.
+- **Recurring or one-time**: Repeatable. The Megablob is the run-1 finale and stays selectable forever through the boss picker. Build it modularly so it can be re-skinned or extended for danger-level variants.
 - **Seismic Hop paint erasure**: No. Paint erasure is exclusively Color Drain's role. Seismic Hop is the damage/movement threat; Color Drain is the paint threat. Each attack has a distinct purpose.
-
-## Open Questions
-
-- What's the unique reward for beating the first boss beyond Thanks? *(TBD — needs playtesting to see how progression feels before deciding)*
+- **First-clear reward**: First-clear of each boss grants a large one-time Color bonus on top of the normal run payout. The Megablob's bonus is the smallest of the four, matching its position on the ladder. Exact value lives in the Color economy doc.

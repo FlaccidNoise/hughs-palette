@@ -23,6 +23,7 @@ config/features=PackedStringArray("4.6", "Forward Plus")
 PaintManager="*res://scripts/systems/paint_manager.gd"
 BuffSystem="*res://scripts/systems/buff_system.gd"
 KeybindManager="*res://scripts/systems/keybind_manager.gd"
+AudioManager="*res://scripts/systems/audio_manager.gd"
 
 [display]
 

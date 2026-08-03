@@ -41,6 +41,7 @@ Design docs live in `docs/` — read them before modifying gameplay systems.
 - `PaintManager` — scripts/systems/paint_manager.gd
 - `BuffSystem` — scripts/systems/buff_system.gd
 - `KeybindManager` — scripts/systems/keybind_manager.gd
+- `AudioManager` — scripts/systems/audio_manager.gd
 
 ## Collaboration Protocol
 

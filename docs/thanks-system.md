@@ -18,10 +18,13 @@ When an enemy completes their restoration sequence (see [enemy-design.md](enemy-
 |---|---|---|
 | Blob (melee) | 1 | Common enemy, low effort to restore |
 | Ranged (kiter) | 2 | Harder to pin down, rewards the effort |
-| *Future: Tank* | 3-5 | High HP sponge, significant investment |
-| *Future: Swarm* | 1 each (but many) | Volume over value |
-| *Future: Corruptor* | 2-3 | Priority target, corrupts player paint |
-| *Future: Elite* | 8-10 | Mini-boss, big payoff |
+| Tank | 4 | High HP sponge, significant investment |
+| Swarm | 1 each (but many) | Volume over value |
+| Corruptor | 3 | Priority target, corrupts player paint |
+| Elite | 8 | Mini-boss, big payoff |
+
+Values are canon in [combat-math.md](combat-math.md) (supply tuned for 10
+level-ups per run).
 
 ### Drop Timing
 
@@ -40,7 +43,7 @@ Thanks orbs sit on the ground until the player enters a pickup radius. Once in r
 | Magnet radius | ~3-4 units | How close the player needs to be for orbs to start moving |
 | Pull speed | Accelerating | Starts slow, snaps to player quickly (feels satisfying) |
 | Collect radius | ~0.5 units | Actual contact pickup — tight so the pull animation is visible |
-| Linger time | Infinite (or very long) | Orbs don't despawn. Player can sweep up a battlefield after a wave |
+| Linger time | Until wave end | Orbs don't despawn during a wave. At wave end, all remaining orbs auto-vacuum to the player (Brotato-style) — no sweeping chores, bounded node count (orbs are pooled) |
 
 ### Feel
 
@@ -85,13 +88,18 @@ Thanks are the currency for upgrading the player's paint spells. This is the pro
 When the upgrade prompt triggers (see Trigger Conditions below), the player is presented with a selection of upgrade options — standard Vampire Survivors style:
 
 - Game pauses or slows significantly
-- 3 (or more) random upgrade cards are presented
+- 3 random upgrade cards are presented (color cards filtered to the equipped
+  loadout — see [player-stats.md](player-stats.md) pool rules)
 - Player picks one, game resumes
 - Unchosen upgrades go back into the pool
+- 1 reroll charge + 1 banish charge per run
 
 ### Trigger Conditions
 
-**Level-up curve** (Vampire Survivors style): Thanks required increases per level (e.g., 10, 25, 50, 100...). Early upgrades come fast, later upgrades require more investment. The curve needs tuning through playtesting.
+**Level-up curve**: 10, 18, 28, 40, 54, 70, 88, 108, 130, 154 (cumulative 700)
+— tuned for 10 level-ups per 15–17 min run. Canon in
+[combat-math.md](combat-math.md). If two level-ups trigger from one pickup
+burst, queue them and present cards back-to-back.
 
 ### Upgrade Categories
 
