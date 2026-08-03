@@ -364,18 +364,25 @@ func _thanks_value() -> int:
 
 
 ## Stagger: they stop dead and shake off the corruption before they can see
-## where they are (docs/enemy-design.md phase 3).
+## where they are (docs/enemy-design.md phase 3). The body blazes far past
+## its normal glow for the whole stagger — the one white-hot look in the
+## game, so "invulnerable, stop shooting it" reads at a glance (owner
+## playtest round 3: states were indistinguishable).
 func _process_awakening(delta: float) -> void:
 	_state_time += delta
 	velocity = Vector3.ZERO
 	var duration := float(_cfg.get("awakening_duration", 0.5))
+	var settle := 1.0 - clampf(_state_time / maxf(duration, 0.01), 0.0, 1.0)
 	if _mesh:
-		var settle := 1.0 - clampf(_state_time / maxf(duration, 0.01), 0.0, 1.0)
 		_mesh.rotation.z = (
 			sin(_state_time * float(_cfg.get("awakening_shake_speed", 34.0)))
 			* float(_cfg.get("awakening_shake_angle", 0.22))
 			* settle
 		)
+	if _material:
+		var blaze := float(_cfg.get("awakening_blaze_energy", 2.5))
+		var rest := float(_cfg.get("restored_emission_energy", 0.55))
+		_material.emission_energy_multiplier = lerpf(rest, blaze, settle)
 	if _state_time >= duration:
 		_enter_gratitude()
 
@@ -436,6 +443,13 @@ func _process_departing(delta: float) -> void:
 	var direction := to_edge.normalized()
 	if _mesh:
 		_mesh.rotation.y = atan2(direction.x, direction.z)
+		# Skip-hop on the way out: no combat state bounces like this, so a
+		# leaving NPC never reads as a threat (owner playtest round 3).
+		_mesh.position.y = (
+			_mesh_home_y
+			+ absf(sin(_state_time * float(_cfg.get("departure_skip_speed", 9.0))))
+			* float(_cfg.get("departure_skip_height", 0.22))
+		)
 	global_position += direction * _departure_speed() * delta
 	# Collision is off — never let a departing NPC sink below the floor.
 	global_position.y = maxf(global_position.y, 0.0)

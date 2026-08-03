@@ -4,6 +4,7 @@
 	"awakening_duration": 0.5,
 	"awakening_shake_speed": 34.0,
 	"awakening_shake_angle": 0.22,
+	"awakening_blaze_energy": 2.5,
 
 	"gratitude_duration": 1.2,
 	"gratitude_bob_speed": 7.0,
@@ -13,6 +14,8 @@
 	"departure_speed_ratio": 1.2,
 	"departure_margin": 4.0,
 	"departure_timeout": 12.0,
+	"departure_skip_speed": 9.0,
+	"departure_skip_height": 0.22,
 	"fallback_player_speed": 8.0,
 	"fallback_arena_half_extent": 25.0,
 

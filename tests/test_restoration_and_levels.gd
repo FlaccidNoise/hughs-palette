@@ -46,6 +46,9 @@ func _ready() -> void:
 	await _test_restoration_visual_floods_color_with_each_hit()
 	await _test_tick_damage_coalesces_feedback_to_one_burst()
 	await _test_red_paint_ticks_on_the_sample_timer_not_per_frame()
+	await _test_ranged_windup_telegraphs_before_firing()
+	await _test_awakening_blazes_past_the_restored_glow()
+	await _test_departing_npc_skips_on_the_way_out()
 	await _test_thanks_drop_lands_at_awakening_not_departure()
 
 	_test_level_threshold_emits_level_up_ready(player)
@@ -332,6 +335,99 @@ func _test_red_paint_ticks_on_the_sample_timer_not_per_frame() -> void:
 	await get_tree().process_frame
 
 
+func _test_ranged_windup_telegraphs_before_firing() -> void:
+	# Arrange: in the stand-and-shoot band (stop 8 < 9 < retreat 10), engine
+	# stepping off so the wind-up clock is entirely ours. Position is relative
+	# to the player — earlier tests' enemies shove it off origin over time.
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var ranged := await _spawn_enemy(
+		RANGED_SCENE, player.global_position + Vector3(0.0, 0.0, 9.0)
+	)
+	ranged.set_physics_process(false)
+	# Engine frames before the disable may have started a wind-up; reset so
+	# the clock below is entirely this test's.
+	ranged._windup_timer = 0.0
+	ranged._fire_timer = 0.0
+	var shots_before := _projectile_count()
+
+	# Act: the fire timer starts spent, so the first step begins the wind-up.
+	ranged._process_hostile(0.05)
+	var winding_early: bool = ranged.is_winding_up()
+	var fired_early := _projectile_count() > shots_before
+	for i in 4:
+		ranged._process_hostile(0.05)
+	var fired_mid := _projectile_count() > shots_before
+	for i in 4:
+		ranged._process_hostile(0.05)
+
+	# Assert: telegraph first (0.35s), shot only after it — never instant.
+	_check(winding_early, "the ranged winds up before its first shot")
+	_check(not fired_early, "no shot on the first frame — instant fire is the round-3 bug")
+	_check(not fired_mid, "still no shot at 0.25s — inside the 0.35s wind-up")
+	_check(
+		_projectile_count() > shots_before,
+		"the shot releases once the wind-up completes"
+	)
+	_check(
+		not ranged.is_winding_up(),
+		"the wind-up flag clears at release"
+	)
+	for child in get_children():
+		if child is Area3D:
+			child.queue_free()
+	ranged.queue_free()
+	await get_tree().process_frame
+
+
+func _test_awakening_blazes_past_the_restored_glow() -> void:
+	# Arrange
+	var blob := await _spawn_enemy(BLOB_SCENE, Vector3(3.0, 0.0, 3.0))
+	blob.set_physics_process(false)
+	var corrupted_glow: float = blob._material.emission_energy_multiplier
+
+	# Act
+	blob.take_damage(blob.max_hp)
+	blob._physics_process(0.05)
+	var awakening_glow: float = blob._material.emission_energy_multiplier
+	_step(blob, BaseEnemy.Lifecycle.GRATITUDE)
+	var settled_glow: float = blob._material.emission_energy_multiplier
+
+	# Assert: the invulnerable stagger is the one white-hot look in the game
+	# (docs/enemy-design.md phase 3, owner round 3 readability).
+	_check(corrupted_glow < 0.1, "a corrupted body barely glows (%.2f)" % corrupted_glow)
+	_check(
+		awakening_glow > 1.0,
+		"an awakening body blazes past every other state (%.2f)" % awakening_glow
+	)
+	_check(
+		settled_glow <= 0.6,
+		"the blaze settles to the restored glow by gratitude (%.2f)" % settled_glow
+	)
+	blob.queue_free()
+	await get_tree().process_frame
+
+
+func _test_departing_npc_skips_on_the_way_out() -> void:
+	# Arrange
+	var blob := await _spawn_enemy(BLOB_SCENE, Vector3(0.0, 0.0, -5.0))
+	blob.set_physics_process(false)
+	blob.take_damage(blob.max_hp)
+	_step(blob, BaseEnemy.Lifecycle.DEPARTING)
+	var home: float = blob._mesh_home_y
+
+	# Act: one step to the first skip peak (sin(9t) = 1 at t ~ 0.175).
+	blob._physics_process(0.175)
+
+	# Assert
+	_check(
+		blob._mesh.position.y > home + 0.15,
+		"a departing NPC skip-hops — no combat state bounces like this (y %.2f)"
+			% blob._mesh.position.y
+	)
+	blob.queue_free()
+	await get_tree().process_frame
+
+
 func _test_thanks_drop_lands_at_awakening_not_departure() -> void:
 	# Arrange
 	var ranged := await _spawn_enemy(RANGED_SCENE, Vector3(0.0, 0.0, 6.0))
@@ -594,6 +690,16 @@ func _step(enemy: BaseEnemy, target: BaseEnemy.Lifecycle) -> void:
 		if not is_instance_valid(enemy) or enemy.lifecycle == target:
 			return
 		enemy._physics_process(STEP)
+
+
+## Enemy projectiles are the only Area3D children the harness root gains,
+## so their count is the shot count.
+func _projectile_count() -> int:
+	var count := 0
+	for child in get_children():
+		if child is Area3D:
+			count += 1
+	return count
 
 
 ## ImpactVFX parents one CPUParticles3D per burst under this root, so the
