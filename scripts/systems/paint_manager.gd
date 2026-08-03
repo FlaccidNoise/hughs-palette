@@ -12,7 +12,7 @@ extends Node
 ## Usage:
 ##   PaintManager.splatter(pos, Color(0.9, 0.1, 0.1), 2.0)
 ##   if PaintManager.get_cell_color(pos) == PaintManager.PaintColor.RED:
-##       take_damage(RED_DOT_DPS * delta)
+##       take_tick_damage(RED_DOT_DPS * PAINT_SAMPLE_INTERVAL)  # on the sample timer
 ##   var fuel := PaintManager.clear_color_in_radius(pos, PaintManager.PaintColor.RED, 6.0)
 
 enum PaintColor { NONE, RED, GREEN, BLUE, YELLOW, PURPLE, ORANGE }

@@ -56,6 +56,7 @@ var _paint_dot_timer: float = 0.0
 var channel_paint_resistance: float = 1.0
 var _direct_slow_timer: float = 0.0
 var _direct_dot_timer: float = 0.0
+var _tick_feedback_timer: float = 0.0
 
 # Restoration visuals — the enemy's color IS its health bar, so every hit has
 # to read on the body itself (docs/enemy-design.md "Color as Health Bar").
@@ -82,6 +83,10 @@ const SLOW_FLOOR := 0.35
 const PURPLE_DOT_DPS := 3.0
 const RED_DOT_DPS := 5.0
 const PAINT_SAMPLE_INTERVAL := 0.2
+## Continuous damage (paint ticks, DoTs) coalesces its flash/burst/SFX to this
+## interval. A 60Hz tick source must never fire 60Hz feedback — that was the
+## owner's "janky particles/audio every tick" (playtest round 3).
+const TICK_FEEDBACK_INTERVAL := 0.4
 
 # Direct projectile debuffs
 const DIRECT_SLOW_DURATION := 3.0
@@ -161,6 +166,25 @@ func take_damage(amount: float) -> void:
 		_begin_awakening()
 
 
+## Damage from continuous sources — paint ticks and DoTs. Same restoration math
+## as take_damage, but the per-hit feedback (flash, burst, pop, SFX) coalesces
+## onto TICK_FEEDBACK_INTERVAL instead of firing per call, so a per-frame tick
+## cannot spam particles or audio.
+func take_tick_damage(amount: float) -> void:
+	if lifecycle != Lifecycle.CORRUPTED:
+		return
+	hp -= amount
+	_apply_restoration_visual()
+	if _tick_feedback_timer <= 0.0:
+		_tick_feedback_timer = TICK_FEEDBACK_INTERVAL
+		_flash_hit()
+		ImpactVFX.burst(get_parent(), global_position + Vector3(0, 0.6, 0), get_restoration_tint(), 4, 0.5)
+		if AudioManager:
+			AudioManager.play_sfx("enemy_hit", global_position)
+	if hp <= 0.0:
+		_begin_awakening()
+
+
 ## How far along the rescue this townsperson is: 0.0 fully corrupted,
 ## 1.0 fully restored.
 func get_restoration() -> float:
@@ -184,6 +208,8 @@ func apply_dot() -> void:
 
 
 func _check_paint_debuffs(delta: float) -> void:
+	if _tick_feedback_timer > 0.0:
+		_tick_feedback_timer -= delta
 	_sample_debuff_sources(delta)
 	# The one place a slow is finalised, so the floor binds no matter which
 	# source set it.
@@ -201,7 +227,7 @@ func _sample_debuff_sources(delta: float) -> void:
 	# Direct projectile DoT
 	if _direct_dot_timer > 0.0:
 		_direct_dot_timer -= delta
-		take_damage(DIRECT_DOT_DPS * delta)
+		take_tick_damage(DIRECT_DOT_DPS * delta)
 
 	if not PaintManager:
 		return
@@ -218,10 +244,13 @@ func _sample_debuff_sources(delta: float) -> void:
 		PaintManager.PaintColor.PURPLE:
 			_paint_dot_timer -= delta
 			if _paint_dot_timer <= 0.0:
-				take_damage(PURPLE_DOT_DPS * PAINT_SAMPLE_INTERVAL * channel_paint_resistance)
+				take_tick_damage(PURPLE_DOT_DPS * PAINT_SAMPLE_INTERVAL * channel_paint_resistance)
 				_paint_dot_timer = PAINT_SAMPLE_INTERVAL
 		PaintManager.PaintColor.RED:
-			take_damage(RED_DOT_DPS * delta * channel_paint_resistance)
+			_paint_dot_timer -= delta
+			if _paint_dot_timer <= 0.0:
+				take_tick_damage(RED_DOT_DPS * PAINT_SAMPLE_INTERVAL * channel_paint_resistance)
+				_paint_dot_timer = PAINT_SAMPLE_INTERVAL
 
 
 # --- Lifecycle --------------------------------------------------------------

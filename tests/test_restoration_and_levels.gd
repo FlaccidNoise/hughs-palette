@@ -44,6 +44,8 @@ func _ready() -> void:
 	await _test_lifecycle_departing_enemy_has_no_collision()
 	await _test_lifecycle_illegal_transition_is_refused()
 	await _test_restoration_visual_floods_color_with_each_hit()
+	await _test_tick_damage_coalesces_feedback_to_one_burst()
+	await _test_red_paint_ticks_on_the_sample_timer_not_per_frame()
 	await _test_thanks_drop_lands_at_awakening_not_departure()
 
 	_test_level_threshold_emits_level_up_ready(player)
@@ -258,6 +260,74 @@ func _test_restoration_visual_floods_color_with_each_hit() -> void:
 		material != null and material != blob._mesh.mesh.surface_get_material(0),
 		"the tint is on a per-instance material, not the shared scene resource"
 	)
+	blob.queue_free()
+	await get_tree().process_frame
+
+
+func _test_tick_damage_coalesces_feedback_to_one_burst() -> void:
+	# Arrange: the round-3 jank was 60Hz particles/audio from per-frame ticks.
+	var blob := await _spawn_enemy(BLOB_SCENE, Vector3(0.0, 0.0, -4.0))
+	var before := _burst_count()
+
+	# Act: ten ticks in one frame — the worst case a DoT stack could produce.
+	for i in 10:
+		blob.take_tick_damage(0.5)
+
+	# Assert: damage all lands, feedback fires once.
+	_check(
+		is_equal_approx(blob.hp, blob.max_hp - 5.0),
+		"ten ticks apply full damage (hp %.1f)" % blob.hp
+	)
+	_check(
+		_burst_count() - before == 1,
+		"ten ticks in one window spawn one burst (%d)" % (_burst_count() - before)
+	)
+
+	# And once the coalesce window passes, the next tick may speak again.
+	blob._check_paint_debuffs(BaseEnemy.TICK_FEEDBACK_INTERVAL + 0.01)
+	blob.take_tick_damage(0.5)
+	_check(
+		_burst_count() - before == 2,
+		"a tick after the window fires the next burst (%d)" % (_burst_count() - before)
+	)
+	blob.queue_free()
+	await get_tree().process_frame
+
+
+func _test_red_paint_ticks_on_the_sample_timer_not_per_frame() -> void:
+	# Arrange: a blob standing in red paint, stepped at 60Hz. Red used to call
+	# take_damage every frame (base_enemy.gd round-3 fix); now it shares
+	# purple's PAINT_SAMPLE_INTERVAL timer. DPS canon is unchanged:
+	# 5 restoration/s (docs/combat-math.md paint table).
+	PaintManager.clear_all()
+	var blob := await _spawn_enemy(BLOB_SCENE, Vector3(-6.0, 0.0, -6.0))
+	PaintManager.stamp(
+		blob.global_position, Color(0.9, 0.1, 0.1), 3.0, PaintManager.PaintColor.RED
+	)
+	var start_hp: float = blob.hp
+	var one_tick: float = BaseEnemy.RED_DOT_DPS * BaseEnemy.PAINT_SAMPLE_INTERVAL
+
+	# Act: 6 frames = 0.096s, inside one sample interval.
+	for i in 6:
+		blob._physics_process(1.0 / 60.0)
+	var drop_after_6: float = start_hp - blob.hp
+
+	# 14 more frames = 0.32s total, so the second tick has landed.
+	for i in 14:
+		blob._physics_process(1.0 / 60.0)
+	var drop_after_20: float = start_hp - blob.hp
+
+	# Assert: one tick's worth, then two — never 60 per-frame slivers.
+	_check(
+		is_equal_approx(drop_after_6, one_tick),
+		"red damage lands in %.1f-restoration ticks, not per frame (%.3f)"
+			% [one_tick, drop_after_6]
+	)
+	_check(
+		is_equal_approx(drop_after_20, one_tick * 2.0),
+		"0.32s in red paint is exactly two ticks (%.3f)" % drop_after_20
+	)
+	PaintManager.clear_all()
 	blob.queue_free()
 	await get_tree().process_frame
 
@@ -524,6 +594,16 @@ func _step(enemy: BaseEnemy, target: BaseEnemy.Lifecycle) -> void:
 		if not is_instance_valid(enemy) or enemy.lifecycle == target:
 			return
 		enemy._physics_process(STEP)
+
+
+## ImpactVFX parents one CPUParticles3D per burst under this root, so the
+## count of live particle nodes is the count of feedback bursts fired.
+func _burst_count() -> int:
+	var count := 0
+	for child in get_children():
+		if child is CPUParticles3D:
+			count += 1
+	return count
 
 
 func _active_orb_count() -> int:

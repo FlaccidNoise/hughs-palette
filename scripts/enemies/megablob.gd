@@ -481,6 +481,17 @@ func take_damage(amount: float) -> void:
 		_die()
 
 
+## Boss ticks are quiet: hp and phase move and the boss health bar shows it.
+## The flash stays on take_damage (real hits), never on per-frame sources.
+func take_tick_damage(amount: float) -> void:
+	if _dying or _state == State.DEAD:
+		return
+	hp -= amount
+	_update_phase()
+	if hp <= 0.0:
+		_die()
+
+
 func _die() -> void:
 	_state = State.DEAD
 	_dying = true

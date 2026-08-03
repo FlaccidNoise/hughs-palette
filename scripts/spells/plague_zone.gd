@@ -83,8 +83,8 @@ func _physics_process(delta: float) -> void:
 
 	# Damage overlapping enemies every frame (Area3D monitors them)
 	for body: Node3D in get_overlapping_bodies():
-		if body.is_in_group("enemies") and body.has_method("take_damage"):
-			body.take_damage(dot_dps * delta)
+		if body.is_in_group("enemies") and body.has_method("take_tick_damage"):
+			body.take_tick_damage(dot_dps * delta)
 
 	# Paint the ground as the zone grows
 	_paint_timer -= delta

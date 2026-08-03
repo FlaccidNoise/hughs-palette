@@ -87,8 +87,8 @@ func _process(delta: float) -> void:
 
 	# Damage and heal tick
 	var damage: float = dot_dps * delta
-	if _target.has_method("take_damage"):
-		_target.take_damage(damage)
+	if _target.has_method("take_tick_damage"):
+		_target.take_tick_damage(damage)
 	_player.heal(damage * heal_fraction)
 
 	# Paint tick
