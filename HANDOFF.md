@@ -1,13 +1,14 @@
-# Handoff — Hugh's Palette: post-M1, paint-on-everything next
+# Handoff — Hugh's Palette: paint-on-everything DONE, punchiness next
 
-**Date:** 2026-08-03
+**Date:** 2026-08-03 (updated end of day)
 **Project:** PainterGame (<repos>/PainterGame · github.com/FlaccidNoise/hughs-palette)
 
 ## Current Task
-M0+M1 of the master plan are complete and playtested: full loop (menu →
-spend → loadout → 9 waves → Megablob → summary → Color economy). Next: make
-paint splat onto ALL geometry (owner ruling — core selling point), then a
-punchiness pass, then M2 (the remaining 23 of 36 spells, color by color).
+M0+M1 complete and playtested. Paint-on-everything (owner ruling) is BUILT
+and owner-playtested twice: round-2 feedback (splash continuity, vanishing
+splats, free assets, ESC pause) is fixed and committed but NOT yet visually
+confirmed. Next session: owner confirms round-2 fixes in a run, then the
+punchiness pass, then M2 (remaining 23 of 36 spells, color by color).
 
 ## Completed
 - M0: arena cut, paint grid + GPU stamping, CastContext + pad reticle,
@@ -71,8 +72,16 @@ punchiness pass, then M2 (the remaining 23 of 36 spells, color by color).
   translate to mechanisms before fixing
 
 ## Suggested Next Steps
-1. Read active.md + paint-tech.md, then design the decal pool (one Decal
-   per impact, static textures, hit-normal orientation, ~256 pooled,
-   enemy-attached variants) and wire into PaintManager.splatter/stamp
-2. Headless test + `make validate`, then ask the owner to `make run`
-3. Punchiness pass, then open M2 with the Red batch
+1. Owner `make run`: confirm wall-splash join (WALL_CLIMB_FRACTION 0.3 /
+   WALL_V_STRETCH 1.3 in splat_decal_pool.gd are first-guess knobs), paint
+   on the 4 KayKit props, splats persisting a full run, ESC pause
+2. Punchiness pass: hit-stop, tier-scaled camera shake (respect toggle)
+3. M2 Red batch per master plan
+
+## Known divergence to plan for (flagged at wrap-up)
+Paint-REMOVAL mechanics do not touch the decal layer: Megablob's vacuum
+erases grid + ground render but wall/enemy decals stay painted. Same will
+apply to Corruptor inversion (M3) — decal colors never invert. Needs an
+erase/corrupt hook on SplatDecalPool (clear/tint decals in radius) before
+boss erasure reads as coherent. Cosmetic, but it is the same "two layers
+disagree" class the owner already flagged once.
