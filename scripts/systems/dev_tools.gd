@@ -36,6 +36,10 @@ var _peers: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	# The bridge must keep serving while the tree is paused (card select,
+	# pause menu, time.pause) — a pausable DevTools would deadlock the agent
+	# at the exact moments it needs to act.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_register_all()
 	if OS.is_debug_build() and (
 		OS.get_environment("HUGH_DEVTOOLS") == "1"

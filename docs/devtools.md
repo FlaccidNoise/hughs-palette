@@ -87,6 +87,23 @@ Known limits: `time.scale` does not scale audio uniformly. Feel systems
 (hit-stop, shake) self-disable headless — `state.feel` exposes the numbers so
 checks read state instead of assuming VFX.
 
+## End-to-end proof
+
+`tools/e2e_run.py` launches the game and plays a full run agent-driven
+(menu → 9 waves → Megablob → summary → menu), screenshotting each phase into
+`production/devtools-verification/`. 29/29 steps green, see that directory's
+REPORT.md.
+
+Two gotchas that run exposed, both live in the driver:
+
+- ImpactFeel hit-stop restores `Engine.time_scale` to 1.0, clobbering a
+  devtools fast-forward — re-assert `time.scale` after damage bursts.
+- Run-summary buttons stay disabled through the reveal animation — wait on
+  `state.ui` `disabled: false` before clicking.
+
+DevTools runs with `PROCESS_MODE_ALWAYS` so the bridge keeps answering while
+the tree is paused (card select, pause menu, `time.pause`).
+
 ## Tests
 
 `tests/test_devtools.tscn` — the suite calls `DevTools.run()` in-process,

@@ -12,3 +12,5 @@ production/session-logs/
 production/session-state/
 .claude/settings.local.json
 CLAUDE.local.md
+production/devtools-verification/*.log
+production/devtools-verification/*.import

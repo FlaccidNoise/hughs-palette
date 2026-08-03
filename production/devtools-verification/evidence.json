@@ -1,0 +1,147 @@
+[
+  {
+    "step": "bridge connects to launched game",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "boots to App scene, not in run",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "main menu visible with focus",
+    "ok": true,
+    "detail": "focused=/root/App/MainMenu/Center/VBox/PlayButton"
+  },
+  {
+    "step": "screenshot 01_main_menu",
+    "ok": true,
+    "detail": "<repos>/PainterGame/production/devtools-verification/01_main_menu.png"
+  },
+  {
+    "step": "click Play",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "spend screen appears",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "screenshot 02_spend",
+    "ok": true,
+    "detail": "<repos>/PainterGame/production/devtools-verification/02_spend.png"
+  },
+  {
+    "step": "click Back (to loadout)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "loadout picker appears",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "screenshot 03_loadout",
+    "ok": true,
+    "detail": "<repos>/PainterGame/production/devtools-verification/03_loadout.png"
+  },
+  {
+    "step": "confirm enabled (last loadout preselected)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "click Confirm",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "run starts",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "wave 1 spawning",
+    "ok": true,
+    "detail": "{\"active_enemies\": 0, \"restored\": 0, \"state\": \"SPAWNING\", \"time_remaining\": 59.5806890909091, \"total\": 9, \"wave\": 1}"
+  },
+  {
+    "step": "screenshot 04_wave1",
+    "ok": true,
+    "detail": "<repos>/PainterGame/production/devtools-verification/04_wave1.png"
+  },
+  {
+    "step": "casting skill_1 paints the grid",
+    "ok": true,
+    "detail": "0 -> 3344 cells"
+  },
+  {
+    "step": "state.feel readable mid-combat",
+    "ok": true,
+    "detail": "{\"shake_setting\": 100, \"time_scale\": 1.0, \"trauma\": 0.0}"
+  },
+  {
+    "step": "screenshot 05_combat",
+    "ok": true,
+    "detail": "<repos>/PainterGame/production/devtools-verification/05_combat.png"
+  },
+  {
+    "step": "reached the boss wave",
+    "ok": true,
+    "detail": "cards clicked along the way: 9"
+  },
+  {
+    "step": "megablob alive",
+    "ok": true,
+    "detail": "hp 2786/2800"
+  },
+  {
+    "step": "screenshot 06_boss",
+    "ok": true,
+    "detail": "<repos>/PainterGame/production/devtools-verification/06_boss.png"
+  },
+  {
+    "step": "run ends in victory summary",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "app back out of run",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "screenshot 07_summary",
+    "ok": true,
+    "detail": "<repos>/PainterGame/production/devtools-verification/07_summary.png"
+  },
+  {
+    "step": "summary buttons enable after reveal",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "click Main Menu",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "menu again (loop closed)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "step": "screenshot 08_menu_after",
+    "ok": true,
+    "detail": "<repos>/PainterGame/production/devtools-verification/08_menu_after.png"
+  },
+  {
+    "step": "owner profile restored",
+    "ok": true,
+    "detail": ""
+  }
+]

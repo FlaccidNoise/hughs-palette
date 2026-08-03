@@ -1,16 +1,13 @@
 {
-	"comment": "Restoration lifecycle tuning — docs/enemy-design.md 'Enemy Lifecycle'. Thanks payouts are canon in docs/combat-math.md 'Thanks curve'. Combat stats (max_hp, contact_damage, speeds) stay as exports on the enemy scenes because WaveManager scales those per wave at spawn time.",
-
+	"comment": "Restoration lifecycle tuning \u2014 docs/enemy-design.md 'Enemy Lifecycle'. Thanks payouts are canon in docs/combat-math.md 'Thanks curve'. Combat stats (max_hp, contact_damage, speeds) stay as exports on the enemy scenes because WaveManager scales those per wave at spawn time.",
 	"awakening_duration": 0.5,
 	"awakening_shake_speed": 34.0,
 	"awakening_shake_angle": 0.22,
 	"awakening_blaze_energy": 2.5,
-
 	"gratitude_duration": 1.2,
 	"gratitude_bob_speed": 7.0,
 	"gratitude_bob_height": 0.3,
 	"gratitude_pulse_scale": 1.2,
-
 	"departure_speed_ratio": 1.2,
 	"departure_margin": 4.0,
 	"departure_timeout": 12.0,
@@ -18,19 +15,26 @@
 	"departure_skip_height": 0.22,
 	"fallback_player_speed": 8.0,
 	"fallback_arena_half_extent": 25.0,
-
 	"ranged_windup_glow_energy": 1.8,
-	"ranged_windup_glow_color": [0.75, 0.3, 0.9],
-
+	"ranged_windup_glow_color": [
+		0.75,
+		0.3,
+		0.9
+	],
 	"corrupted_saturation": 0.12,
 	"corrupted_value": 0.35,
 	"restored_emission_energy": 0.55,
 	"hit_flash_duration": 0.15,
-
 	"thanks_drop_spread": 0.4,
-
 	"enemies": {
-		"blob": {"thanks": 1},
-		"ranged": {"thanks": 2}
+		"blob": {
+			"thanks": 1
+		},
+		"ranged": {
+			"thanks": 2
+		},
+		"megablob": {
+			"thanks": 1
+		}
 	}
 }

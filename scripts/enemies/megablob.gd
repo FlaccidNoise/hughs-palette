@@ -7,6 +7,12 @@ extends BaseEnemy
 # --- Attack enum ---
 enum Attack { LUNGE, HOP, DRAIN }
 
+
+## The inherited default is &"blob" — the boss must report its own identity
+## (thanks lookup in enemy_lifecycle.json, DevTools state.enemies type).
+func _init() -> void:
+	enemy_id = &"megablob"
+
 # --- Top-level state ---
 enum State { IDLE, CHOOSING, STALK_LUNGE, SEISMIC_HOP, COLOR_DRAIN, DEAD }
 

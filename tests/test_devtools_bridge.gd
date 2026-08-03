@@ -25,6 +25,7 @@ func _ready() -> void:
 	await _test_help_roundtrip()
 	await _test_state_app_reports_this_scene()
 	await _test_two_requests_share_one_connection()
+	await _test_bridge_serves_while_paused()
 	await _test_malformed_json_gets_an_error()
 	await _test_screenshot_refuses_headless()
 
@@ -112,6 +113,20 @@ func _test_two_requests_share_one_connection() -> void:
 		"sequential requests on one connection see each other's effects"
 	)
 	await _request('{"id": 11, "cmd": "time.scale", "args": {"value": 1.0}}')
+
+
+func _test_bridge_serves_while_paused() -> void:
+	# Card select and the pause menu pause the tree — the bridge must keep
+	# answering or the agent deadlocks exactly when it needs to click.
+	var paused := await _request('{"id": 20, "cmd": "time.pause", "args": {"paused": true}}')
+	var while_paused := await _request('{"id": 21, "cmd": "state.app"}')
+	var unpaused := await _request('{"id": 22, "cmd": "time.pause", "args": {"paused": false}}')
+	_check(
+		paused.get("ok", false)
+			and while_paused.get("data", {}).get("paused", false)
+			and unpaused.get("ok", false) and not get_tree().paused,
+		"bridge answers while the tree is paused"
+	)
 
 
 func _test_malformed_json_gets_an_error() -> void:
