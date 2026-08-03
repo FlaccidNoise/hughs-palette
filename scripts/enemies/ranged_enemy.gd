@@ -81,6 +81,17 @@ func _start_windup() -> void:
 		_windup_tween.tween_property(
 			_mesh, "scale", Vector3(0.85, 1.3, 0.85), windup_duration
 		)
+	# Shape alone went unnoticed (owner playtest round 4) — the telegraph also
+	# glows in the shot's violet. Distinct on purpose from the two other
+	# emission states: white hit-flash and the true-color awakening blaze.
+	if _material:
+		_material.emission = _windup_glow_color()
+		if _windup_tween:
+			_windup_tween.parallel().tween_property(
+				_material, "emission_energy_multiplier",
+				float(_cfg.get("ranged_windup_glow_energy", 1.8)),
+				windup_duration
+			)
 
 
 func _fire(direction: Vector3) -> void:
@@ -89,6 +100,7 @@ func _fire(direction: Vector3) -> void:
 			_windup_tween.kill()
 		_windup_tween = create_tween()
 		_windup_tween.tween_property(_mesh, "scale", Vector3.ONE, 0.12)
+	_end_windup_glow()
 	if not projectile_scene:
 		return
 	var proj := projectile_scene.instantiate() as Node3D
@@ -98,3 +110,26 @@ func _fire(direction: Vector3) -> void:
 		proj.damage = projectile_damage
 	if proj.has_method("setup"):
 		proj.setup(direction)
+
+
+## Glow off instantly — release reads as punctuation, no fade.
+func _end_windup_glow() -> void:
+	if not _material:
+		return
+	_material.emission = _restored_color
+	_apply_restoration_visual()
+
+
+func _windup_glow_color() -> Color:
+	var rgb: Array = _cfg.get("ranged_windup_glow_color", [0.75, 0.3, 0.9])
+	return Color(rgb[0], rgb[1], rgb[2])
+
+
+## A rescue mid-wind-up must not strand the telegraph: kill the glow tween
+## before the awakening look takes the material over.
+func _begin_awakening() -> void:
+	if _windup_tween and _windup_tween.is_valid():
+		_windup_tween.kill()
+	_windup_timer = 0.0
+	_end_windup_glow()
+	super()

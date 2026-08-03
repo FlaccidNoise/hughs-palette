@@ -19,6 +19,9 @@
 	"fallback_player_speed": 8.0,
 	"fallback_arena_half_extent": 25.0,
 
+	"ranged_windup_glow_energy": 1.8,
+	"ranged_windup_glow_color": [0.75, 0.3, 0.9],
+
 	"corrupted_saturation": 0.12,
 	"corrupted_value": 0.35,
 	"restored_emission_energy": 0.55,

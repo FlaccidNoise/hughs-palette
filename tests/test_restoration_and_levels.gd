@@ -353,6 +353,7 @@ func _test_ranged_windup_telegraphs_before_firing() -> void:
 	# Act: the fire timer starts spent, so the first step begins the wind-up.
 	ranged._process_hostile(0.05)
 	var winding_early: bool = ranged.is_winding_up()
+	var glow_during: Color = ranged._material.emission
 	var fired_early := _projectile_count() > shots_before
 	for i in 4:
 		ranged._process_hostile(0.05)
@@ -362,6 +363,10 @@ func _test_ranged_windup_telegraphs_before_firing() -> void:
 
 	# Assert: telegraph first (0.35s), shot only after it — never instant.
 	_check(winding_early, "the ranged winds up before its first shot")
+	_check(
+		glow_during.is_equal_approx(ranged._windup_glow_color()),
+		"the wind-up glows violet — shape alone went unnoticed (round 4)"
+	)
 	_check(not fired_early, "no shot on the first frame — instant fire is the round-3 bug")
 	_check(not fired_mid, "still no shot at 0.25s — inside the 0.35s wind-up")
 	_check(
@@ -371,6 +376,22 @@ func _test_ranged_windup_telegraphs_before_firing() -> void:
 	_check(
 		not ranged.is_winding_up(),
 		"the wind-up flag clears at release"
+	)
+	_check(
+		ranged._material.emission.is_equal_approx(ranged._restored_color),
+		"the glow drops back to the true color at release"
+	)
+
+	# Act: a rescue mid-wind-up — the telegraph must not strand its glow.
+	ranged._fire_timer = 0.0
+	ranged._process_hostile(0.05)
+	ranged.take_damage(ranged.hp)
+
+	# Assert
+	_check(
+		ranged._material.emission.is_equal_approx(ranged._restored_color)
+			and not ranged.is_winding_up(),
+		"awakening mid-wind-up clears the telegraph glow"
 	)
 	for child in get_children():
 		if child is Area3D:
