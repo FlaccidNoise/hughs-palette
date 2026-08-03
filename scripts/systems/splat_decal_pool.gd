@@ -60,8 +60,10 @@ const DROPLET_WALL_UP_FACTOR := 0.4
 const DROPLET_MAX_LIFETIME := 1.5
 ## Spawn lift off the impact surface, so the first segment cannot re-hit it.
 const DROPLET_SPAWN_LIFT := 0.25
-## Rendered quad size of a droplet in flight.
-const DROPLET_VISUAL_SIZE := 0.1
+## Rendered quad size of a droplet in flight. Legibility floor for the ortho
+## size-20 camera: 0.22 u ≈ 12 px of screen height — at 0.1 u the whole spray
+## rendered ~5 px per droplet and went unseen (owner playtest round 4).
+const DROPLET_VISUAL_SIZE := 0.22
 
 # --- Mark sizes: splotches much smaller (owner round 3) ---
 ## Direct known-surface hit — the projectile itself stopping on a wall.

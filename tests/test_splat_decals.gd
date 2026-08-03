@@ -79,6 +79,15 @@ func _visible_decals() -> Array[Decal]:
 func _physics_process(_delta: float) -> void:
 	_frame += 1
 	match _frame:
+		4:
+			# The in-flight spray is the only visible sim — it must stay
+			# legible at the ortho size-20 camera (owner playtest round 4).
+			_check(
+				"test_splat_droplet_flight_quads_stay_legible",
+				SplatDecalPool.DROPLET_VISUAL_SIZE >= 0.2,
+				"flight quad %.2f u renders sub-legible below 0.2 u"
+					% SplatDecalPool.DROPLET_VISUAL_SIZE
+			)
 		5, 6, 7:
 			# Act: three ground bursts near the wall — only real droplet
 			# trajectories can carry paint onto it now (probes are gone).
