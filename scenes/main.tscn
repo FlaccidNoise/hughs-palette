@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/systems/wave_manager.gd" id="14_wavemanager"]
-[ext_resource type="Script" path="res://scripts/level/level_builder.gd" id="13_levelbuilder"]
+[ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="13_arena"]
 [ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="3_camrig"]
 [ext_resource type="Script" path="res://scripts/enemies/enemy_spawner.gd" id="4_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/blob_enemy.tscn" id="5_blob"]
@@ -23,8 +23,7 @@ size = Vector2(2, 2)
 [node name="Main" type="Node3D"]
 script = ExtResource("8_main")
 
-[node name="LevelBuilder" type="Node3D" parent="."]
-script = ExtResource("13_levelbuilder")
+[node name="Arena" parent="." instance=ExtResource("13_arena")]
 
 [node name="PaintDecal" type="Decal" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)

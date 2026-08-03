@@ -7,7 +7,7 @@ extends Node3D
 @onready var buff_indicator: Label = $UILayer/BuffIndicator
 @onready var game_over_label: Label = $UILayer/GameOverLabel
 @onready var damage_area: Area3D = $Player/DamageArea
-@onready var level_builder: LevelBuilder = $LevelBuilder
+@onready var arena: Arena = $Arena
 @onready var enemy_spawner: Node3D = $EnemySpawner
 @onready var wave_manager: Node = $WaveManager
 @onready var wave_label: Label = $UILayer/WaveLabel
@@ -36,19 +36,16 @@ func _ready() -> void:
 	wave_manager.boss_defeated.connect(_on_boss_defeated)
 	wave_manager.all_waves_completed.connect(_on_all_waves_completed)
 
-	# Load level
-	level_builder.build_from_file("res://data/levels/level_01_sunken_gallery.json")
-
-	# Resize paint decal to computed world bounds
-	var bounds := level_builder.get_world_bounds()
-	var ws := level_builder.get_world_size()
+	# Size paint coverage to the arena
+	var bounds := arena.get_world_bounds()
+	var ws := arena.get_world_size()
 	var center := Vector2(bounds.position.x + bounds.size.x * 0.5, bounds.position.z + bounds.size.z * 0.5)
 	PaintManager.set_world_bounds(center, ws)
 	$PaintDecal.size = Vector3(ws, 5, ws)
 	$PaintDecal.global_position = Vector3(center.x, 2.5, center.y)
 
 	# Move player to spawn
-	player.global_position = level_builder.get_player_spawn()
+	player.global_position = arena.get_player_spawn()
 
 	# Configure and start wave system
 	wave_manager.configure(enemy_spawner, player, bounds)

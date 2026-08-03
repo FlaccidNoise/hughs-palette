@@ -14,15 +14,15 @@
 │   ├── skills/                  # Skill implementations (7 of 36)
 │   ├── spells/                  # Projectile physics
 │   ├── pickups/                 # Thanks orbs
-│   ├── systems/                 # Autoloads (paint, buff, keybind) + non-autoload systems (wave, post-process)
-│   ├── level/                   # Arena construction
+│   ├── systems/                 # Autoloads (paint, buff, keybind, audio) + non-autoload systems (wave, post-process)
+│   ├── arena/                   # The single run arena (per-boss dressing in M3)
 │   ├── ui/                      # HUD, skill bar
 │   └── tools/                   # Asset import utilities
 ├── scenes/                      # Godot .tscn scene files (mirror scripts/ structure)
 ├── shaders/                     # GLSL/Godot shaders
 ├── assets/                      # Art, textures, models
 ├── addons/                      # KayKit asset packs (4 packs)
-├── data/                        # Level configs, balance data
+├── data/                        # Balance data, asset catalog
 ├── resources/                   # Godot .tres resource files
 ├── docs/                        # Design documents (8 docs + boss plans)
 │   ├── decisions/               # Architecture decision log
