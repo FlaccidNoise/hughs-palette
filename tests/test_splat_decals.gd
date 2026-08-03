@@ -6,8 +6,8 @@ extends Node3D
 ## release-on-free, and recycle-oldest under load.
 
 const RED := Color(1.0, 0.278, 0.341)
-const RECYCLE_IMPACTS_PER_FRAME := 8
-const RECYCLE_FRAMES := 40
+const SATURATE_START := 30
+const SATURATE_IMPACTS := 30
 
 var _frame := 0
 var _passed := 0
@@ -15,7 +15,7 @@ var _failed := 0
 var _pool: SplatDecalPool
 var _enemy: CharacterBody3D
 var _positions_before_move := {}
-var _recycle_frame := 0
+var _count_at_10 := -1
 
 
 func _ready() -> void:
@@ -102,6 +102,23 @@ func _physics_process(_delta: float) -> void:
 				not floor_facing,
 				"found an upward-facing decal — floor belongs to the grid"
 			)
+			var stretched := false
+			var anchored := false
+			for decal in decals:
+				if decal.size.z > decal.size.x * 1.2:
+					stretched = true
+				if decal.global_position.y < 1.0:
+					anchored = true
+			_check(
+				"test_splat_pool_wall_splash_stretched_up_surface",
+				stretched,
+				"no decal elongated along the up-surface axis"
+			)
+			_check(
+				"test_splat_pool_wall_splash_anchored_at_impact_plane",
+				anchored,
+				"no decal near the impact plane — splash floats mid-wall"
+			)
 			var sample := decals[0].modulate if decals.size() > 0 else Color.BLACK
 			_check(
 				"test_splat_pool_decal_carries_paint_color",
@@ -163,18 +180,20 @@ func _physics_process(_delta: float) -> void:
 				"follow_total = %d after enemy freed" % _pool.follow_total()
 			)
 		_:
-			if _frame >= 30 and _frame < 30 + RECYCLE_FRAMES:
-				# Hammer the wall from varying spots — pool must cap, not grow.
-				for i in RECYCLE_IMPACTS_PER_FRAME:
-					var z := fmod(float(_recycle_frame) * 0.7 + float(i) * 2.4, 19.0) - 9.5
-					PaintManager.splatter(Vector3(4.8, 0.0, z), RED, 2.0)
-				_recycle_frame += 1
-			elif _frame == 30 + RECYCLE_FRAMES + 5:
+			var n := _frame - SATURATE_START
+			if n >= 0 and n < SATURATE_IMPACTS:
+				# Hammer the exact same spot — dedup must saturate coverage,
+				# not churn the pool (splats visibly vanishing mid-run).
+				PaintManager.splatter(Vector3(4.5, 0.0, 0.0), RED, 2.0)
+				if n == 10:
+					_count_at_10 = _pool.active_count()
+			elif _frame == SATURATE_START + SATURATE_IMPACTS + 5:
 				var active := _pool.active_count()
 				_check(
-					"test_splat_pool_recycles_oldest_at_capacity",
-					active <= SplatDecalPool.POOL_SIZE and active >= 100,
-					"active = %d, pool size = %d" % [active, SplatDecalPool.POOL_SIZE]
+					"test_splat_pool_same_spot_impacts_saturate_not_churn",
+					active <= _count_at_10 + 8 and active <= SplatDecalPool.POOL_SIZE,
+					"active %d vs %d after 10 impacts — pool churns"
+					% [active, _count_at_10]
 				)
 				print("SPLAT DECALS: %d/%d checks passed" % [_passed, _passed + _failed])
 				get_tree().quit(0 if _failed == 0 else 1)

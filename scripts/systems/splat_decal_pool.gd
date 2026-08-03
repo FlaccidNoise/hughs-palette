@@ -14,7 +14,7 @@ extends Node3D
 ## Skills never call this directly — they go through PaintManager:
 ##   PaintManager.splatter(pos, color, radius, logical, hit_normal, hit_body)
 
-const POOL_SIZE := 256
+const POOL_SIZE := 1024
 ## Impacts buffered between physics frames. Overflow drops silently — this
 ## layer is cosmetic and must never stall gameplay.
 const IMPACT_QUEUE_SIZE := 64
@@ -31,18 +31,34 @@ const PROBE_COLLISION_MASK := 6
 ## Surfaces facing this far up are floor — the ground plane already renders
 ## the grid's paint there, so the pool skips them.
 const FLOOR_NORMAL_Y := 0.85
-## Consecutive world decals closer than this collapse into one, so repeated
-## stamps against the same wall (paint trails, zone ticks) do not churn
-## through the pool.
-const MIN_WORLD_SPACING := 0.35
+## A spot already carrying a same-colour decal (within this fraction of that
+## decal's half-size, squared) spawns nothing. Repeated hits on the same wall
+## saturate coverage instead of churning the pool — this is what keeps old
+## splats from visibly disappearing mid-run.
+const DEDUP_FACTOR := 0.36
+## Floor on the dedup distance (squared), so tiny droplets still block
+## near-identical droplets instead of stacking forever.
+const DEDUP_MIN_DIST_SQ := 0.09
 
 const WORLD_SIZE_MIN := 0.6
 const WORLD_SIZE_MAX := 4.0
 const WORLD_SIZE_SCALE_LO := 0.5
 const WORLD_SIZE_SCALE_HI := 0.9
+## Splash energy fades with distance from the impact: a far wall catches a
+## small spatter, a near wall a big one. Below the cutoff nothing lands.
+const ENERGY_MIN_SCALE := 0.35
+const ENERGY_CUTOFF := 0.15
 ## Projection depth along the surface normal. Shallow, so a wall splat barely
 ## clips the floor at the wall base.
 const WORLD_PROJECT_DEPTH := 0.8
+## Wall splats read as splashes climbing from the impact plane: stretched
+## up-surface, centre pushed up-slope, spin nearly upright.
+const WALL_V_STRETCH := 1.3
+const WALL_CLIMB_FRACTION := 0.3
+const WALL_SPIN_JITTER := 0.35
+## Droplets thrown further up the surface by strong impacts.
+const DROPLET_SIZE_LO := 0.25
+const DROPLET_SIZE_HI := 0.45
 
 const MAX_PER_ENEMY := 6
 const ENEMY_SPLAT_MIN := 0.45
@@ -83,7 +99,6 @@ var _q_count := 0
 
 var _ray_query: PhysicsRayQueryParameters3D
 var _probe_dirs := PackedVector3Array()
-var _last_world_pos := Vector3.INF
 
 
 func _ready() -> void:
@@ -133,7 +148,6 @@ func clear_all() -> void:
 		_release_follow(i)
 	_q_count = 0
 	_next = 0
-	_last_world_pos = Vector3.INF
 
 
 ## Live decal count. Test/debug introspection.
@@ -191,9 +205,11 @@ func _process_impact(
 		if is_instance_valid(body) and body.is_in_group("enemies"):
 			_attach_to_enemy(body, pos, color)
 	if normal.length_squared() > 0.5 and normal.y < FLOOR_NORMAL_Y:
-		_spawn_world_decal(pos, normal, radius, color)
+		_spawn_world_splash(pos, normal, radius, color, 1.0)
 
-	# Probe for nearby geometry the burst sprayed onto.
+	# Probe for nearby geometry the burst sprayed onto. Splash energy falls
+	# off with distance, so what lands on a surface reads as thrown there
+	# from the impact point, not painted on independently.
 	var length := clampf(radius * PROBE_LENGTH_SCALE, PROBE_MIN_LENGTH, PROBE_MAX_LENGTH)
 	var origin := pos + Vector3.UP * PROBE_HEIGHT
 	_ray_query.from = origin
@@ -206,22 +222,71 @@ func _process_impact(
 		if body.is_in_group("enemies"):
 			_attach_to_enemy(body, hit["position"], color)
 		elif (hit["normal"] as Vector3).y < FLOOR_NORMAL_Y:
-			_spawn_world_decal(hit["position"], hit["normal"], radius, color)
+			var energy := 1.0 - origin.distance_to(hit["position"]) / length
+			_spawn_world_splash(hit["position"], hit["normal"], radius, color, energy)
 
 
-func _spawn_world_decal(pos: Vector3, normal: Vector3, radius: float, color: Color) -> void:
-	if pos.distance_to(_last_world_pos) < MIN_WORLD_SPACING:
+## One splash arriving on a surface: a main splat anchored at the impact
+## plane and stretched up-surface, plus droplets thrown further up by strong
+## impacts — the whole group visibly originates from the hit point.
+func _spawn_world_splash(
+	pos: Vector3, normal: Vector3, radius: float, color: Color, energy: float
+) -> void:
+	if energy < ENERGY_CUTOFF:
 		return
-	_last_world_pos = pos
-	var idx := _acquire()
-	var decal := _decals[idx]
 	var side := clampf(
-		radius * randf_range(WORLD_SIZE_SCALE_LO, WORLD_SIZE_SCALE_HI),
+		radius * randf_range(WORLD_SIZE_SCALE_LO, WORLD_SIZE_SCALE_HI)
+		* lerpf(ENERGY_MIN_SCALE, 1.0, energy),
 		WORLD_SIZE_MIN, WORLD_SIZE_MAX
 	)
-	decal.size = Vector3(side, WORLD_PROJECT_DEPTH, side)
-	decal.global_transform = Transform3D(_basis_from_normal(normal), pos + normal * 0.01)
+	var surf := _basis_from_normal(normal, WALL_SPIN_JITTER)
+	# surf.z points up-surface: centre shifts up-slope so the splat's lower
+	# edge stays on the impact plane, joining it to the ground splat below.
+	var center := pos + normal * 0.01 + surf.z * side * WALL_CLIMB_FRACTION
+	if not _place_world_decal(
+		center, surf, Vector3(side, WORLD_PROJECT_DEPTH, side * WALL_V_STRETCH), color
+	):
+		return
+	for _i in int(round(energy * 2.0)):
+		var droplet_side := side * randf_range(DROPLET_SIZE_LO, DROPLET_SIZE_HI)
+		var offset := (
+			surf.z * side * randf_range(0.7, 1.3)
+			+ surf.x * side * randf_range(-0.45, 0.45)
+		)
+		_place_world_decal(
+			center + offset,
+			_basis_from_normal(normal, PI),
+			Vector3(droplet_side, WORLD_PROJECT_DEPTH, droplet_side),
+			color
+		)
+
+
+## Returns false when the spot is already covered (dedup) and nothing spawned.
+func _place_world_decal(
+	center: Vector3, orientation: Basis, size: Vector3, color: Color
+) -> bool:
+	if _covered_by_existing(center, color):
+		return false
+	var idx := _acquire()
+	var decal := _decals[idx]
+	decal.size = size
+	decal.global_transform = Transform3D(orientation, center)
 	_style(decal, color)
+	return true
+
+
+func _covered_by_existing(pos: Vector3, color: Color) -> bool:
+	for i in POOL_SIZE:
+		var decal := _decals[i]
+		if not decal.visible or _follow_ids[i] != 0:
+			continue
+		if decal.modulate != color:
+			continue
+		var half: float = decal.size.x * 0.5
+		var threshold_sq := maxf(half * half * DEDUP_FACTOR, DEDUP_MIN_DIST_SQ)
+		if decal.global_position.distance_squared_to(pos) < threshold_sq:
+			return true
+	return false
 
 
 func _attach_to_enemy(body: Node3D, hit_pos: Vector3, color: Color) -> void:
@@ -240,7 +305,7 @@ func _attach_to_enemy(body: Node3D, hit_pos: Vector3, color: Color) -> void:
 		maxf(hit_pos.y, body.global_position.y + ENEMY_ATTACH_MIN_HEIGHT),
 		hit_pos.z
 	)
-	decal.global_transform = Transform3D(_basis_from_normal(outward), anchor)
+	decal.global_transform = Transform3D(_basis_from_normal(outward, PI), anchor)
 	_style(decal, color)
 	_follow_targets[idx] = body
 	_follow_offsets[idx] = body.global_transform.affine_inverse() * decal.global_transform
@@ -271,12 +336,14 @@ func _release_follow(idx: int) -> void:
 
 
 ## Decals project along local -Y, so the splat lands flat on the surface when
-## local +Y is the surface normal. Random spin around the normal adds variety.
-func _basis_from_normal(normal: Vector3) -> Basis:
+## local +Y is the surface normal. Local +Z points up-surface; spin_jitter
+## rotates around the normal — PI for full variety, small for splats that
+## must keep reading as "splashed upward from the impact".
+func _basis_from_normal(normal: Vector3, spin_jitter: float) -> Basis:
 	var y := normal.normalized()
 	var x := y.cross(Vector3.UP)
 	x = Vector3.RIGHT if x.length_squared() < 0.001 else x.normalized()
-	return Basis(x, y, x.cross(y)).rotated(y, randf() * TAU)
+	return Basis(x, y, x.cross(y)).rotated(y, randf_range(-spin_jitter, spin_jitter))
 
 
 func _style(decal: Decal, color: Color) -> void:

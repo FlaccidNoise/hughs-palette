@@ -40,6 +40,11 @@ signal back_requested()
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visibility_changed.connect(_on_visibility_changed)
+	# A hidden screen must not consume input. Screens that live in the tree
+	# while invisible (pause menu, card select) otherwise eat their actions
+	# leaf-first — the hidden pause menu swallowed every Escape press and the
+	# game never paused.
+	set_process_unhandled_input(is_visible_in_tree())
 	if is_visible_in_tree():
 		_on_visibility_changed()
 
@@ -67,6 +72,7 @@ func focus_initial() -> void:
 
 
 func _on_visibility_changed() -> void:
+	set_process_unhandled_input(is_visible_in_tree())
 	if pauses_tree:
 		get_tree().paused = is_visible_in_tree()
 	if is_visible_in_tree():

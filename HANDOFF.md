@@ -26,8 +26,13 @@ punchiness pass, then M2 (the remaining 23 of 36 spells, color by color).
 ## Done this session (2026-08-03)
 - Pooled Decal splat system (scripts/systems/splat_decal_pool.gd): paint
   lands on walls/pillars/enemies via PaintManager.splatter/stamp — all 13
-  skills covered; grid stays sole gameplay authority; 10-check headless
-  suite in tests/test_splat_decals.tscn; awaiting owner `make run` look
+  skills covered; grid stays sole gameplay authority; 12-check headless
+  suite in tests/test_splat_decals.tscn
+- Owner playtest round 2 fixes: splash continuity (energy falloff,
+  up-surface stretch, impact-plane anchor, droplets), pool 1024 +
+  same-colour dedup (splats no longer vanish mid-run), KayKit props in
+  arena prove decals on arbitrary meshes, ESC pause fixed (hidden
+  MenuScreens no longer eat input — menu_screen.gd gate)
 
 ## Open Questions
 - Enemy speed ratios: docs say 0.71× player, code runs 0.31× — owner ruling

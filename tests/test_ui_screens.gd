@@ -482,7 +482,38 @@ func _test_pause_menu() -> void:
 	_check("test_pause_menu_outside_a_run_quits_without_confirm", _count("pause_quit") == 2,
 		"got %d emissions" % _count("pause_quit"))
 
+	# Regression: a HIDDEN pause menu must not consume the pause action. It
+	# used to swallow every Escape press leaf-first, so the game never paused.
+	screen.visible = false
+	await get_tree().process_frame
+	var resumes_before := _count("pause_resume")
+	_press_escape()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("test_pause_menu_hidden_ignores_pause_action",
+		_count("pause_resume") == resumes_before,
+		"hidden menu consumed the pause action")
+
+	screen.visible = true
+	await get_tree().process_frame
+	_press_escape()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check("test_pause_menu_visible_pause_action_resumes",
+		_count("pause_resume") == resumes_before + 1,
+		"visible menu did not react to the pause action")
+
 	_teardown(screen)
+
+
+func _press_escape() -> void:
+	var down := InputEventKey.new()
+	down.physical_keycode = KEY_ESCAPE
+	down.pressed = true
+	Input.parse_input_event(down)
+	var up := down.duplicate() as InputEventKey
+	up.pressed = false
+	Input.parse_input_event(up)
 
 
 # ---------------------------------------------------------------------------

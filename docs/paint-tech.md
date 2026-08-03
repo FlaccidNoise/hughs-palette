@@ -85,7 +85,7 @@ The CPU `Image` path is replaced:
   selling point, not a floor feature. Implemented 2026-08-03 in
   `scripts/systems/splat_decal_pool.gd`: the grid + ground plane keep floor
   coverage and gameplay; a pooled Decal system adds on-geometry splats.
-  256 pooled Decals, oldest recycled. Every `PaintManager.splatter()`/
+  1024 pooled Decals, oldest recycled. Every `PaintManager.splatter()`/
   `stamp()` queues an impact: a direct decal when the caller passes the
   surface normal or the body struck (optional `hit_normal`/`hit_body`
   args), plus 8 probe rays (mask enemies|world) that find nearby geometry.
@@ -96,8 +96,18 @@ The CPU `Image` path is replaced:
   floor visuals. Enemy hits attach small decals that follow the body by
   stored local offset (no reparenting), capped 6 per enemy, released when
   the body frees. Visual-only: the logical grid stays the single gameplay
-  authority; the pool never touches it. Headless proof:
-  `tests/test_splat_decals.tscn` (10 checks).
+  authority; the pool never touches it.
+  Splash model (owner feedback 2026-08-03, "splats must spread from the
+  hit"): energy falls off with distance from the impact, sizing what
+  lands; a wall splat is stretched up-surface, spin near-upright, centre
+  pushed up-slope so its lower edge stays on the impact plane and joins
+  the ground splat; strong impacts throw 1-2 droplets further up the
+  surface. Same-colour dedup (skip a spot an existing decal already
+  covers) makes repeated hits saturate coverage instead of churning the
+  pool — old splats no longer visibly vanish mid-run. Decals verified on
+  arbitrary meshes via the KayKit props in `scenes/arena/arena.tscn`
+  (pillar, barrel, crates, column — CC0). Headless proof:
+  `tests/test_splat_decals.tscn` (12 checks).
 
 ### 3. Buff sampling
 

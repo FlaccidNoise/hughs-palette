@@ -1,6 +1,10 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/arena/arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://addons/kaykit_dungeon_remastered/Assets/gltf/pillar.gltf.glb" id="2_pillar"]
+[ext_resource type="PackedScene" path="res://addons/kaykit_dungeon_remastered/Assets/gltf/barrel_large.gltf.glb" id="3_barrel"]
+[ext_resource type="PackedScene" path="res://addons/kaykit_dungeon_remastered/Assets/gltf/crates_stacked.gltf.glb" id="4_crates"]
+[ext_resource type="PackedScene" path="res://addons/kaykit_dungeon_remastered/Assets/gltf/column.gltf.glb" id="5_column"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
 size = Vector2(50, 50)
@@ -43,6 +47,21 @@ size = Vector3(1, 3, 54)
 
 [sub_resource type="StandardMaterial3D" id="Mat_wall"]
 albedo_color = Color(0.45, 0.45, 0.45, 1)
+
+[sub_resource type="CylinderShape3D" id="Cyl_pillar"]
+height = 4.0
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="Cyl_barrel"]
+height = 2.0
+radius = 0.9
+
+[sub_resource type="BoxShape3D" id="Box_crates"]
+size = Vector3(2.1, 2.15, 2.25)
+
+[sub_resource type="CylinderShape3D" id="Cyl_column"]
+height = 1.4
+radius = 0.35
 
 [node name="Arena" type="Node3D"]
 script = ExtResource("1_arena")
@@ -156,3 +175,47 @@ surface_material_override/0 = SubResource("Mat_obs")
 
 [node name="Collider" type="CollisionShape3D" parent="Obstacle4"]
 shape = SubResource("BoxShape3D_obs4")
+
+[node name="PropPillar" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -3)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Model" parent="PropPillar" instance=ExtResource("2_pillar")]
+
+[node name="Collider" type="CollisionShape3D" parent="PropPillar"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+shape = SubResource("Cyl_pillar")
+
+[node name="PropBarrel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 3)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Model" parent="PropBarrel" instance=ExtResource("3_barrel")]
+
+[node name="Collider" type="CollisionShape3D" parent="PropBarrel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("Cyl_barrel")
+
+[node name="PropCrates" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 14)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Model" parent="PropCrates" instance=ExtResource("4_crates")]
+
+[node name="Collider" type="CollisionShape3D" parent="PropCrates"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.07, 0)
+shape = SubResource("Box_crates")
+
+[node name="PropColumn" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -15)
+collision_layer = 4
+collision_mask = 0
+
+[node name="Model" parent="PropColumn" instance=ExtResource("5_column")]
+
+[node name="Collider" type="CollisionShape3D" parent="PropColumn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("Cyl_column")
