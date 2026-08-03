@@ -16,6 +16,9 @@ paths:
 
 ## PainterGame Overrides
 
-- **Localization**: Deferred — no localization system in place. Hardcoded English strings are acceptable for now.
-- **Gamepad**: Out of scope — keyboard/mouse only.
-- **Colorblind modes**: Future consideration — not required for current development.
+- **Localization**: tr() + locale/en.po from day one (save-and-settings.md
+  §3.5). English-only at launch, loc-ready always.
+- **Gamepad**: First-class from day one (controller-input.md). Focus
+  neighbors on every interactive element — Deck Verified requirement.
+- **Colorblind modes**: Palette swaps + pattern toggle land in M4
+  (settings menu full build).

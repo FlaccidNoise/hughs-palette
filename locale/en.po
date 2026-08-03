@@ -1,0 +1,562 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+# Every player-facing string in the game resolves through here
+# (docs/save-and-settings.md §3.5). Keys are SCREAMING_SNAKE_CASE and
+# placeholders are positional: {0}, {1}, filled by String.format.
+
+# --- Shared ---------------------------------------------------------------
+
+msgid "COMMON_BACK"
+msgstr "Back"
+
+msgid "COMMON_CANCEL"
+msgstr "Cancel"
+
+# --- Paint colours (docs/spell-system-design.md, Color Palette) ------------
+
+msgid "COLOR_RED"
+msgstr "Red"
+
+msgid "COLOR_ORANGE"
+msgstr "Orange"
+
+msgid "COLOR_GREEN"
+msgstr "Green"
+
+msgid "COLOR_YELLOW"
+msgstr "Yellow"
+
+msgid "COLOR_BLUE"
+msgstr "Blue"
+
+msgid "COLOR_PURPLE"
+msgstr "Purple"
+
+# --- Main menu ------------------------------------------------------------
+
+msgid "MENU_TITLE"
+msgstr "Hugh's Palette"
+
+msgid "MENU_PLAY"
+msgstr "New Run"
+
+msgid "MENU_SETTINGS"
+msgstr "Settings"
+
+msgid "MENU_QUIT"
+msgstr "Quit"
+
+msgid "MENU_RESUME_RUN"
+msgstr "Resume Run — Wave {0}"
+
+msgid "MENU_LIFETIME_RESTORATIONS"
+msgstr "{0} townspeople restored"
+
+msgid "MENU_NOTICE_BACKUP"
+msgstr "Progress restored from backup."
+
+msgid "MENU_NOTICE_SUSPEND_DISCARDED"
+msgstr "Your interrupted run was from an older build and could not be resumed."
+
+msgid "MENU_NOTICE_PAINT_LOST"
+msgstr "The saved paint could not be read. The run resumes on a bare arena."
+
+msgid "SAVE_FROM_NEWER_VERSION"
+msgstr "This save was written by a newer version of the game. Update to keep playing."
+
+# --- Pause menu (docs/save-and-settings.md §4) ----------------------------
+
+msgid "PAUSE_TITLE"
+msgstr "Paused"
+
+msgid "PAUSE_RUN_STATUS"
+msgstr "Wave {0}   {1}   {2} restored   {3} Thanks"
+
+msgid "PAUSE_RESUME"
+msgstr "Resume"
+
+msgid "PAUSE_SETTINGS"
+msgstr "Settings"
+
+msgid "PAUSE_ABANDON"
+msgstr "Abandon Run"
+
+msgid "PAUSE_QUIT"
+msgstr "Quit to Desktop"
+
+msgid "PAUSE_ABANDON_TITLE"
+msgstr "Abandon this run?"
+
+msgid "PAUSE_ABANDON_BODY"
+msgstr "You will keep the Color earned so far."
+
+msgid "PAUSE_ABANDON_ACCEPT"
+msgstr "Abandon Run"
+
+msgid "PAUSE_QUIT_TITLE"
+msgstr "Quit to desktop?"
+
+msgid "PAUSE_QUIT_BODY"
+msgstr "Your run will resume at the start of Wave {0}."
+
+msgid "PAUSE_QUIT_ACCEPT"
+msgstr "Quit"
+
+# --- Level-up cards (docs/thanks-system.md) -------------------------------
+
+msgid "CARD_SELECT_TITLE"
+msgstr "Their gratitude empowers your brush"
+
+msgid "CARD_SELECT_LEVEL"
+msgstr "Level {0}"
+
+msgid "CARD_SELECT_HINT"
+msgstr "Pick one card to continue."
+
+msgid "CARD_REROLL"
+msgstr "Reroll ({0})"
+
+msgid "CARD_BANISH"
+msgstr "Banish ({0})"
+
+msgid "CARD_KIND_STAT"
+msgstr "Stat"
+
+msgid "CARD_KIND_RED"
+msgstr "Red"
+
+msgid "CARD_KIND_ORANGE"
+msgstr "Orange"
+
+msgid "CARD_KIND_GREEN"
+msgstr "Green"
+
+msgid "CARD_KIND_YELLOW"
+msgstr "Yellow"
+
+msgid "CARD_KIND_BLUE"
+msgstr "Blue"
+
+msgid "CARD_KIND_PURPLE"
+msgstr "Purple"
+
+# --- Run summary (docs/save-and-settings.md §5) ---------------------------
+
+msgid "SUMMARY_HEADLINE_DEATH"
+msgstr "The color faded."
+
+msgid "SUMMARY_HEADLINE_VICTORY"
+msgstr "{0} restored."
+
+msgid "SUMMARY_HEADLINE_ABANDON"
+msgstr "Run abandoned."
+
+msgid "SUMMARY_WAVE_OF"
+msgstr "Wave {0} of {1}"
+
+msgid "SUMMARY_CAUSE_OF_DEATH"
+msgstr "Felled by {0} — {1} ({2})"
+
+msgid "SUMMARY_ROW_RESTORATIONS"
+msgstr "Townspeople restored"
+
+msgid "SUMMARY_ROW_THANKS"
+msgstr "Thanks collected"
+
+msgid "SUMMARY_ROW_WAVES"
+msgstr "Waves cleared"
+
+msgid "SUMMARY_ROW_TIME"
+msgstr "Run time"
+
+msgid "SUMMARY_ROW_BOSS_TIME"
+msgstr "Boss fight"
+
+msgid "SUMMARY_COLOR_EARNED"
+msgstr "Color earned"
+
+msgid "SUMMARY_COLOR_ROW_RESTORATIONS"
+msgstr "Restorations"
+
+msgid "SUMMARY_COLOR_ROW_WAVES"
+msgstr "Waves cleared"
+
+msgid "SUMMARY_COLOR_ROW_BOSS"
+msgstr "Boss defeated"
+
+msgid "SUMMARY_COLOR_ROW_FIRST_CLEAR"
+msgstr "First clear bonus"
+
+msgid "SUMMARY_COLOR_ROW_DANGER"
+msgstr "Danger multiplier"
+
+msgid "SUMMARY_COLOR_TOTAL"
+msgstr "Total"
+
+msgid "SUMMARY_BALANCE"
+msgstr "Balance {0}"
+
+msgid "SUMMARY_HIGHLIGHT_PERSONAL_BEST"
+msgstr "Personal best — {0}"
+
+msgid "SUMMARY_HIGHLIGHT_PREVIOUS"
+msgstr "PB — previous {0}"
+
+msgid "SUMMARY_HIGHLIGHT_FIRST_CLEAR"
+msgstr "First clear — {0}"
+
+msgid "SUMMARY_HIGHLIGHT_BIGGEST_HIT"
+msgstr "Biggest single hit — {0}"
+
+msgid "SUMMARY_HIGHLIGHT_FAVOURITE_SPELL"
+msgstr "Most cast — {0}"
+
+msgid "SUMMARY_TEASER"
+msgstr "{0} unlocks at {1} Color — {2} to go."
+
+msgid "SUMMARY_LADDER"
+msgstr "{0} is now available."
+
+msgid "SUMMARY_SAVE_FAILED"
+msgstr "Progress could not be saved: {0}"
+
+msgid "SUMMARY_ONE_MORE_RUN"
+msgstr "One More Run"
+
+msgid "SUMMARY_CHANGE_LOADOUT"
+msgstr "Change Loadout"
+
+msgid "SUMMARY_CHOOSE_NEXT_BOSS"
+msgstr "Choose Next Boss"
+
+msgid "SUMMARY_MAIN_MENU"
+msgstr "Main Menu"
+
+# --- Loadout picker -------------------------------------------------------
+
+msgid "LOADOUT_TITLE"
+msgstr "Choose your loadout"
+
+msgid "LOADOUT_POOL_HEADER"
+msgstr "Spell pool"
+
+msgid "LOADOUT_SLOT_EMPTY"
+msgstr "{0}. Empty"
+
+msgid "LOADOUT_CONFIRM"
+msgstr "Start Run ({0}/{1})"
+
+msgid "LOADOUT_MARK_EQUIPPED"
+msgstr "Equipped"
+
+msgid "LOADOUT_MARK_OWNED"
+msgstr "Owned"
+
+msgid "LOADOUT_MARK_LOCKED"
+msgstr "Locked"
+
+msgid "LOADOUT_MARK_COST"
+msgstr "{0} Color"
+
+msgid "LOADOUT_FULL"
+msgstr "All four slots are full. Clear a slot first."
+
+msgid "LOADOUT_DETAIL"
+msgstr "{0} — {1}, tier {2}"
+
+# --- Spend screen (docs/color-economy.md) ---------------------------------
+
+msgid "SPEND_BALANCE"
+msgstr "Color {0}"
+
+msgid "SPEND_SPELLS_HEADER"
+msgstr "Spells"
+
+msgid "SPEND_STATS_HEADER"
+msgstr "Permanent upgrades"
+
+msgid "SPEND_MARK_OWNED"
+msgstr "Owned"
+
+msgid "SPEND_MARK_BUY"
+msgstr "Buy — {0}"
+
+msgid "SPEND_MARK_SHORT"
+msgstr "{0} more Color"
+
+msgid "SPEND_MARK_LOCKED"
+msgstr "Locked"
+
+msgid "SPEND_STAT_MAXED"
+msgstr "Maxed"
+
+msgid "SPEND_DETAIL"
+msgstr "{0} — {1}, tier {2}. Costs {3} Color."
+
+msgid "SPEND_DETAIL_LOCKED"
+msgstr "{0} — {1}, tier {2}. Unlock the tier below it first."
+
+msgid "SPEND_STAT_DETAIL"
+msgstr "{0} — {1}"
+
+# --- Permanent stat tracks (docs/color-economy.md) ------------------------
+
+msgid "STAT_VITALITY"
+msgstr "Vitality"
+
+msgid "STAT_VITALITY_EFFECT"
+msgstr "+5 max HP per rank"
+
+msgid "STAT_BRUSH_POWER"
+msgstr "Brush Power"
+
+msgid "STAT_BRUSH_POWER_EFFECT"
+msgstr "+2% damage per rank"
+
+msgid "STAT_FLEET_FOOT"
+msgstr "Fleet Foot"
+
+msgid "STAT_FLEET_FOOT_EFFECT"
+msgstr "+2% move speed per rank"
+
+msgid "STAT_SECOND_COAT"
+msgstr "Second Coat"
+
+msgid "STAT_SECOND_COAT_EFFECT"
+msgstr "+0.2 HP per second per rank"
+
+msgid "STAT_MAGNETISM"
+msgstr "Magnetism"
+
+msgid "STAT_MAGNETISM_EFFECT"
+msgstr "+15% magnet radius per rank"
+
+msgid "STAT_FRESH_START"
+msgstr "Fresh Start"
+
+msgid "STAT_FRESH_START_EFFECT"
+msgstr "+1 reroll per run"
+
+msgid "STAT_CLEAN_SLATE"
+msgstr "Clean Slate"
+
+msgid "STAT_CLEAN_SLATE_EFFECT"
+msgstr "+1 banish per run"
+
+msgid "STAT_QUICK_DASH"
+msgstr "Quick Dash"
+
+msgid "STAT_QUICK_DASH_EFFECT"
+msgstr "-0.1s dash cooldown per rank"
+
+# --- Settings (docs/save-and-settings.md §3) ------------------------------
+
+msgid "SETTINGS_TITLE"
+msgstr "Settings"
+
+msgid "SETTINGS_AUDIO"
+msgstr "Audio"
+
+msgid "SETTINGS_VIDEO"
+msgstr "Video"
+
+msgid "SETTINGS_MASTER"
+msgstr "Master"
+
+msgid "SETTINGS_MUSIC"
+msgstr "Music"
+
+msgid "SETTINGS_SFX"
+msgstr "Sound Effects"
+
+msgid "SETTINGS_FULLSCREEN"
+msgstr "Fullscreen"
+
+# --- The 36 spells (docs/spell-system-design.md) --------------------------
+
+msgid "SPELL_SPLAT_SHOT"
+msgstr "Splat Shot"
+
+msgid "SPELL_RICOCHET_BOLT"
+msgstr "Ricochet Bolt"
+
+msgid "SPELL_CRIMSON_METEOR"
+msgstr "Crimson Meteor"
+
+msgid "SPELL_SPLATTER_MINE"
+msgstr "Splatter Mine"
+
+msgid "SPELL_ERUPTION"
+msgstr "Eruption"
+
+msgid "SPELL_INFERNO_WAVE"
+msgstr "Inferno Wave"
+
+msgid "SPELL_QUICK_COAT"
+msgstr "Quick Coat"
+
+msgid "SPELL_BLAZE_MARK"
+msgstr "Blaze Mark"
+
+msgid "SPELL_WAR_BANNER"
+msgstr "War Banner"
+
+msgid "SPELL_EMBER_VOLLEY"
+msgstr "Ember Volley"
+
+msgid "SPELL_AMPLIFY"
+msgstr "Amplify"
+
+msgid "SPELL_BERSERKERS_CANVAS"
+msgstr "Berserker's Canvas"
+
+msgid "SPELL_MENDING_DROP"
+msgstr "Mending Drop"
+
+msgid "SPELL_VINE_TETHER"
+msgstr "Vine Tether"
+
+msgid "SPELL_VERDANT_SHIELD"
+msgstr "Verdant Shield"
+
+msgid "SPELL_OVERGROWTH"
+msgstr "Overgrowth"
+
+msgid "SPELL_THORN_MANTLE"
+msgstr "Thorn Mantle"
+
+msgid "SPELL_LIFE_CANVAS"
+msgstr "Life Canvas"
+
+msgid "SPELL_STATIC_JOLT"
+msgstr "Static Jolt"
+
+msgid "SPELL_SLICK_TRAIL"
+msgstr "Slick Trail"
+
+msgid "SPELL_FLASH_STEP"
+msgstr "Flash Step"
+
+msgid "SPELL_GALE_PUSH"
+msgstr "Gale Push"
+
+msgid "SPELL_OVERCHARGE"
+msgstr "Overcharge"
+
+msgid "SPELL_VELOCITY_STORM"
+msgstr "Velocity Storm"
+
+msgid "SPELL_FROST_SPRAY"
+msgstr "Frost Spray"
+
+msgid "SPELL_ICE_WALL"
+msgstr "Ice Wall"
+
+msgid "SPELL_GLACIAL_CHAIN"
+msgstr "Glacial Chain"
+
+msgid "SPELL_SHATTER_SNAP"
+msgstr "Shatter Snap"
+
+msgid "SPELL_PERMAFROST"
+msgstr "Permafrost"
+
+msgid "SPELL_ABSOLUTE_ZERO"
+msgstr "Absolute Zero"
+
+msgid "SPELL_TOXIC_LOB"
+msgstr "Toxic Lob"
+
+msgid "SPELL_PLAGUE_CREEP"
+msgstr "Plague Creep"
+
+msgid "SPELL_CONTAGION"
+msgstr "Contagion"
+
+msgid "SPELL_MIASMA_CLOUD"
+msgstr "Miasma Cloud"
+
+msgid "SPELL_BLIGHT_BLOOM"
+msgstr "Blight Bloom"
+
+msgid "SPELL_BLIGHT_CASCADE"
+msgstr "Blight Cascade"
+
+# --- Level-up card pool (docs/player-stats.md, General Stat Upgrades) -----
+
+msgid "CARD_MAX_HP_UP"
+msgstr "Max HP Up"
+
+msgid "CARD_MAX_HP_UP_BODY"
+msgstr "+{0} maximum HP."
+
+msgid "CARD_SPEED_BOOST"
+msgstr "Speed Boost"
+
+msgid "CARD_SPEED_BOOST_BODY"
+msgstr "+{0}% move speed."
+
+msgid "CARD_POWER_UP"
+msgstr "Power Up"
+
+msgid "CARD_POWER_UP_BODY"
+msgstr "+{0}% damage on every spell."
+
+msgid "CARD_QUICK_CAST"
+msgstr "Quick Cast"
+
+msgid "CARD_QUICK_CAST_BODY"
+msgstr "+{0}% attack speed. Faster casts, shorter cooldowns."
+
+msgid "CARD_MAGNETISM"
+msgstr "Magnetism"
+
+msgid "CARD_MAGNETISM_BODY"
+msgstr "+{0}% Thanks pickup range."
+
+msgid "CARD_DASH_MASTERY"
+msgstr "Dash Mastery"
+
+msgid "CARD_DASH_MASTERY_BODY"
+msgstr "-{0}s dash cooldown."
+
+msgid "CARD_REGENERATION"
+msgstr "Regeneration"
+
+msgid "CARD_REGENERATION_BODY"
+msgstr "+{0} HP per second."
+
+msgid "CARD_COLOR_POTENCY"
+msgstr "Richer Pigment"
+
+msgid "CARD_COLOR_POTENCY_BODY"
+msgstr "+{0}% damage for every {1} spell you have equipped."
+
+msgid "CARD_COLOR_AREA"
+msgstr "Wider Brush"
+
+msgid "CARD_COLOR_AREA_BODY"
+msgstr "+{0}% area for every {1} spell you have equipped."
+
+msgid "CARD_COLOR_SPEED"
+msgstr "Quick Strokes"
+
+msgid "CARD_COLOR_SPEED_BODY"
+msgstr "+{0}% cast speed for every {1} spell you have equipped."
+
+msgid "CARD_COLOR_COUNT"
+msgstr "Extra Coat"
+
+msgid "CARD_COLOR_COUNT_BODY"
+msgstr "+{0} projectile for every {1} spell you have equipped."
+
+msgid "CARD_COLOR_RANGE"
+msgstr "Long Reach"
+
+msgid "CARD_COLOR_RANGE_BODY"
+msgstr "+{0}% range for every {1} spell you have equipped."

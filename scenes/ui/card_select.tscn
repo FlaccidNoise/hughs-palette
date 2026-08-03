@@ -1,0 +1,85 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/card_select.gd" id="1_select"]
+[ext_resource type="PackedScene" path="res://scenes/ui/card_panel.tscn" id="2_panel"]
+
+[node name="CardSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_select")
+pauses_tree = true
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Headline" type="Label" parent="Center/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "CARD_SELECT_TITLE"
+horizontal_alignment = 1
+
+[node name="LevelLabel" type="Label" parent="Center/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CARD_SELECT_LEVEL"
+horizontal_alignment = 1
+
+[node name="CardRow" type="HBoxContainer" parent="Center/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Card1" parent="Center/VBox/CardRow" instance=ExtResource("2_panel")]
+layout_mode = 2
+
+[node name="Card2" parent="Center/VBox/CardRow" instance=ExtResource("2_panel")]
+layout_mode = 2
+
+[node name="Card3" parent="Center/VBox/CardRow" instance=ExtResource("2_panel")]
+layout_mode = 2
+
+[node name="ActionRow" type="HBoxContainer" parent="Center/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="RerollButton" type="Button" parent="Center/VBox/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "CARD_REROLL"
+
+[node name="BanishButton" type="Button" parent="Center/VBox/ActionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "CARD_BANISH"
+
+[node name="HintLabel" type="Label" parent="Center/VBox"]
+layout_mode = 2
+text = "CARD_SELECT_HINT"
+horizontal_alignment = 1

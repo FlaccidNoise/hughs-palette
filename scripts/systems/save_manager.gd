@@ -47,7 +47,13 @@ func _ready() -> void:
 func _default_profile() -> Dictionary:
 	return {
 		"color_balance": 0,
-		"unlocked_spells": [],
+		# Starters owned from first launch (spell-system-design.md Unlock Rules).
+		"unlocked_spells": [
+			"red_t1_splat_shot",
+			"blue_t1_frost_spray",
+			"green_t1_mending_drop",
+			"yellow_t1_static_jolt",
+		],
 		"stat_ranks": {},
 		"boss_ladder": {
 			"highest_unlocked": "megablob",
