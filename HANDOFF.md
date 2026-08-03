@@ -71,12 +71,46 @@ punchiness pass, then M2 (remaining 23 of 36 spells, color by color).
 - Owner playtests every milestone gate; feel notes arrive informally —
   translate to mechanisms before fixing
 
-## Suggested Next Steps
-1. Owner `make run`: confirm wall-splash join (WALL_CLIMB_FRACTION 0.3 /
-   WALL_V_STRETCH 1.3 in splat_decal_pool.gd are first-guess knobs), paint
-   on the 4 KayKit props, splats persisting a full run, ESC pause
-2. Punchiness pass: hit-stop, tier-scaled camera shake (respect toggle)
-3. M2 Red batch per master plan
+## OWNER PLAYTEST ROUND 3 (2026-08-03, post-wrap-up) — next session's work
+Feedback, triaged to mechanisms (diagnoses verified in code):
+
+1. **Tick jank — particles/audio firing every frame.** Root cause:
+   base_enemy.gd:224 applies red-paint damage per frame (unlike purple,
+   which uses _paint_dot_timer at :219), and take_damage (:142) always
+   fires flash + burst + enemy_hit SFX. Direct DOT at :204 same. Fix:
+   split take_tick_damage() (silent or 0.3-0.5s coalesced feedback) from
+   take_damage() (full per-hit feedback); move red tick onto the timer.
+2. **Punchiness NOT missing — never built.** It was queued behind the
+   splat work. Build the impact-feel pathway: hit-stop, tier-scaled
+   camera shake (respect shake toggle), burst scale, impact audio.
+3. **Enemy ranged attacks "don't hit"** — mechanically PROVEN they do
+   (test_enemy_projectile_hit, hp 100->92). The visual layer is what's
+   missing: player hit burst is 10 tiny particles (player.gd:333), no
+   projectile-impact VFX, no hit-stop. Owner also wants BIGGER player
+   pain splats. Fold into item 2's impact pathway.
+4. **Enemy readability** — can't tell attacking vs invulnerable vs else.
+   Needs state visuals: ranged wind-up telegraph, AWAKENING invuln look,
+   departing distinct. Design pass vs enemy-design.md.
+5. **Splat continuity still not right. OWNER DIRECTION: physics-driven
+   splats.** Much smaller splotches; use physics/particle bursts with
+   collisions to decide where decals land. Assessment: GPU particle
+   collisions can't be read back in Godot — use CPU droplet ballistics
+   instead: each impact throws 6-12 droplets (velocity from hit
+   direction), stepped with gravity + a raycast per step; droplet
+   contact = one SMALL decal (walls/props/enemies) or small grid stamp
+   (floor) at the exact contact point — ground and wall splats then come
+   from the same trajectories, so continuity is free. Sync a visual
+   GPUParticles burst so seen spray matches landed splotches. Replaces
+   the 8-probe-ray + energy model in splat_decal_pool.gd; KEEP the pool,
+   dedup mirror, enemy-attach, recycle-oldest.
+
+## Suggested Next Steps (priority order)
+1. Tick-vs-hit split in base_enemy (kills the 60Hz jank — small, do first)
+2. Impact-feel pathway: hit-stop + shake + scaled bursts + projectile
+   impact VFX (covers punchiness, player pain splats, "don't see hits")
+3. Physics droplet splatter v2 per owner direction above
+4. Enemy state readability pass
+5. Then M2 Red batch per master plan
 
 ## Known divergence to plan for (flagged at wrap-up)
 Paint-REMOVAL mechanics do not touch the decal layer: Megablob's vacuum
