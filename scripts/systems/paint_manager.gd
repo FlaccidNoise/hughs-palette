@@ -365,10 +365,11 @@ func stamp(
 	var cell_radius := radius / _cell_size
 	_write_disc(cx, cy, cell_radius, logical)
 	_queue_brush(cx, cy, cell_radius, color, randi() % BRUSH_COUNT)
-	_splats.queue_impact(world_pos, color, radius, hit_normal, hit_body)
+	_splats.queue_impact(world_pos, color, radius, logical, hit_normal, hit_body)
 
 
-## Explosive paint splatter — centre blob, satellite splashes, flung droplets.
+## Explosive paint splatter — centre blob, satellite splashes; the physics
+## droplets the splat pool throws land the thrown paint.
 ##
 ## Satellite colour jitter is render-only; every cell written carries the same
 ## logical colour (paint-tech.md section 1).
@@ -386,7 +387,7 @@ func splatter(
 
 	_write_disc(cx, cy, cell_radius, logical)
 	_queue_brush(cx, cy, cell_radius, color, randi() % BRUSH_COUNT)
-	_splats.queue_impact(world_pos, color, radius, hit_normal, hit_body)
+	_splats.queue_impact(world_pos, color, radius, logical, hit_normal, hit_body)
 
 	for _i in randi_range(5, 8):
 		var angle := randf() * TAU
@@ -406,14 +407,17 @@ func splatter(
 			randi() % BRUSH_COUNT
 		)
 
-	for _i in randi_range(3, 6):
-		var angle := randf() * TAU
-		var dist := cell_radius * randf_range(1.5, 2.8)
-		var drop_x := cx + cos(angle) * dist
-		var drop_y := cy + sin(angle) * dist
-		var drop_radius := cell_radius * randf_range(0.06, 0.15)
-		_write_disc(drop_x, drop_y, drop_radius, logical)
-		_queue_brush(drop_x, drop_y, drop_radius, color, randi() % BRUSH_COUNT)
+
+## One physics droplet landing on the floor: a tiny logical disc plus its
+## brush stroke at the exact contact point. The splat pool calls this per
+## droplet — the ballistic successor of splatter()'s old flung-droplet loop,
+## which wrote the same tiny discs at faked offsets.
+func droplet_land(world_pos: Vector3, color: Color, radius: float, logical_color: int) -> void:
+	var cx := _grid_x(world_pos.x)
+	var cy := _grid_y(world_pos.z)
+	var cell_radius := radius / _cell_size
+	_write_disc(cx, cy, cell_radius, logical_color)
+	_queue_brush(cx, cy, cell_radius, color, randi() % BRUSH_COUNT)
 
 
 ## Erase all paint within a circle, returning it to bare ground.

@@ -88,26 +88,36 @@ The CPU `Image` path is replaced:
   1024 pooled Decals, oldest recycled. Every `PaintManager.splatter()`/
   `stamp()` queues an impact: a direct decal when the caller passes the
   surface normal or the body struck (optional `hit_normal`/`hit_body`
-  args), plus 8 probe rays (mask enemies|world) that find nearby geometry.
-  Decal textures are the same generated white splat silhouettes the ground
-  render uses (static ImageTextures — only ViewportTexture is rejected),
-  tinted via `modulate`. Decals orient local +Y to the hit normal.
-  Floor-facing hits (normal.y > 0.85) are skipped — the ground plane owns
-  floor visuals. Enemy hits attach small decals that follow the body by
-  stored local offset (no reparenting), capped 6 per enemy, released when
-  the body frees. Visual-only: the logical grid stays the single gameplay
-  authority; the pool never touches it.
-  Splash model (owner feedback 2026-08-03, "splats must spread from the
-  hit"): energy falls off with distance from the impact, sizing what
-  lands; a wall splat is stretched up-surface, spin near-upright, centre
-  pushed up-slope so its lower edge stays on the impact plane and joins
-  the ground splat; strong impacts throw 1-2 droplets further up the
-  surface. Same-colour dedup (skip a spot an existing decal already
-  covers) makes repeated hits saturate coverage instead of churning the
-  pool — old splats no longer visibly vanish mid-run. Decals verified on
-  arbitrary meshes via the KayKit props in `scenes/arena/arena.tscn`
-  (pillar, barrel, crates, column — CC0). Headless proof:
-  `tests/test_splat_decals.tscn` (12 checks).
+  args). Decal textures are the same generated white splat silhouettes the
+  ground render uses (static ImageTextures — only ViewportTexture is
+  rejected), tinted via `modulate`. Decals orient local +Y to the hit
+  normal. Floor-facing hits (normal.y > 0.85) are never decaled — the
+  ground plane owns floor visuals. Enemy hits attach small decals that
+  follow the body by stored local offset (no reparenting), capped 6 per
+  enemy, released when the body frees. The logical grid stays the single
+  gameplay authority.
+  Splash model v2 (owner ruling, playtest round 3 2026-08-03: placement
+  comes from real physics, splotches much smaller): every impact throws
+  6-12 CPU droplets, velocity seeded from the hit direction (off the
+  surface normal for wall hits, out-and-up for ground bursts), stepped
+  with gravity and one raycast per physics frame (mask enemies|world,
+  max 256 live, 1.5s lifetime cap). Where a droplet lands it leaves one
+  SMALL mark: a decal on walls/props (0.12-0.3 units), an attached decal
+  on enemies (0.2-0.4), or a tiny logical grid stamp on the floor
+  (0.12-0.28, `PaintManager.droplet_land()` — the ballistic successor of
+  splatter()'s old flung-droplet loop, which is deleted). Ground and wall
+  marks come from the same trajectories, so splash continuity across the
+  floor/wall seam is automatic. A MultiMesh billboard quad per live
+  droplet renders the spray — the visible spray IS the simulation that
+  places the marks (exact sync; a GPUParticles approximation was
+  considered and rejected because GPU collisions cannot be read back).
+  This replaces v1's 8 probe rays + distance-energy model and its
+  up-surface stretch/climb heuristics. Same-colour dedup (skip a spot an
+  existing decal already covers) makes repeated hits saturate coverage
+  instead of churning the pool — old splats no longer visibly vanish
+  mid-run. Decals verified on arbitrary meshes via the KayKit props in
+  `scenes/arena/arena.tscn` (pillar, barrel, crates, column — CC0).
+  Headless proof: `tests/test_splat_decals.tscn` (15 checks).
 
 ### 3. Buff sampling
 

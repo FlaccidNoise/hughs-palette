@@ -1,13 +1,17 @@
 extends Node3D
 
-## Headless checks for the pooled Decal splat system (docs/paint-tech.md
-## "OWNER RULING 2026-08-03"). The pool is visual-only: these checks cover
-## wall probing, orientation, enemy attach/follow, the per-enemy cap,
-## release-on-free, and recycle-oldest under load.
+## Headless checks for the physics-droplet splat system (docs/paint-tech.md
+## "OWNER RULING 2026-08-03", droplet v2 per owner playtest round 3). The
+## pool throws ballistic droplets from every impact; where they land decides
+## where marks appear. These checks cover droplet spawn/settle, wall marks
+## from real trajectories, orientation, small-splotch sizing, floor grid
+## stamps, enemy attach/follow, the per-enemy cap, release-on-free, and
+## dedup saturation under repeated same-spot impacts.
 
 const RED := Color(1.0, 0.278, 0.341)
-const SATURATE_START := 30
+const SATURATE_START := 130
 const SATURATE_IMPACTS := 30
+const SATURATE_CHECK := 205
 
 var _frame := 0
 var _passed := 0
@@ -15,10 +19,11 @@ var _failed := 0
 var _pool: SplatDecalPool
 var _enemy: CharacterBody3D
 var _positions_before_move := {}
-var _count_at_10 := -1
+var _count_at_mid := -1
 
 
 func _ready() -> void:
+	seed(1234)
 	_pool = PaintManager.get_splat_pool()
 
 	var floor_body := StaticBody3D.new()
@@ -74,24 +79,43 @@ func _visible_decals() -> Array[Decal]:
 func _physics_process(_delta: float) -> void:
 	_frame += 1
 	match _frame:
-		5:
-			# Act: splat on the ground near the wall — the probe must find it.
+		5, 6, 7:
+			# Act: three ground bursts near the wall — only real droplet
+			# trajectories can carry paint onto it now (probes are gone).
 			PaintManager.splatter(Vector3(4.5, 0.0, 0.0), RED, 2.0)
-		9:
+		8:
+			_check(
+				"test_splat_pool_impacts_throw_droplets",
+				_pool.droplet_count() > 0,
+				"no droplets in flight after three splatters"
+			)
+		100:
+			_check(
+				"test_splat_pool_droplets_all_settle",
+				_pool.droplet_count() == 0,
+				"%d droplets still alive after 1.5s lifetime cap"
+					% _pool.droplet_count()
+			)
 			var decals := _visible_decals()
 			_check(
-				"test_splat_pool_wall_probe_spawns_decal",
+				"test_splat_pool_droplets_mark_the_wall",
 				decals.size() >= 1,
-				"no decals after wall-adjacent splatter"
+				"no decals — no droplet reached the wall"
 			)
 			var wall_facing := false
 			var floor_facing := false
+			var low_anchor := false
+			var oversized := ""
 			for decal in decals:
 				var n := decal.global_transform.basis.y
 				if n.dot(Vector3(-1, 0, 0)) > 0.9:
 					wall_facing = true
 				if n.y > 0.85:
 					floor_facing = true
+				if decal.global_position.y < 1.0:
+					low_anchor = true
+				if decal.size.x > 0.95:
+					oversized = "%s at %.2f" % [decal.name, decal.size.x]
 			_check(
 				"test_splat_pool_decal_oriented_to_wall_normal",
 				wall_facing,
@@ -102,22 +126,15 @@ func _physics_process(_delta: float) -> void:
 				not floor_facing,
 				"found an upward-facing decal — floor belongs to the grid"
 			)
-			var stretched := false
-			var anchored := false
-			for decal in decals:
-				if decal.size.z > decal.size.x * 1.2:
-					stretched = true
-				if decal.global_position.y < 1.0:
-					anchored = true
 			_check(
-				"test_splat_pool_wall_splash_stretched_up_surface",
-				stretched,
-				"no decal elongated along the up-surface axis"
+				"test_splat_pool_droplet_marks_stay_near_impact_plane",
+				low_anchor,
+				"every wall mark floats above y=1 — ballistics broken"
 			)
 			_check(
-				"test_splat_pool_wall_splash_anchored_at_impact_plane",
-				anchored,
-				"no decal near the impact plane — splash floats mid-wall"
+				"test_splat_pool_splotches_are_small",
+				oversized == "",
+				"oversized splotch: %s" % oversized
 			)
 			var sample := decals[0].modulate if decals.size() > 0 else Color.BLACK
 			_check(
@@ -130,22 +147,33 @@ func _physics_process(_delta: float) -> void:
 				PaintManager.get_cell_color(Vector3(4.5, 0.0, 0.0)) == PaintManager.PaintColor.RED,
 				"grid cell under splatter is not RED"
 			)
-		10:
+			# And a droplet floor landing writes the grid at the contact point.
+			var land := Vector3(-10.0, 0.0, 5.0)
+			PaintManager.droplet_land(land, RED, 0.2, PaintManager.PaintColor.RED)
+			_check(
+				"test_splat_pool_droplet_floor_landing_stamps_grid",
+				PaintManager.get_cell_color(land) == PaintManager.PaintColor.RED,
+				"droplet_land left no logical paint"
+			)
+		101:
 			# Act: direct enemy hit passed through splatter's hit_body arg.
 			PaintManager.splatter(
 				_enemy.global_position + Vector3(0.3, 0.2, 0.0), RED, 1.5, -1,
 				Vector3.ZERO, _enemy
 			)
-		14:
+		105:
+			# Droplets from the same burst may add strays — the direct decal
+			# must be there and the cap must hold.
+			var count := _pool.follow_count(_enemy)
 			_check(
-				"test_splat_pool_enemy_direct_hit_attaches_one_decal",
-				_pool.follow_count(_enemy) == 1,
-				"follow_count = %d, expected 1" % _pool.follow_count(_enemy)
+				"test_splat_pool_enemy_direct_hit_attaches",
+				count >= 1 and count <= SplatDecalPool.MAX_PER_ENEMY,
+				"follow_count = %d" % count
 			)
 			for decal in _visible_decals():
 				_positions_before_move[decal] = decal.global_position
 			_enemy.global_position.x += 2.0
-		18:
+		109:
 			var followed := false
 			for decal in _visible_decals():
 				if not _positions_before_move.has(decal):
@@ -158,22 +186,22 @@ func _physics_process(_delta: float) -> void:
 				followed,
 				"no decal tracked the enemy's +2x move"
 			)
-		19:
+		110:
 			for i in 10:
 				PaintManager.splatter(
 					_enemy.global_position + Vector3(0.2, 0.3, 0.1 * i), RED, 1.0, -1,
 					Vector3.ZERO, _enemy
 				)
-		24:
+		115:
 			_check(
 				"test_splat_pool_per_enemy_cap_holds",
 				_pool.follow_count(_enemy) == SplatDecalPool.MAX_PER_ENEMY,
 				"follow_count = %d, expected %d"
 				% [_pool.follow_count(_enemy), SplatDecalPool.MAX_PER_ENEMY]
 			)
-		25:
+		116:
 			_enemy.queue_free()
-		29:
+		120:
 			_check(
 				"test_splat_pool_freed_body_releases_decals",
 				_pool.follow_total() == 0,
@@ -186,14 +214,14 @@ func _physics_process(_delta: float) -> void:
 				# not churn the pool (splats visibly vanishing mid-run).
 				PaintManager.splatter(Vector3(4.5, 0.0, 0.0), RED, 2.0)
 				if n == 10:
-					_count_at_10 = _pool.active_count()
-			elif _frame == SATURATE_START + SATURATE_IMPACTS + 5:
+					_count_at_mid = _pool.active_count()
+			elif _frame == SATURATE_CHECK:
 				var active := _pool.active_count()
 				_check(
 					"test_splat_pool_same_spot_impacts_saturate_not_churn",
-					active <= _count_at_10 + 8 and active <= SplatDecalPool.POOL_SIZE,
-					"active %d vs %d after 10 impacts — pool churns"
-					% [active, _count_at_10]
+					active <= _count_at_mid + 24 and active < SplatDecalPool.POOL_SIZE,
+					"active %d vs %d at 10 impacts — pool churns"
+					% [active, _count_at_mid]
 				)
 				print("SPLAT DECALS: %d/%d checks passed" % [_passed, _passed + _failed])
 				get_tree().quit(0 if _failed == 0 else 1)
