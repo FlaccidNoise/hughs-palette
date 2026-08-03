@@ -1,59 +1,70 @@
-# PainterGame Design Handoff
+# Handoff — Hugh's Palette: post-M1, paint-on-everything next
 
-## What Happened This Session
+**Date:** 2026-08-03
+**Project:** PainterGame (<repos>/PainterGame · github.com/FlaccidNoise/hughs-palette)
 
-Two full passes through all 8 design docs (7 original + 1 new), resolving open questions and fixing inconsistencies.
+## Current Task
+M0+M1 of the master plan are complete and playtested: full loop (menu →
+spend → loadout → 9 waves → Megablob → summary → Color economy). Next: make
+paint splat onto ALL geometry (owner ruling — core selling point), then a
+punchiness pass, then M2 (the remaining 23 of 36 spells, color by color).
 
-### Documents Modified
-- `docs/enemy-design.md` — Resolved all 5 open questions, fixed stale XP/paint sections, added enemy stats table, added Corruptor enemy type
-- `docs/spell-system-design.md` — Updated unlock progression to roguelite model, added dash spec, clarified no paint decay, clarified ground paint vs self-buff durations, fixed Life Canvas wording, no duplicate spells rule
-- `docs/thanks-system.md` — Resolved all 5 open questions, updated to level-up curve trigger, fixed per-color upgrade terminology, added Corruptor to drop table
-- `docs/boss-megablob.md` — Resolved 5 of 6 open questions, locked wave 1 boss
-- `docs/boss-sketch.md` — Resolved all 5 open questions, locked wave 2 boss, cleaned stale spell references
-- `docs/boss-palette.md` — Resolved all 5 open questions, locked wave 3 boss, fixed corruption rules (only corrupts existing player paint), updated Mirror Stroke to spell categories, cleaned stale spell references
-- `docs/boss-dr-grayscale.md` — Resolved 3 of 6 open questions, removed passive aura, made Total Eclipse non-interruptible, fixed Phase 4 echo-countering, cleaned stale spell references
+## Completed
+- M0: arena cut, paint grid + GPU stamping, CastContext + pad reticle,
+  canon skill renames, stat engine, engine fixes (audio buses, keybinds)
+- M1: restoration lifecycle + saturation-as-health, level-up cards,
+  7 UI screens, SaveManager + suspend, 9-wave data-driven runs, app flow,
+  Color earn/spend, Megablob 2800
+- Gate fixes: run-scoped spawning (current_scene must be ROOT child —
+  7fdd9bf), impact/rescue/player-hit bursts, floor clamp, orb vacuum
+- All test suites green: 129+27+52+87 + two projectile regressions
 
-### Documents Created
-- `docs/player-stats.md` — Player base stats (100 HP, 3.5 speed, etc.), Thanks upgrade cards (general + per-color), Color meta-progression, damage reference table, stat interactions with paint
+## Pending (priority order)
+1. Pooled Decal system: splats on walls/pillars/enemies/any mesh (plan in
+   docs/paint-tech.md "OWNER RULING 2026-08-03"); wire into
+   PaintManager.splatter/stamp; grid stays sole gameplay authority
+2. Punchiness: hit-stop, tier-scaled camera shake (respect shake toggle)
+3. M2 spell batches per docs/plans/2026-08-02-master-implementation-plan.md
 
-### Key Design Decisions Made
-- **Roguelite structure**: Thanks = in-run XP (resets on death), Color = meta-progression currency (persists)
-- **Spell unlocks**: Only Splat Shot (Red T1) starts unlocked. 35 spells unlocked via Color. Pick 4 before each run, locked for the run. No duplicates.
-- **Thanks upgrades**: Per-color, not per-spell. Mixed pool with general stat upgrades. Level-up curve trigger (Vampire Survivors style).
-- **Paint rules**: No decay. Persists across wave → boss → next wave. Same-color stacking does nothing. Any color overwrites corrupted paint. Only player and bosses affect ground paint.
-- **Boss order**: Megablob (W1) → Sketch (W2) → Palette (W3) → Dr. Grayscale (W4)
-- **Boss channels**: All non-interruptible across every boss. Counterplay is always free damage during channel.
-- **Corruption rules**: Only inverts existing player paint. Cannot create corruption on bare ground. Applies to Dark Splatter, Taint Wave, Brush Spawn minions, and Corruptor enemies.
-- **Dash**: Universal, ~1.5s cooldown, i-frames, no paint, functions as dodge roll
-- **No NPC restoration for Megablob** (it's a construct, not a person)
-- **Mirror Stroke**: Maps to 4 spell categories (not all 36), scales with tier AND Thanks upgrades, only triggers off equipped spells (not dash)
-- **Healing**: Green spells, green ground paint, and Regeneration Thanks upgrade only. No potions/life steal.
-- **Death**: Lose all Thanks + run progress → end-of-run stats screen → earn Color → menu
-- **Difficulty ramp**: Density + spawn rate + stat scaling within each wave
+## Open Questions
+- Enemy speed ratios: docs say 0.71× player, code runs 0.31× — owner ruling
+  at next gate, do not change silently
+- Megablob fight length / level-up pacing — gate feel questions still open
 
----
+## Key Decisions
+- combat-math.md owns every number; docs are canon, code follows
+- Speeds are ratios of player base (engine absolute 8.0, player.gd)
+- Godot 4.6 Decal rejects ViewportTexture → ground uses viewport+shader;
+  the new decal pool must use STATIC splat textures (those work)
+- Orchestration: ≤4 file-scoped subagents, orchestrator greps their claims
+  before committing, commit per task with doc citations
 
-## Remaining TBD — Pick Up Here
+## Relevant Files
+| File | Notes |
+|------|-------|
+| `production/session-state/active.md` | Living checkpoint — read FIRST |
+| `docs/paint-tech.md` | Paint architecture + decal-pool plan sketch |
+| `docs/combat-math.md` | Canon numbers (tier ladder, ranges, waves) |
+| `docs/plans/2026-08-02-master-implementation-plan.md` | M0-M5 roadmap |
+| `docs/plans/2026-08-02-orchestration-plan.md` | Agent protocol |
+| `scripts/app.gd` | Flow controller; run parents under root |
+| `scripts/systems/paint_manager.gd` | Grid + SubViewport stamping |
+| `scripts/systems/skill_registry.gd` | 13 implemented spell IDs |
+| `scripts/enemies/base_enemy.gd` | Lifecycle state machine |
+| `Makefile` | validate / run / screenshot targets |
 
-### High Priority (Affects Core Gameplay)
-- [ ] **Level-up curve thresholds** — What are the exact Thanks-per-level values? (e.g., 10, 25, 50, 100...)
-- [ ] **Color earning rates and costs** — How much Color per run? What do spells/upgrades cost?
-- [ ] **Tier prerequisites** — Must you own T2 to unlock T3, or can you skip tiers?
-- [ ] **Corruptor enemy detailed design** — How does it corrupt? On contact? Ranged attack? Aura? What wave does it appear?
-- [ ] **Stat upgrade caps** — Can a stat be upgraded unlimited times per run, or is there a ceiling?
+## Context & Warnings
+- Working tree clean, everything pushed to main
+- Godot at ~/Downloads/Godot.app/Contents/MacOS/Godot; `make validate`
+  must be green before any report
+- GDScript gotchas already hit: `gravity` shadows Area3D property;
+  set_current_scene requires root child; JSON reparse floats ints
+- Owner playtests every milestone gate; feel notes arrive informally —
+  translate to mechanisms before fixing
 
-### Medium Priority (Needed Before Implementation)
-- [ ] **Arena/level design doc** — Handcrafted + procedural hybrid decided, but no doc exists. Arena sizes, shapes, obstacles, biomes?
-- [ ] **Normal enemy detailed behaviors** — Tank, Swarm, Elite need full design docs like the bosses have
-- [ ] **Armor / damage reduction stat** — Does the player have one? If so, base value and upgrade path?
-- [ ] **Megablob unique boss reward** — TBD, needs playtesting
-- [ ] **End-of-run stats screen** — What stats are shown? How is Color calculated?
-- [ ] **Color meta-progression shop/UI** — How does the player spend Color between runs?
-- [ ] **Wave transition details** — How long is the "brief pause"? Any UI during it? Can the player move/collect orbs?
-
-### Low Priority (Post-Game / Future)
-- [ ] **Post-game loop / NG+** — Does the game end after Dr. Grayscale? NG+ with harder bosses?
-- [ ] **Dr. Grayscale as post-restoration NPC** — Can you find him in the world after beating him?
-- [ ] **Narrative delivery** — Cutscene vs comic strip vs in-game for story context
-- [ ] **Sound design** — Corrupted enemy voices, restoration sounds, boss themes
-- [ ] **Cosmetics system** — What cosmetics exist? How are they unlocked via Color?
+## Suggested Next Steps
+1. Read active.md + paint-tech.md, then design the decal pool (one Decal
+   per impact, static textures, hit-normal orientation, ~256 pooled,
+   enemy-attached variants) and wire into PaintManager.splatter/stamp
+2. Headless test + `make validate`, then ask the owner to `make run`
+3. Punchiness pass, then open M2 with the Red batch
