@@ -202,10 +202,11 @@ func _start_run(loadout_ids: Array, snapshot: Dictionary) -> void:
 	_game = GAME.instantiate()
 	_game.run_config = {"loadout": _loadout_ids, "snapshot": snapshot}
 	_game.run_ended.connect(_on_run_ended, CONNECT_ONE_SHOT)
-	add_child(_game)
 	# Everything in the codebase spawns via get_tree().current_scene — point it
 	# at the run so projectiles and enemies parent INSIDE the game subtree and
-	# die with it. Without this they parent under App and outlive the run.
+	# die with it. current_scene MUST be a direct child of root (the engine
+	# rejects anything else), so the run lives beside App, not under it.
+	get_tree().root.add_child(_game)
 	get_tree().current_scene = _game
 
 
