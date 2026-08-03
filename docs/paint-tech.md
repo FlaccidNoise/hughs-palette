@@ -79,10 +79,17 @@ The CPU `Image` path is replaced:
   The texture never round-trips through the CPU.
 - **Ground plane, not Decal** (implemented 2026-08-02): Godot 4.6's Decal
   rejects ViewportTexture outright, so paint renders via a flat ground-plane
-  mesh + spatial shader sampling the composite by world XZ. Consequence:
-  paint is ground-only — it no longer projects onto obstacle tops/sides.
-  Matches the XZ-only grid; revisit only if art direction wants paint
-  climbing geometry.
+  mesh + spatial shader sampling the composite by world XZ.
+- **OWNER RULING 2026-08-03: paint must splat onto EVERYTHING** — walls,
+  pillars, enemies, any model, any terrain. It is the game's core visual
+  selling point, not a floor feature. Plan of record: keep the grid +
+  ground plane for floor coverage and gameplay, ADD a pooled Decal system
+  for on-geometry splats — one Decal per impact with a static splat texture
+  (static textures work fine in Decals; only ViewportTexture is rejected),
+  oriented to the hit normal, capped (~256, recycle oldest), enemy-attached
+  variants following the body (cap per enemy). Visual-only: the logical
+  grid stays the single gameplay authority. This is the top work item for
+  the next session.
 
 ### 3. Buff sampling
 
