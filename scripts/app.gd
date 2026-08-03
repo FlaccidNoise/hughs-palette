@@ -203,9 +203,14 @@ func _start_run(loadout_ids: Array, snapshot: Dictionary) -> void:
 	_game.run_config = {"loadout": _loadout_ids, "snapshot": snapshot}
 	_game.run_ended.connect(_on_run_ended, CONNECT_ONE_SHOT)
 	add_child(_game)
+	# Everything in the codebase spawns via get_tree().current_scene — point it
+	# at the run so projectiles and enemies parent INSIDE the game subtree and
+	# die with it. Without this they parent under App and outlive the run.
+	get_tree().current_scene = _game
 
 
 func _on_run_ended(result: Dictionary) -> void:
+	get_tree().current_scene = self
 	_game.queue_free()
 	_game = null
 	get_tree().paused = false

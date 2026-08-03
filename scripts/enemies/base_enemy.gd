@@ -148,6 +148,13 @@ func take_damage(amount: float) -> void:
 	hp -= amount
 	_apply_restoration_visual()
 	_flash_hit()
+	# Impact burst in the tint the body just gained — the hit must read on the
+	# enemy, not only on the ground (M1 gate feedback).
+	ImpactVFX.burst(get_parent(), global_position + Vector3(0, 0.6, 0), get_restoration_tint(), 8, 0.8)
+	if _mesh and lifecycle == Lifecycle.CORRUPTED:
+		var pop := create_tween()
+		pop.tween_property(_mesh, "scale", Vector3.ONE * 1.14, 0.05)
+		pop.tween_property(_mesh, "scale", Vector3.ONE, 0.08)
 	if AudioManager:
 		AudioManager.play_sfx("enemy_hit", global_position)
 	if hp <= 0.0:
@@ -262,6 +269,9 @@ func _begin_awakening() -> void:
 	velocity = Vector3.ZERO
 	remove_from_group("enemies")
 	_make_non_interactive()
+	# The rescue moment must be unmissable in a horde: a big burst in the
+	# townsperson's true color (docs/enemy-design.md phase 3).
+	ImpactVFX.burst(get_parent(), global_position + Vector3(0, 0.8, 0), _restored_color, 26, 1.8)
 	enemy_restored.emit(self)
 	_drop_thanks()
 	if AudioManager:
@@ -379,6 +389,8 @@ func _process_departing(delta: float) -> void:
 	if _mesh:
 		_mesh.rotation.y = atan2(direction.x, direction.z)
 	global_position += direction * _departure_speed() * delta
+	# Collision is off — never let a departing NPC sink below the floor.
+	global_position.y = maxf(global_position.y, 0.0)
 
 
 ## Departing NPCs move at 1.2x player base speed — they are motivated
