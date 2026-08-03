@@ -6,6 +6,9 @@ extends Area3D
 ## forbids per-spawn allocation in hot paths) — spawn via
 ## ThanksOrbPool.spawn_orb(), never instantiate directly.
 
+## Fallback reach, used only until the player node is resolved. The live value
+## is the player's magnet_radius stat (docs/player-stats.md), which Magnetism
+## cards raise.
 const PICKUP_RANGE := 3.0
 const DRIFT_SPEED := 8.0
 const FLOAT_HEIGHT := 0.5
@@ -55,9 +58,15 @@ func _physics_process(delta: float) -> void:
 
 	# Drift toward player when close, or unconditionally while vacuuming
 	var dist := global_position.distance_to(_player.global_position)
-	if _vacuuming or dist < PICKUP_RANGE:
+	if _vacuuming or dist < _pickup_range():
 		var dir := (_player.global_position - global_position).normalized()
 		global_position += dir * DRIFT_SPEED * delta
+
+
+func _pickup_range() -> float:
+	if _player.has_method("get_stat"):
+		return _player.get_stat(&"magnet_radius")
+	return PICKUP_RANGE
 
 
 func _on_body_entered(body: Node3D) -> void:

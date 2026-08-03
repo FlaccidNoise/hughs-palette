@@ -43,6 +43,7 @@ Design docs live in `docs/` — read them before modifying gameplay systems.
 - `KeybindManager` — scripts/systems/keybind_manager.gd
 - `AudioManager` — scripts/systems/audio_manager.gd
 - `ThanksOrbPool` — scripts/systems/thanks_orb_pool.gd
+- `InputDeviceManager` — scripts/systems/input_device_manager.gd
 
 ## Collaboration Protocol
 

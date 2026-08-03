@@ -17,6 +17,11 @@ var _direct_dot_timer: float = 0.0
 
 # Paint debuff constants
 const BLUE_SLOW_MULTIPLIER := 0.5
+## Slows never take an enemy below this fraction of its speed, whatever the
+## sources (docs/combat-math.md stacking rules). Clamped once, where the
+## multiplier is finalised, so every subclass that reads
+## _paint_speed_multiplier gets the floor for free.
+const SLOW_FLOOR := 0.35
 const PURPLE_DOT_DPS := 3.0
 const RED_DOT_DPS := 5.0
 const PAINT_SAMPLE_INTERVAL := 0.2
@@ -57,6 +62,13 @@ func apply_dot() -> void:
 
 
 func _check_paint_debuffs(delta: float) -> void:
+	_sample_debuff_sources(delta)
+	# The one place a slow is finalised, so the floor binds no matter which
+	# source set it.
+	_paint_speed_multiplier = maxf(_paint_speed_multiplier, SLOW_FLOOR)
+
+
+func _sample_debuff_sources(delta: float) -> void:
 	_paint_speed_multiplier = 1.0
 
 	# Direct projectile slow

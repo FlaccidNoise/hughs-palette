@@ -19,16 +19,15 @@ func _init() -> void:
 	skill_name = "Ember Volley"
 	cooldown = 9.0
 	icon_color = Color(1.0, 0.62, 0.26)
+	# Scatter cone centered on the aim direction — Medium (controller-input.md §2.2).
+	max_range = RANGE_MEDIUM
+	target_filter = TargetFilter.ENEMY
 
 
-## Fire [projectile_count] grenades spread across [spread_degrees] arc toward target_pos.
-func activate(owner_node: CharacterBody3D, target_pos: Vector3) -> void:
-	var aim_dir := (target_pos - owner_node.global_position)
-	aim_dir.y = 0.0
-	if aim_dir.length_squared() < 0.001:
-		aim_dir = Vector3.FORWARD
-	aim_dir = aim_dir.normalized()
-
+## Fire [projectile_count] grenades spread across [spread_degrees] arc, centered
+## on the cast's aim direction.
+func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
+	var aim_dir := ctx.aim_dir
 	var damage_mult: float = owner_node.get_stat(&"damage")
 	var half_spread: float = deg_to_rad(spread_degrees * 0.5)
 	var launch_up: float = sin(deg_to_rad(launch_angle_degrees))

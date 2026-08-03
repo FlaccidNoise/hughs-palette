@@ -1,10 +1,11 @@
 class_name IceWallSkill
 extends Skill
 
-## Blue T2 — Ice Wall (docs/spell-system-design.md)
-## Raises a wall of ice at the cursor position, perpendicular to the
-## player-to-cursor aim direction. Blocks enemy movement for [wall_duration]
-## seconds, then shatters. Paints a line of blue beneath the wall on spawn.
+## Blue T2 — Ice Wall. Implements spell-system-design.md Blue Tier 2.
+##
+## Raises a wall of ice at the target point, perpendicular to the aim
+## direction. Blocks enemy movement for [wall_duration] seconds, then
+## shatters. Paints a line of blue beneath the wall on spawn.
 
 @export var wall_duration: float = 5.0
 @export var paint_line_half_length: float = 3.0  # Half-length of blue paint line
@@ -19,24 +20,21 @@ func _init() -> void:
 	skill_name = "Ice Wall"
 	cooldown = 10.0
 	icon_color = Color(0.27, 0.67, 0.95)
+	# Click-location placement — Medium (controller-input.md §2.2).
+	max_range = RANGE_MEDIUM
+	target_filter = TargetFilter.NONE
 
 
-## Spawns a wall construct at [target_pos], oriented perpendicular to the
-## player-to-target vector so the wall faces the player.
-func activate(owner_node: CharacterBody3D, target_pos: Vector3) -> void:
-	var aim_dir := (target_pos - owner_node.global_position)
-	aim_dir.y = 0.0
-	if aim_dir.length_squared() < 0.001:
-		aim_dir = Vector3.FORWARD
-	aim_dir = aim_dir.normalized()
-
+## Spawns a wall construct at the target point, oriented perpendicular to the
+## aim direction so the wall faces the player.
+func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	# Wall faces the player — rotate aim 90° to get the wall's long axis
-	var wall_facing := aim_dir.rotated(Vector3.UP, PI * 0.5)
+	var wall_facing := ctx.aim_dir.rotated(Vector3.UP, PI * 0.5)
 
 	var wall := _wall_scene.instantiate() as Node3D
 	owner_node.get_tree().current_scene.add_child(wall)
 
-	var spawn_pos := target_pos
+	var spawn_pos := ctx.target_pos
 	spawn_pos.y = 0.0
 	wall.global_position = spawn_pos
 	wall.look_at(spawn_pos + wall_facing, Vector3.UP)
@@ -55,4 +53,6 @@ func _paint_wall_footprint(center: Vector3, wall_axis: Vector3) -> void:
 	for i in paint_stamp_count:
 		var t: float = float(i) / float(paint_stamp_count - 1)
 		var offset := wall_axis * lerpf(-paint_line_half_length, paint_line_half_length, t)
-		PaintManager.stamp(center + offset, blue, paint_stamp_radius)
+		PaintManager.stamp(
+			center + offset, blue, paint_stamp_radius, PaintManager.PaintColor.BLUE
+		)

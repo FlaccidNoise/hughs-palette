@@ -727,7 +727,7 @@ pixels per world unit at 1280x800 = 800 / 20 = 40
 
 | System | Dependency |
 |---|---|
-| `docs/paint-tech.md` | Reticle paint state reads one grid cell per frame. Eruption's cast-time re-snap needs a bounded query: **`find_densest_color_centroid(world_pos, color, radius) -> Vector3`**, returning `Vector3.INF` when nothing is found. At 0.2 units per cell a 3.0-unit radius scans about 700 cells, once per cast. The pixel-space `identify_color()` path is deleted by that doc, so this doc targets the grid. |
+| `docs/paint-tech.md` | Reticle paint state reads one grid cell per frame. Eruption's cast-time re-snap needs a bounded query: **`find_densest_color_centroid(world_pos, color, radius) -> Vector3`**, returning `Vector3(NAN, NAN, NAN)` when nothing is found. At 0.2 units per cell a 3.0-unit radius scans about 700 cells, once per cast. The pixel-space `identify_color()` path is deleted by that doc, so this doc targets the grid. |
 | `scripts/player/skill_manager.gd` | `_get_mouse_ground_position()` is deleted. `_try_activate()` reads the provider. |
 | `scripts/skills/skill.gd` | `activate()` signature changes to `CastContext`. 7 implemented skills migrate. |
 | `scripts/systems/keybind_manager.gd` | §5 rewrite. |

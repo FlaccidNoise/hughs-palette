@@ -9,12 +9,16 @@ const SECTION := "keybindings"
 const META_SECTION := "meta"
 const CONFIG_VERSION := 1
 
-# Actions managed by this system (excludes built-in Godot actions)
+# Actions managed by this system (§5.4). The ui_* set stays out permanently —
+# remapping it is how a menu becomes unusable on a pad (§3.3).
 var rebindable_actions: PackedStringArray = [
 	"move_up", "move_down", "move_left", "move_right",
+	"aim_left", "aim_right", "aim_up", "aim_down",
 	"skill_1", "skill_2", "skill_3", "skill_4",
-	"dash",
+	"dash", "reroll", "banish",
 ]
+# "pause" is deliberately absent: docs/save-and-settings.md shows it on the
+# rebinding screen but blocks editing it (§5.4, displayed is not rebindable).
 
 
 func _ready() -> void:

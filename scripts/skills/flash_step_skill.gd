@@ -7,7 +7,6 @@ extends Skill
 ## the origin AND the destination. Enemies caught in either explosion radius
 ## take damage. The player is moved instantly (no travel time).
 
-@export var max_blink_range: float = 12.0
 @export var explosion_radius: float = 4.0
 @export var base_damage: float = 20.0
 @export var paint_color: Color = Color(0.99, 0.79, 0.34, 1.0)
@@ -18,30 +17,27 @@ func _init() -> void:
 	skill_name = "Flash Step"
 	cooldown = 6.0
 	icon_color = Color(0.99, 0.79, 0.34)
+	# Blink destination — Short (controller-input.md §2.2). This is the only
+	# blink-range clamp now: the cast point arrives already limited to
+	# max_range, so there is no second range value to disagree with it.
+	max_range = RANGE_SHORT
+	target_filter = TargetFilter.NONE
 
 
-## Teleport the player toward target_pos, clamped to max_blink_range.
-## Paint and damage at both origin and destination.
-func activate(owner_node: CharacterBody3D, target_pos: Vector3) -> void:
+## Teleport the player to the target point. Paint and damage at both the origin
+## and the destination.
+func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	var origin: Vector3 = owner_node.global_position
-
-	# Clamp destination to max blink range
-	var to_target: Vector3 = target_pos - origin
-	to_target.y = 0.0
-	if to_target.length() > max_blink_range:
-		to_target = to_target.normalized() * max_blink_range
-	var destination: Vector3 = Vector3(
-		origin.x + to_target.x,
-		origin.y,
-		origin.z + to_target.z
-	)
+	var destination: Vector3 = Vector3(ctx.target_pos.x, origin.y, ctx.target_pos.z)
 
 	var damage: float = base_damage * owner_node.get_stat(&"damage")
 
 	# Origin explosion — paint and damage
 	_explode_at(origin, damage, owner_node)
 	if PaintManager:
-		PaintManager.splatter(origin, paint_color, paint_radius)
+		PaintManager.splatter(
+			origin, paint_color, paint_radius, PaintManager.PaintColor.YELLOW
+		)
 
 	# Teleport
 	owner_node.global_position = destination
@@ -49,7 +45,9 @@ func activate(owner_node: CharacterBody3D, target_pos: Vector3) -> void:
 	# Destination explosion — paint and damage
 	_explode_at(destination, damage, owner_node)
 	if PaintManager:
-		PaintManager.splatter(destination, paint_color, paint_radius)
+		PaintManager.splatter(
+			destination, paint_color, paint_radius, PaintManager.PaintColor.YELLOW
+		)
 
 
 ## Deal [damage] to all enemies within explosion_radius of [center].

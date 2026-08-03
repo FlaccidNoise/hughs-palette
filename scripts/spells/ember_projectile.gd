@@ -8,7 +8,7 @@ extends Area3D
 ## [lifetime] seconds it explodes: small AoE damage + orange paint splatter.
 
 @export var speed: float = 14.0
-@export var gravity: float = 18.0
+@export var arc_gravity: float = 18.0  # `gravity` shadows Area3D's native property in 4.6 — parse error
 @export var bounce_dampen: float = 0.55  # Fraction of vertical speed kept on bounce
 @export var base_damage: float = 18.0
 @export var explosion_radius: float = 2.5
@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Apply gravity
-	_velocity.y -= gravity * delta
+	_velocity.y -= arc_gravity * delta
 
 	# Move
 	global_position += _velocity * delta

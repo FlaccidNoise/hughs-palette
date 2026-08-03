@@ -3,12 +3,14 @@ extends Skill
 
 ## Green T2 — Vine Tether. Implements spell-system-design.md Green Tier 2.
 ##
-## Latches a green vine onto the nearest enemy to the cursor (within
-## initial_search_radius of the player). While tethered, all restoration
-## dealt to that enemy heals the player for heal_fraction. Green paint
-## accumulates at the enemy's position each tick.
+## Latches a green vine onto the enemy the cast resolved onto, or failing that
+## the nearest enemy to the target point. While tethered, all restoration dealt
+## to that enemy heals the player for heal_fraction. Green paint accumulates at
+## the enemy's position each tick.
 
-@export var initial_search_radius: float = 10.0
+## Fallback scan radius, used only when the cast resolved no enemy. Matches the
+## Medium cast range so the fallback can never reach further than the aim can.
+@export var initial_search_radius: float = RANGE_MEDIUM
 
 var _tether_scene: PackedScene = preload("res://scenes/spells/vine_tether.tscn")
 
@@ -17,12 +19,18 @@ func _init() -> void:
 	skill_name = "Vine Tether"
 	cooldown = 8.0
 	icon_color = Color(0.18, 0.84, 0.45)
+	# Tether — Medium (controller-input.md §2.2).
+	max_range = RANGE_MEDIUM
+	target_filter = TargetFilter.ENEMY
 
 
-## Find the enemy nearest to target_pos (within initial_search_radius of the
-## player) and spawn a life-drain tether between them.
-func activate(owner_node: CharacterBody3D, target_pos: Vector3) -> void:
-	var target := _find_nearest_enemy_to_cursor(owner_node, target_pos)
+## Tether the enemy the cast resolved onto. With no resolved enemy, fall back to
+## the nearest enemy to the target point (§2.2: "snapped enemy is the tether
+## target, else first enemy the beam crosses").
+func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
+	var target := ctx.snapped_enemy
+	if not target or not is_instance_valid(target):
+		target = _find_nearest_enemy_to_cursor(owner_node, ctx.target_pos)
 	if not target:
 		return
 

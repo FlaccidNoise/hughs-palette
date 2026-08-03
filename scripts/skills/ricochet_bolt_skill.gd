@@ -14,17 +14,16 @@ func _init() -> void:
 	skill_name = "Ricochet Bolt"
 	cooldown = 1.2
 	icon_color = Color(0.9, 0.1, 0.1)
+	# Aim-direction projectile — Long (controller-input.md §2.2).
+	max_range = RANGE_LONG
+	target_filter = TargetFilter.ENEMY
 
 
-## Fire a bouncing red bolt toward target_pos.
-func activate(owner_node: CharacterBody3D, target_pos: Vector3) -> void:
+## Fire a bouncing red bolt along the aim direction.
+func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	var projectile := _projectile_scene.instantiate() as Node3D
 	owner_node.get_tree().current_scene.add_child(projectile)
 	projectile.global_position = owner_node.global_position + Vector3(0.0, 0.5, 0.0)
 
-	var direction := (target_pos - owner_node.global_position)
-	direction.y = 0.0
-	direction = direction.normalized()
-
 	if projectile.has_method("setup"):
-		projectile.setup(direction, owner_node.get_stat(&"damage"))
+		projectile.setup(ctx.aim_dir, owner_node.get_stat(&"damage"))

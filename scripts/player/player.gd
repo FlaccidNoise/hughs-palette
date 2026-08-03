@@ -1,9 +1,31 @@
 extends CharacterBody3D
 
+## The player. Owns movement, the dash, and the stat engine every other system
+## reads through get_stat().
+##
+## Implements docs/player-stats.md (base stats, card upgrades) and
+## docs/combat-math.md "Stacking rules" — additive card bonuses cap at +100%
+## per stat, same-category multipliers never compound, and attack speed feeds
+## cooldown recovery at half rate under a 50% hard cap.
+##
+## Usage:
+##   player.add_modifier(&"speed", &"paint_yellow", &"multiply", 1.5)
+##   var reach := player.get_stat(&"magnet_radius")
+##   player.remove_modifiers(&"paint_yellow")
+
 @export var move_speed: float = 8.0
 @export var dash_speed: float = 24.0
 @export var dash_duration: float = 0.15
-@export var dash_cooldown: float = 1.5
+
+# Base values for the stat engine. Each is the un-modified 1.0x / raw number a
+# run starts from; modifiers layer on top and get_stat() returns the result.
+@export var base_max_hp: float = 100.0
+## Canon 1.5s (docs/spell-system-design.md Dash, docs/player-stats.md).
+@export var base_dash_cooldown: float = 1.5
+## Thanks pickup reach, canon 3-4 units (docs/player-stats.md).
+@export var base_magnet_radius: float = 3.5
+## Passive HP/s. Zero until a Regeneration card is picked.
+@export var base_regen: float = 0.0
 
 # Isometric rotation: camera is rotated 45 degrees around Y
 # so we rotate input to match
@@ -11,34 +33,47 @@ const ISO_ANGLE := deg_to_rad(-45.0)
 const ISO_COS := cos(ISO_ANGLE)
 const ISO_SIN := sin(ISO_ANGLE)
 
-var max_hp: float = 100.0
+## Level-up cards are additive within a stat and cap at +100% per stat per run
+## (docs/combat-math.md). Applied against the base value.
+const ADDITIVE_CAP := 1.0
+## Cooldown reduction from every source combined never passes half of base.
+const CDR_HARD_CAP := 0.5
+## Attack speed does two jobs at two rates: full on cast animation, half on
+## cooldown recovery (+30% AS = +15% CDR).
+const ATTACK_SPEED_CDR_RATE := 0.5
+
 var hp: float = 100.0
 var is_dead: bool = false
 
-# Legacy accessors — buff_system still writes these until commit 4 wiring is done.
-# Kept as computed-stat proxies.
-var damage_multiplier: float:
-	get: return get_stat(&"damage")
-	set(v): pass
-var speed_multiplier: float:
-	get: return get_stat(&"speed")
-	set(v): pass
-var attack_speed_multiplier: float:
-	get: return get_stat(&"attack_speed")
-	set(v): pass
+## Single source of truth for maximum health: the computed stat. There is no
+## separate raw field to drift out of sync with it.
+var max_hp: float:
+	get: return get_stat(&"max_hp")
+var dash_cooldown: float:
+	get: return get_stat(&"dash_cooldown")
+var magnet_radius: float:
+	get: return get_stat(&"magnet_radius")
+var regen: float:
+	get: return get_stat(&"regen")
 
 var _base_stats := {
-	&"max_hp": 100.0, &"damage": 1.0, &"speed": 1.0, &"attack_speed": 1.0,
+	&"max_hp": 100.0,
+	&"damage": 1.0,
+	&"speed": 1.0,
+	&"attack_speed": 1.0,
+	&"magnet_radius": 3.5,
+	&"dash_cooldown": 1.5,
+	&"regen": 0.0,
+	## Direct cooldown reduction as a fraction of base, before the AS
+	## contribution. War Banner and Quick Cast cards write here.
+	&"cooldown_reduction": 0.0,
 }
-var _modifiers := {
-	&"max_hp": [] as Array[Dictionary],
-	&"damage": [] as Array[Dictionary],
-	&"speed": [] as Array[Dictionary],
-	&"attack_speed": [] as Array[Dictionary],
-}
-var _computed_stats := {
-	&"max_hp": 100.0, &"damage": 1.0, &"speed": 1.0, &"attack_speed": 1.0,
-}
+var _modifiers := {}
+var _computed_stats := {}
+## Scratch for _recompute_stat: category -> strongest multiplier. Reused so a
+## stat recompute allocates nothing.
+var _category_best := {}
+
 signal stats_changed
 
 var _dash_timer: float = 0.0
@@ -50,15 +85,47 @@ signal health_changed(current_hp: float, max_hp: float)
 signal player_died
 
 
+func _ready() -> void:
+	_base_stats[&"max_hp"] = base_max_hp
+	_base_stats[&"dash_cooldown"] = base_dash_cooldown
+	_base_stats[&"magnet_radius"] = base_magnet_radius
+	_base_stats[&"regen"] = base_regen
+
+	for stat_name: StringName in _base_stats:
+		_modifiers[stat_name] = [] as Array[Dictionary]
+		_computed_stats[stat_name] = _base_stats[stat_name]
+
+	hp = max_hp
+	health_changed.emit(hp, max_hp)
+
+
 func get_stat(stat_name: StringName) -> float:
 	return _computed_stats.get(stat_name, 1.0)
 
 
-func add_modifier(stat_name: StringName, source: StringName, type: StringName, value: float) -> void:
+## Adds a modifier to `stat_name`.
+## type: &"add" for flat/additive contributions (level-up cards), &"multiply"
+## for multipliers (paint buffs, spell buffs, slows).
+## category: multipliers in the same category do not stack — the strongest one
+## applies (docs/combat-math.md). Defaults to the stat name, which is what
+## keeps orange ground paint and Quick Coat from multiplying together. Pass an
+## explicit category only for a multiplier that is meant to stack alongside the
+## stat's usual buffs.
+func add_modifier(
+	stat_name: StringName,
+	source: StringName,
+	type: StringName,
+	value: float,
+	category: StringName = &""
+) -> void:
 	if stat_name not in _modifiers:
+		push_warning("Player: no such stat '%s', modifier from '%s' ignored" % [stat_name, source])
 		return
 	(_modifiers[stat_name] as Array[Dictionary]).append({
-		&"source": source, &"type": type, &"value": value,
+		&"source": source,
+		&"type": type,
+		&"value": value,
+		&"category": category if category != &"" else stat_name,
 	})
 	_recompute_stat(stat_name)
 
@@ -85,17 +152,69 @@ func has_modifier_from(source: StringName) -> bool:
 	return false
 
 
+## Fraction of a spell's base cooldown that actually has to elapse.
+## Attack speed contributes at half rate and the total is capped at 50%
+## (docs/combat-math.md). Overcharge's instant reset is exempt by design and
+## bypasses this path entirely.
+func get_cooldown_scale() -> float:
+	var from_attack_speed := (get_stat(&"attack_speed") - 1.0) * ATTACK_SPEED_CDR_RATE
+	var total := get_stat(&"cooldown_reduction") + from_attack_speed
+	return 1.0 - clampf(total, 0.0, CDR_HARD_CAP)
+
+
+func is_dashing() -> bool:
+	return _dash_timer > 0.0
+
+
+func get_last_move_direction() -> Vector3:
+	return _last_move_direction
+
+
 func _recompute_stat(stat_name: StringName) -> void:
 	var base: float = _base_stats.get(stat_name, 1.0)
+
 	var additive := 0.0
-	var multiplicative := 1.0
+	_category_best.clear()
 	for mod: Dictionary in _modifiers[stat_name]:
 		if mod[&"type"] == &"add":
 			additive += mod[&"value"]
 		elif mod[&"type"] == &"multiply":
-			multiplicative *= mod[&"value"]
+			var category: StringName = mod[&"category"]
+			var value: float = mod[&"value"]
+			# Strongest wins within a category — the value furthest from
+			# neutral, so two x0.6 slows stay x0.6 and never compound.
+			var best: float = _category_best.get(category, 1.0)
+			if absf(value - 1.0) > absf(best - 1.0):
+				_category_best[category] = value
+			elif category not in _category_best:
+				_category_best[category] = value
+
+	# +100% per stat per run. A stat with a zero base (regen, cooldown_reduction)
+	# has no meaningful percentage cap, so flat additions there are uncapped —
+	# docs/player-stats.md does not define one. Flagged to game-designer.
+	if base > 0.0:
+		additive = minf(additive, base * ADDITIVE_CAP)
+
+	var multiplicative := 1.0
+	for category: StringName in _category_best:
+		multiplicative *= _category_best[category]
+
 	_computed_stats[stat_name] = (base + additive) * multiplicative
+
+	if stat_name == &"max_hp":
+		hp = minf(hp, _computed_stats[stat_name])
+		health_changed.emit(hp, _computed_stats[stat_name])
+
 	stats_changed.emit()
+
+
+func _process(delta: float) -> void:
+	if is_dead:
+		return
+	var regen_rate := get_stat(&"regen")
+	if regen_rate > 0.0 and hp < max_hp:
+		hp = minf(hp + regen_rate * delta, max_hp)
+		health_changed.emit(hp, max_hp)
 
 
 func _physics_process(delta: float) -> void:
@@ -144,8 +263,11 @@ func get_dash_cooldown_fraction() -> float:
 	return _dash_cooldown_timer / dash_cooldown
 
 
+## Damage is ignored outright while dashing — the dash carries i-frames
+## (docs/spell-system-design.md Dash) and is the counterplay to every boss
+## telegraph.
 func take_damage(amount: float) -> void:
-	if is_dead:
+	if is_dead or is_dashing():
 		return
 	hp = max(0.0, hp - amount)
 	health_changed.emit(hp, max_hp)

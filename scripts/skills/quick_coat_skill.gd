@@ -1,8 +1,9 @@
 class_name QuickCoatSkill
 extends Skill
 
-## Orange T1 — Quick Coat (docs/spell-system-design.md)
-## Instant self-buff: stamps orange paint at player feet and applies a
+## Orange T1 — Quick Coat. Implements spell-system-design.md Orange Tier 1.
+##
+## Instant self-buff: stamps orange paint at the player's feet and applies a
 ## temporary attack speed boost. No direct damage — the value is the buff.
 
 @export var paint_radius: float = 2.5
@@ -17,14 +18,26 @@ func _init() -> void:
 	skill_name = "Quick Coat"
 	cooldown = 8.0
 	icon_color = Color(0.95, 0.62, 0.04)
+	# Self-cast — Self (controller-input.md §2.2).
+	max_range = RANGE_SELF
+	target_filter = TargetFilter.NONE
 
 
 ## Stamps orange paint at the player's position and grants a timed attack
 ## speed buff. If already active, re-applying refreshes the duration.
-func activate(owner_node: CharacterBody3D, _target_pos: Vector3) -> void:
+##
+## The modifier carries no explicit category, so it lands in the default
+## "attack_speed" category alongside orange ground paint — the stronger of the
+## two applies and they never multiply (docs/combat-math.md stacking rules).
+func activate(owner_node: CharacterBody3D, _ctx: CastContext) -> void:
 	# Paint orange at feet
 	if PaintManager:
-		PaintManager.stamp(owner_node.global_position, ORANGE_COLOR, paint_radius)
+		PaintManager.stamp(
+			owner_node.global_position,
+			ORANGE_COLOR,
+			paint_radius,
+			PaintManager.PaintColor.ORANGE
+		)
 
 	# Remove any previous Quick Coat modifier before re-applying
 	owner_node.remove_modifiers(BUFF_SOURCE)

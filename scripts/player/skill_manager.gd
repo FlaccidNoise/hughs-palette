@@ -1,7 +1,12 @@
 extends Node
 
-## Child of Player. Manages 4 skill slots, cooldown ticking, and input handling.
-## Projects mouse position to ground plane (Y=0) for skill targeting.
+## Child of Player. Owns the 4 skill slots, ticks cooldowns, and turns skill
+## input into casts. Implements docs/controller-input.md §4.2 (CastContext) and
+## docs/combat-math.md (cooldown reduction).
+##
+## It does not read the pointing device: every target comes from
+## TargetingSystem, which is what makes mouse and pad reach the same set of
+## targets (§7, mouse parity rule).
 
 const SLOT_COUNT := 4
 const SKILL_ACTIONS: PackedStringArray = ["skill_1", "skill_2", "skill_3", "skill_4"]
@@ -9,24 +14,43 @@ const SKILL_ACTIONS: PackedStringArray = ["skill_1", "skill_2", "skill_3", "skil
 var skills: Array[Skill] = []
 var cooldown_timers: PackedFloat64Array = []
 
+## Cooldown each slot actually started with, after reduction. get_cooldown_fraction()
+## divides by this, not by the skill's base cooldown.
+var _cooldown_durations: PackedFloat64Array = []
+
 var _player: CharacterBody3D
-var _camera: Camera3D
+var _targeting: Node3D
+
+## One reused CastContext for every cast of the run — the cast path allocates
+## nothing (.claude/rules/engine-code.md, docs/controller-input.md §4.2).
+var _ctx := CastContext.new()
 
 signal loadout_changed
 
 
 func _ready() -> void:
 	_player = get_parent() as CharacterBody3D
+	_targeting = get_parent().get_node_or_null(^"TargetingSystem") as Node3D
+	if not _targeting:
+		push_error(
+			"SkillManager: no TargetingSystem sibling — add one to the Player "
+			+ "scene (scenes/player/player.tscn), casting cannot resolve targets."
+		)
 
-	# Initialize with default skills
+	# Canon starting loadout, locked 2026-08-02: four T1 spells in different
+	# colors (docs/spell-system-design.md, Unlock Rules).
 	skills.resize(SLOT_COUNT)
-	skills[0] = PaintBoltSkill.new()    # LMB — red linear projectile (Splat Shot)
-	skills[1] = BlueBoltSkill.new()     # RMB — blue cone spray (Frost Spray)
-	skills[2] = IceWallSkill.new()      # Q   — blue wall construct (Ice Wall)
-	skills[3] = QuickCoatSkill.new()    # E   — orange attack speed self-buff (Quick Coat)
+	skills[0] = SplatShotSkill.new()     # red    — linear projectile
+	skills[1] = FrostSpraySkill.new()    # blue   — cone spray
+	skills[2] = MendingDropSkill.new()   # green  — self-cast
+	skills[3] = StaticJoltSkill.new()    # yellow — auto-target
 
 	cooldown_timers.resize(SLOT_COUNT)
 	cooldown_timers.fill(0.0)
+	_cooldown_durations.resize(SLOT_COUNT)
+	_cooldown_durations.fill(0.0)
+
+	_update_roam_limit()
 
 
 func _process(delta: float) -> void:
@@ -48,6 +72,8 @@ func set_loadout(new_skills: Array[Skill]) -> void:
 	for i in SLOT_COUNT:
 		skills[i] = new_skills[i] if i < new_skills.size() else null
 	cooldown_timers.fill(0.0)
+	_cooldown_durations.fill(0.0)
+	_update_roam_limit()
 	loadout_changed.emit()
 
 
@@ -59,34 +85,33 @@ func _try_activate(slot: int) -> void:
 		return
 	if cooldown_timers[slot] > 0.0:
 		return
+	if not _targeting:
+		return
 
-	var target_pos := _get_mouse_ground_position()
-	skill.activate(_player, target_pos)
-	cooldown_timers[slot] = skill.cooldown
+	_targeting.fill_context(_ctx, skill)
+	skill.activate(_player, _ctx)
+
+	var duration: float = skill.cooldown * _player.get_cooldown_scale()
+	_cooldown_durations[slot] = duration
+	cooldown_timers[slot] = duration
 
 
-func _get_mouse_ground_position() -> Vector3:
-	if not _camera:
-		_camera = _player.get_viewport().get_camera_3d()
-	if not _camera:
-		return _player.global_position
-
-	var mouse_pos := _player.get_viewport().get_mouse_position()
-	var ray_origin := _camera.project_ray_origin(mouse_pos)
-	var ray_dir := _camera.project_ray_normal(mouse_pos)
-
-	# Intersect with Y=0 ground plane
-	if absf(ray_dir.y) < 0.001:
-		return _player.global_position  # Ray parallel to ground
-	var t := -ray_origin.y / ray_dir.y
-	if t < 0.0:
-		return _player.global_position  # Behind camera
-	return ray_origin + ray_dir * t
+## The reticle roams as far as the longest-ranged equipped spell, so a short
+## loadout does not feel twitchy and a long one does not feel sluggish
+## (docs/controller-input.md §1.3).
+func _update_roam_limit() -> void:
+	if not _targeting:
+		return
+	var limit := 0.0
+	for skill: Skill in skills:
+		if skill:
+			limit = maxf(limit, skill.max_range)
+	_targeting.set_roam_limit(limit)
 
 
 func get_cooldown_fraction(slot: int) -> float:
 	if slot < 0 or slot >= SLOT_COUNT or not skills[slot]:
 		return 0.0
-	if skills[slot].cooldown <= 0.0:
+	if _cooldown_durations[slot] <= 0.0:
 		return 0.0
-	return cooldown_timers[slot] / skills[slot].cooldown
+	return cooldown_timers[slot] / _cooldown_durations[slot]

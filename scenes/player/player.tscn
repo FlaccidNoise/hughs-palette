@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/wand.gd" id="2_wand"]
 [ext_resource type="PackedScene" path="res://scenes/spells/red_projectile.tscn" id="3_projectile"]
 [ext_resource type="Script" path="res://scripts/player/skill_manager.gd" id="4_skillmgr"]
+[ext_resource type="Script" path="res://scripts/player/targeting_system.gd" id="5_targeting"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 radius = 0.4
@@ -34,6 +35,9 @@ shape = SubResource("CapsuleShape3D_body")
 [node name="Wand" type="Node3D" parent="."]
 script = ExtResource("2_wand")
 projectile_scene = ExtResource("3_projectile")
+
+[node name="TargetingSystem" type="Node3D" parent="."]
+script = ExtResource("5_targeting")
 
 [node name="SkillManager" type="Node" parent="."]
 script = ExtResource("4_skillmgr")
