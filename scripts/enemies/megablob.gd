@@ -354,6 +354,8 @@ func _hop_land() -> void:
 	_hop_sub = HopState.SLAM
 	global_position.y = _hop_start_y
 	_state_timer = 0.15  # brief slam freeze
+	# A boss slamming the arena floor shakes the screen, hit or miss.
+	ImpactFeel.shake(0.6)
 
 	# Spawn shockwave
 	var shockwave := _shockwave_scene.instantiate() as Area3D
@@ -476,6 +478,7 @@ func take_damage(amount: float) -> void:
 		return
 	hp -= amount
 	_flash_hit()
+	ImpactFeel.hit_shake(amount)
 	_update_phase()
 	if hp <= 0.0:
 		_die()

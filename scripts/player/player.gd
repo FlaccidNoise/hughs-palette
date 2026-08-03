@@ -318,6 +318,10 @@ func take_damage(amount: float) -> void:
 	hp = max(0.0, hp - amount)
 	health_changed.emit(hp, max_hp)
 	_flash_damage()
+	# Taking a hit is the loudest feel moment in the game: hard shake and a
+	# real freeze, so damage is never ambiguous (owner playtest round 3).
+	ImpactFeel.shake(0.45)
+	ImpactFeel.hit_stop(self, 0.09)
 	if AudioManager:
 		AudioManager.play_sfx("player_hit", global_position)
 	if hp <= 0.0:
@@ -330,7 +334,10 @@ func _flash_damage() -> void:
 	var mesh := get_node_or_null(^"BodyMesh") as MeshInstance3D
 	if not mesh:
 		return
-	ImpactVFX.burst(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.9, 0.15, 0.15), 10, 1.0)
+	# Pain splat sized to be unmissable — 10 tiny particles read as nothing
+	# (owner playtest round 3): a thick red burst plus dark droplets.
+	ImpactVFX.burst(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.9, 0.15, 0.15), 24, 1.6)
+	ImpactVFX.burst(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.45, 0.05, 0.05), 10, 1.1)
 	if _damage_flash_tween and _damage_flash_tween.is_valid():
 		_damage_flash_tween.kill()
 	var mat := mesh.get_surface_override_material(0) as StandardMaterial3D

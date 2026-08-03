@@ -93,6 +93,13 @@ const DIRECT_SLOW_DURATION := 3.0
 const DIRECT_DOT_DURATION := 5.0
 const DIRECT_DOT_DPS := 3.0
 
+# Impact feel (spell-system-design.md "Game Feel Escalation", damage-anchored
+# to the combat-math.md tier ladder)
+## Damage at which the impact burst reaches full size (T4 base).
+const FEEL_ANCHOR_DAMAGE := 40.0
+## Hits at or past T3 base damage earn a micro hit-stop.
+const HIT_STOP_DAMAGE := 30.0
+
 ## Fired the frame restoration completes, before the gratitude emote plays.
 signal enemy_restored(enemy: CharacterBody3D)
 ## Every accepted lifecycle move, for debugging and for tests.
@@ -154,8 +161,17 @@ func take_damage(amount: float) -> void:
 	_apply_restoration_visual()
 	_flash_hit()
 	# Impact burst in the tint the body just gained — the hit must read on the
-	# enemy, not only on the ground (M1 gate feedback).
-	ImpactVFX.burst(get_parent(), global_position + Vector3(0, 0.6, 0), get_restoration_tint(), 8, 0.8)
+	# enemy, not only on the ground (M1 gate feedback). Burst, shake and
+	# hit-stop all scale with what the hit did, anchored to the tier damage
+	# ladder (combat-math.md T1 8 → T4 40; spell-system-design.md Game Feel).
+	var feel := clampf(amount / FEEL_ANCHOR_DAMAGE, 0.0, 1.0)
+	ImpactVFX.burst(
+		get_parent(), global_position + Vector3(0, 0.6, 0), get_restoration_tint(),
+		8 + int(feel * 16.0), 0.8 + feel
+	)
+	ImpactFeel.hit_shake(amount)
+	if amount >= HIT_STOP_DAMAGE:
+		ImpactFeel.hit_stop(self)
 	if _mesh and lifecycle == Lifecycle.CORRUPTED:
 		var pop := create_tween()
 		pop.tween_property(_mesh, "scale", Vector3.ONE * 1.14, 0.05)
@@ -299,8 +315,11 @@ func _begin_awakening() -> void:
 	remove_from_group("enemies")
 	_make_non_interactive()
 	# The rescue moment must be unmissable in a horde: a big burst in the
-	# townsperson's true color (docs/enemy-design.md phase 3).
+	# townsperson's true color, a shake and a micro-freeze
+	# (docs/enemy-design.md phase 3, spell-system-design.md Game Feel).
 	ImpactVFX.burst(get_parent(), global_position + Vector3(0, 0.8, 0), _restored_color, 26, 1.8)
+	ImpactFeel.shake(0.3)
+	ImpactFeel.hit_stop(self, 0.06)
 	enemy_restored.emit(self)
 	_drop_thanks()
 	if AudioManager:

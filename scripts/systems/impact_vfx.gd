@@ -3,8 +3,8 @@ extends RefCounted
 
 ## One-shot particle bursts for hit and restoration feedback. Shared mesh and
 ## material — a burst allocates one CPUParticles3D node, nothing else
-## (.claude/rules/engine-code.md). Placeholder-tier juice: per-tier escalation
-## lands with the M2 spell batches (spell-system-design.md Game Feel table).
+## (.claude/rules/engine-code.md). Callers scale amount/size with damage;
+## shake and hit-stop live in ImpactFeel (spell-system-design.md Game Feel).
 
 static var _mesh: QuadMesh
 static var _material: StandardMaterial3D

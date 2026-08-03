@@ -42,6 +42,11 @@ func _handle_hit(body: Node3D) -> void:
 		return
 	_hit = true
 
+	# The shot must visibly land wherever it stops — a corruption-dark burst
+	# at the contact point (owner playtest round 3: hits were mechanically
+	# proven but invisible).
+	ImpactVFX.burst(get_parent(), global_position, Color(0.35, 0.12, 0.4), 12, 0.9)
+
 	if body.is_in_group("player") and body.has_method("take_damage"):
 		body.take_damage(damage)
 
