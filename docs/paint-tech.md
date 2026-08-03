@@ -67,14 +67,22 @@ The CPU `Image` path is replaced:
   `CanvasItem` quad using one of a small set of **pre-authored splat brush
   textures** (random rotation/scale/flip replaces the per-pixel wobble
   math — same organic look, zero per-pixel CPU).
-- **Corruption layer**: a second, low-res mask viewport. Corruption stamps
-  draw into it; cleansing erases. The post-process shader combines paint
-  color + corruption mask (darkened, oil-slick sheen per boss-palette.md).
+- **Corruption layer**: a 256² ImageTexture mask derived directly from the
+  grid's corruption bits (implemented 2026-08-02; a second mask viewport was
+  the original spec but grid-derivation is exact by construction and cannot
+  drift). The composite shader combines paint color + corruption mask
+  (darkened, oil-slick sheen per boss-palette.md).
 - **Erasure** (Megablob vacuum, Sketch slide): erase-brush material writing
   transparent into the paint layer (custom canvas shader, premultiplied
   blend writing alpha 0).
 - The grayscale post-process shader reads the viewport texture directly.
   The texture never round-trips through the CPU.
+- **Ground plane, not Decal** (implemented 2026-08-02): Godot 4.6's Decal
+  rejects ViewportTexture outright, so paint renders via a flat ground-plane
+  mesh + spatial shader sampling the composite by world XZ. Consequence:
+  paint is ground-only — it no longer projects onto obstacle tops/sides.
+  Matches the XZ-only grid; revisit only if art direction wants paint
+  climbing geometry.
 
 ### 3. Buff sampling
 
@@ -135,6 +143,11 @@ minimap at launch — revisit after playtest.
   at load, off the gameplay clock).
 - Blight Bloom spent bit must survive overwrite-by-purple (re-painting spent
   purple doesn't reset the lockout — anti-exploit).
+- `painted_fraction()` is a full-grid scan (~1.1 ms) — callers poll on a
+  timer (the audio ambient bed), never per frame.
+- `clear_color_in_radius` clears matching cells exactly but erases the whole
+  circle visually (exact re-stamping would cost ~31k quads at r=20). Gameplay
+  reads the grid; the divergence is cosmetic.
 
 ## Dependencies
 

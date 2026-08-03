@@ -72,8 +72,13 @@ func _check_paint_debuffs(delta: float) -> void:
 	if not PaintManager:
 		return
 
-	var paint_color := PaintManager.identify_color_at_world_pos(global_position)
-	match paint_color:
+	var cell := PaintManager.get_cell_raw(global_position)
+	# Corruption inverts who the paint targets, so corrupted cells hit the
+	# player instead of the enemy standing in them (docs/combat-math.md).
+	if cell & PaintManager.CELL_CORRUPTED:
+		return
+
+	match cell & PaintManager.CELL_COLOR_MASK:
 		PaintManager.PaintColor.BLUE:
 			_paint_speed_multiplier = BLUE_SLOW_MULTIPLIER
 		PaintManager.PaintColor.PURPLE:

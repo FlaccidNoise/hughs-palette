@@ -40,9 +40,8 @@ func _ready() -> void:
 	var bounds := arena.get_world_bounds()
 	var ws := arena.get_world_size()
 	var center := Vector2(bounds.position.x + bounds.size.x * 0.5, bounds.position.z + bounds.size.z * 0.5)
+	# PaintGround re-fits itself from PaintManager.bounds_changed.
 	PaintManager.set_world_bounds(center, ws)
-	$PaintDecal.size = Vector3(ws, 5, ws)
-	$PaintDecal.global_position = Vector3(center.x, 2.5, center.y)
 
 	# Move player to spawn
 	player.global_position = arena.get_player_spawn()

@@ -1,7 +1,8 @@
 extends Node
 
-## Samples ground paint color under the player every tick and applies buffs.
+## Samples the paint grid cell under the player every tick and applies buffs.
 ## Yellow = 1.5x speed, Orange = 1.5x attack speed, Green = heal 1hp/s.
+## Magnitudes are canon in docs/combat-math.md "Ground paint magnitudes".
 
 @export var sample_interval: float = 0.1
 
@@ -37,13 +38,18 @@ func _process(delta: float) -> void:
 
 
 func _update_buffs(effective_delta: float) -> void:
-	var color := PaintManager.get_color_at_world_pos(_player.global_position)
-	var paint_color := PaintManager.identify_color(color)
+	var cell := PaintManager.get_cell_raw(_player.global_position)
 
 	_player.remove_modifiers(SRC_YELLOW)
 	_player.remove_modifiers(SRC_ORANGE)
 
-	match paint_color:
+	# Corrupted paint inverts who the effect targets (docs/combat-math.md).
+	# Applying the inverted effects to the player is a later task; until then a
+	# corrupted cell grants nothing rather than granting the clean buff.
+	if cell & PaintManager.CELL_CORRUPTED:
+		return
+
+	match cell & PaintManager.CELL_COLOR_MASK:
 		PaintManager.PaintColor.YELLOW:
 			_player.add_modifier(&"speed", SRC_YELLOW, &"multiply", YELLOW_SPEED_MULTIPLIER)
 		PaintManager.PaintColor.ORANGE:

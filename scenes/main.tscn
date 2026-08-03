@@ -11,7 +11,8 @@
 [ext_resource type="Script" path="res://scripts/systems/post_process_feeder.gd" id="7_feeder"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="8_main"]
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_bar.tscn" id="9_skillbar"]
-[ext_resource type="Script" path="res://scripts/systems/paint_decal.gd" id="12_paintdecal"]
+[ext_resource type="Script" path="res://scripts/systems/paint_ground.gd" id="12_paintground"]
+[ext_resource type="Shader" path="res://shaders/spatial_paint_ground.gdshader" id="15_paintshader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pp"]
 shader = ExtResource("6_shader")
@@ -20,20 +21,26 @@ shader_parameter/grayscale_strength = 0.95
 [sub_resource type="QuadMesh" id="QuadMesh_pp"]
 size = Vector2(2, 2)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_paint"]
+render_priority = 1
+shader = ExtResource("15_paintshader")
+shader_parameter/paint_origin = Vector2(-27, -27)
+shader_parameter/paint_size = 54.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_paint"]
+size = Vector2(54, 54)
+
 [node name="Main" type="Node3D"]
 script = ExtResource("8_main")
 
 [node name="Arena" parent="." instance=ExtResource("13_arena")]
 
-[node name="PaintDecal" type="Decal" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-size = Vector3(50, 5, 50)
-cull_mask = 1
-albedo_mix = 1.0
-upper_fade = 0.0
-lower_fade = 0.0
-normal_fade = 0.0
-script = ExtResource("12_paintdecal")
+[node name="PaintGround" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("PlaneMesh_paint")
+material_override = SubResource("ShaderMaterial_paint")
+cast_shadow = 0
+script = ExtResource("12_paintground")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
