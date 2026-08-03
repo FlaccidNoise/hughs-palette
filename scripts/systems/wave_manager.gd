@@ -47,7 +47,7 @@ func _ready() -> void:
 	_load_config()
 	# Wave-end auto-vacuum (docs/thanks-system.md): all live Thanks orbs fly
 	# to the player when a wave ends, whatever the reason (cleared, boss down).
-	wave_completed.connect(ThanksOrbPool.vacuum_all)
+	wave_completed.connect(func(_wave_num: int) -> void: ThanksOrbPool.vacuum_all())
 
 
 func _load_config() -> void:
