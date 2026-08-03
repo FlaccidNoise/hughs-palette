@@ -7,7 +7,7 @@ extends Node
 const CONFIG_PATH := "user://keybindings.cfg"
 const SECTION := "keybindings"
 const META_SECTION := "meta"
-const CONFIG_VERSION := 1
+const CONFIG_VERSION := 2
 
 # Actions managed by this system (§5.4). The ui_* set stays out permanently —
 # remapping it is how a menu becomes unusable on a pad (§3.3).
@@ -31,10 +31,30 @@ func _load_and_apply() -> void:
 		return  # No saved bindings — use project defaults
 
 	var version: int = config.get_value(META_SECTION, "version", -1)
-	if version != CONFIG_VERSION:
-		push_warning("KeybindManager: keybindings.cfg version %s is not supported (expected %s), using defaults" % [version, CONFIG_VERSION])
+	if version < 1 or version > CONFIG_VERSION:
+		push_warning("KeybindManager: keybindings.cfg version %s is not supported (expected 1-%s), using defaults" % [version, CONFIG_VERSION])
 		return
 
+	_apply_saved_bindings(config)
+
+	if version < CONFIG_VERSION:
+		# One-time migration: a CONFIG_VERSION 1 file may have been written
+		# while an action's InputMap was missing a device class that the old
+		# full-replace load path had stripped out. The merge above just
+		# restored that class from the project default, so re-saving now
+		# folds it into the file and future loads no longer need to default
+		# through it.
+		save_bindings()
+
+
+## Applies `config`'s saved bindings on top of the project defaults, merging
+## per device class (§5.4 fix): a saved keyboard/mouse event replaces only
+## the default keyboard/mouse events for that action, and a saved gamepad
+## event replaces only the default gamepad events. A device class absent
+## from the save (e.g. a pad default added to project.godot after the
+## player's last rebind) is left at its project default instead of being
+## erased along with the class that *was* saved.
+func _apply_saved_bindings(config: ConfigFile) -> void:
 	for action in rebindable_actions:
 		if not config.has_section_key(SECTION, action):
 			continue
@@ -44,18 +64,22 @@ func _load_and_apply() -> void:
 		if saved_events.is_empty():
 			continue
 
-		var events: Array[InputEvent] = []
+		var kb_mouse_events: Array[InputEvent] = []
+		var joy_events: Array[InputEvent] = []
 		for event_dict in saved_events:
 			var event := _dict_to_event(event_dict, action)
-			if event:
-				events.append(event)
+			if event == null:
+				continue
+			if _is_pad_event(event):
+				joy_events.append(event)
+			else:
+				kb_mouse_events.append(event)
 
-		if events.is_empty():
-			continue  # Every saved event failed to parse — keep the project default.
+		if kb_mouse_events.is_empty() and joy_events.is_empty():
+			continue  # Every saved event failed to parse — keep the project defaults.
 
-		InputMap.action_erase_events(action)
-		for event in events:
-			InputMap.action_add_event(action, event)
+		_replace_class_events(action, kb_mouse_events)
+		_replace_class_events(action, joy_events)
 
 		if saved.has("deadzone"):
 			InputMap.action_set_deadzone(action, saved["deadzone"])
@@ -90,14 +114,27 @@ func rebind_action(action: String, new_event: InputEvent) -> void:
 	if action not in rebindable_actions:
 		return
 
-	var is_pad_event := new_event is InputEventJoypadButton or new_event is InputEventJoypadMotion
-	for event in InputMap.action_get_events(action):
-		var event_is_pad := event is InputEventJoypadButton or event is InputEventJoypadMotion
-		if event_is_pad == is_pad_event:
-			InputMap.action_erase_event(action, event)
-
-	InputMap.action_add_event(action, new_event)
+	_replace_class_events(action, [new_event])
 	save_bindings()
+
+
+static func _is_pad_event(event: InputEvent) -> bool:
+	return event is InputEventJoypadButton or event is InputEventJoypadMotion
+
+
+## Erases `action`'s existing events of the same device class as `new_events`
+## (all one class), then adds `new_events`. A no-op when `new_events` is
+## empty, so a device class absent from a save or rebind call leaves the
+## project default for that class untouched.
+func _replace_class_events(action: String, new_events: Array[InputEvent]) -> void:
+	if new_events.is_empty():
+		return
+	var is_pad := _is_pad_event(new_events[0])
+	for event in InputMap.action_get_events(action):
+		if _is_pad_event(event) == is_pad:
+			InputMap.action_erase_event(action, event)
+	for event in new_events:
+		InputMap.action_add_event(action, event)
 
 
 func get_action_key_name(action: String) -> String:

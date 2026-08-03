@@ -41,7 +41,7 @@ Four files under `user://`. Two formats, chosen by data shape.
 | `profile.json` | JSON | `SaveManager` | Meta-progression and lifetime statistics |
 | `settings.cfg` | ConfigFile | `SettingsManager` | Video, audio, accessibility, game options |
 | `keybindings.cfg` | ConfigFile | `KeybindManager` (exists) | Keyboard, mouse, and controller bindings |
-| `suspend.json` + `suspend_paint.png` | JSON + PNG | `SuspendManager` | The one interrupted run |
+| `run_suspend.save` | var_to_bytes (paint grid embedded) | `SaveManager` | The one interrupted run |
 
 JSON for the profile because it is nested and versioned. ConfigFile for settings
 and keybinds because they are flat key-value data, and because
@@ -237,7 +237,7 @@ boss at full HP. Boss internal state is never serialized.
   "run_stats": { "restorations": 214, "thanks_collected": 288,
                  "elapsed_seconds": 512.4, "damage_taken": 96,
                  "best_single_hit": 340 },
-  "paint_file": "suspend_paint.png"
+  "paint_grid": "<65 KB PackedByteArray from PaintManager.grid_to_bytes()>"
 }
 ```
 
@@ -247,20 +247,13 @@ truth for what a card does.
 
 #### 2.4 Paint snapshot
 
-`PaintManager.paint_image` is a 1024x1024 RGBA8 image
-(`scripts/systems/paint_manager.gd:8`, `:53`) — 4 MB raw, and typically 200 to
-600 KB as PNG at real coverage.
-
-Encoding it on the main thread would cost roughly 50 to 150 ms. Instead:
-
-1. On the main thread, duplicate the image (a 4 MB copy, about 1 to 2 ms).
-2. Hand the copy to `WorkerThreadPool`.
-3. On the worker, encode to PNG bytes and write them through the atomic writer.
-
-Nothing blocks a frame, and the copy means later stamps cannot corrupt the
-snapshot mid-encode. This respects the zero-allocation-in-hot-paths rule in
-`.claude/rules/engine-code.md` — the wave boundary is not a hot path, and the
-copy happens once per wave.
+(Updated 2026-08-02 — this section originally described PNG-encoding the old
+CPU paint image, which the paint-tech rewrite deleted.) The paint state is the
+256² logical grid: `PaintManager.grid_to_bytes()` returns 65 KB, embedded
+directly in the snapshot Dictionary and serialized with `var_to_bytes()`
+through the atomic writer. 65 KB needs no worker thread. On resume,
+`grid_from_bytes()` restores the grid and the render viewport is rebuilt from
+it (paint-tech.md).
 
 #### 2.5 Resume
 
@@ -269,10 +262,12 @@ When a valid suspend exists, the main menu's primary button reads
 arena, restores the paint image, replays the card list, restores HP, Thanks and
 level, then starts the stored wave.
 
-The slot is **consumed at run end, not at resume.** On resume the file is
-rewritten with `resumed_count` incremented and it stays on disk, so a crash
-during resume does not cost the run. It is deleted when the run ends by death,
-victory, or abandon. It is still one slot — later snapshots overwrite it.
+The shipped implementation (2026-08-02) is **single-use: consumed and deleted
+at resume** (`SaveManager.consume_run_snapshot()`). The original design here —
+slot survives until run end so a crash during resume costs nothing — is
+strictly better and stays as a flagged upgrade: rewrite with `resumed_count`
+on resume, delete at death/victory/abandon. Until then, a crash mid-resume
+loses the suspended run.
 
 A suspend is discarded, with a one-time notice, when any of these are true:
 
@@ -282,9 +277,9 @@ A suspend is discarded, with a one-time notice, when any of these are true:
 - the profile was reset or replaced since the run started
 - the JSON fails to parse
 
-A missing or corrupt `suspend_paint.png` does **not** discard the run. The run
-resumes with a bare arena and the message `SUSPEND_PAINT_LOST`. Losing the paint
-hurts, but losing the run hurts more.
+The paint grid is embedded in the snapshot, so there is no separate
+partial-loss case: a snapshot that fails to deserialize is discarded whole,
+with a one-time notice.
 
 ### 3. Settings menu
 
@@ -575,11 +570,9 @@ Rows are revealed in order, so a screen with fewer rows finishes sooner.
 |---|---|---|
 | `profile.json` | under 16 KB | 64 KB |
 | `settings.cfg` | under 2 KB | 8 KB |
-| `suspend.json` | under 8 KB | 32 KB |
-| `suspend_paint.png` | 200 to 600 KB | 1.5 MB |
+| `run_suspend.save` | under 80 KB | 256 KB |
 
-Raw paint image size is fixed: `1024 × 1024 × 4 = 4,194,304 bytes`. PNG of
-sparse coverage lands at 5 to 15% of that.
+The paint grid is a fixed 65,536 bytes; the rest of the snapshot is small.
 
 **Integrity check.** `checksum = sha256_text(payload_as_compact_json)`.
 Compared on load, warned on mismatch, never blocking.
