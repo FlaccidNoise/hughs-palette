@@ -13,23 +13,28 @@ const POOL_SIZE := 64
 
 var _pool: Array[ThanksOrb] = []
 
+## Every Thanks pickup in the run, whichever orb it came from. LevelSystem
+## connects here — this is the single credit route (docs/thanks-system.md).
+signal thanks_collected(amount: int)
+
 
 func _ready() -> void:
 	for i in POOL_SIZE:
 		_pool.append(_make_orb())
 
 
-## Activates a pooled orb at world_pos. Falls back to a fresh instance if the
-## pool is exhausted (graceful degradation, .claude/rules/engine-code.md).
-func spawn_orb(world_pos: Vector3) -> void:
+## Activates a pooled orb at world_pos worth `value` Thanks. Falls back to a
+## fresh instance if the pool is exhausted (graceful degradation,
+## .claude/rules/engine-code.md).
+func spawn_orb(world_pos: Vector3, value: int = 1) -> void:
 	for orb in _pool:
 		if not orb.visible:
-			orb.reset(world_pos)
+			orb.reset(world_pos, value)
 			return
 
 	var new_orb := _make_orb()
 	_pool.append(new_orb)
-	new_orb.reset(world_pos)
+	new_orb.reset(world_pos, value)
 
 
 ## Sends every currently active orb to the player, ignoring pickup range.
@@ -44,7 +49,12 @@ func vacuum_all() -> void:
 func _make_orb() -> ThanksOrb:
 	var orb := ORB_SCENE.instantiate() as ThanksOrb
 	add_child(orb)
+	orb.collected.connect(_on_orb_collected)
 	orb.visible = false
 	orb.monitoring = false
 	orb.set_physics_process(false)
 	return orb
+
+
+func _on_orb_collected(amount: int) -> void:
+	thanks_collected.emit(amount)

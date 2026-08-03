@@ -26,6 +26,10 @@ extends CharacterBody3D
 @export var base_magnet_radius: float = 3.5
 ## Passive HP/s. Zero until a Regeneration card is picked.
 @export var base_regen: float = 0.0
+## Dash Mastery cards subtract flat seconds from the dash cooldown. Without a
+## floor, enough picks make the dash free and the i-frames permanent.
+## docs/player-stats.md leaves the floor TBD — raised with game-designer.
+@export var min_dash_cooldown: float = 0.5
 
 # Isometric rotation: camera is rotated 45 degrees around Y
 # so we rotate input to match
@@ -41,6 +45,23 @@ const CDR_HARD_CAP := 0.5
 ## Attack speed does two jobs at two rates: full on cast animation, half on
 ## cooldown recovery (+30% AS = +15% CDR).
 const ATTACK_SPEED_CDR_RATE := 0.5
+
+## Colors that can carry a per-color card upgrade, mirroring
+## PaintManager.PaintColor without NONE. data/level_cards.json keys its color
+## cards by these names (docs/player-stats.md "Color-Specific Upgrades").
+const CARD_COLORS: PackedStringArray = [
+	"red", "orange", "yellow", "green", "blue", "purple"
+]
+## Per-color stat suffixes and the value each starts a run at. Potency, area,
+## cast speed and range are 1.0x multipliers; count is a flat "extra instances"
+## counter, so it starts at zero.
+const COLOR_STAT_BASES := {
+	&"potency": 1.0,
+	&"area": 1.0,
+	&"cast_speed": 1.0,
+	&"count": 0.0,
+	&"range": 1.0,
+}
 
 var hp: float = 100.0
 var is_dead: bool = false
@@ -91,6 +112,10 @@ func _ready() -> void:
 	_base_stats[&"magnet_radius"] = base_magnet_radius
 	_base_stats[&"regen"] = base_regen
 
+	for color in CARD_COLORS:
+		for suffix: StringName in COLOR_STAT_BASES:
+			_base_stats[StringName("%s_%s" % [color, suffix])] = COLOR_STAT_BASES[suffix]
+
 	for stat_name: StringName in _base_stats:
 		_modifiers[stat_name] = [] as Array[Dictionary]
 		_computed_stats[stat_name] = _base_stats[stat_name]
@@ -101,6 +126,21 @@ func _ready() -> void:
 
 func get_stat(stat_name: StringName) -> float:
 	return _computed_stats.get(stat_name, 1.0)
+
+
+## The un-modified value a stat starts a run at. Percentage cards resolve their
+## flat contribution against this, so "+20% Magnet Radius" is always 20% of the
+## base and never compounds off earlier picks (docs/combat-math.md: cards are
+## additive within a stat).
+func get_base_stat(stat_name: StringName) -> float:
+	return _base_stats.get(stat_name, 0.0)
+
+
+## Whether the stat engine knows this stat. LevelSystem validates the card pool
+## with it at configure time, so a typo in data/level_cards.json fails loudly
+## at startup instead of silently dropping a card's effect mid-run.
+func has_stat(stat_name: StringName) -> bool:
+	return stat_name in _base_stats
 
 
 ## Adds a modifier to `stat_name`.
@@ -200,6 +240,9 @@ func _recompute_stat(stat_name: StringName) -> void:
 		multiplicative *= _category_best[category]
 
 	_computed_stats[stat_name] = (base + additive) * multiplicative
+
+	if stat_name == &"dash_cooldown":
+		_computed_stats[stat_name] = maxf(_computed_stats[stat_name], min_dash_cooldown)
 
 	if stat_name == &"max_hp":
 		hp = minf(hp, _computed_stats[stat_name])

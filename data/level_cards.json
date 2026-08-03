@@ -1,0 +1,68 @@
+{
+	"comment": "Level-up curve and card pool — docs/thanks-system.md (curve, 1 reroll + 1 banish per run) and docs/player-stats.md (pool rules, upgrade values). Thresholds are the cost of each level, not a running total (docs/combat-math.md 'Thanks curve': the ten costs sum to 700).",
+
+	"text_comment": "Cards carry locale keys, never English — locale/en.po owns the wording. body_args fills {0} in the body string. A color card's body also takes {1}: the UI appends tr(kind_key) for it, so 'Richer Pigment / +15% damage for every Red spell' needs no English in this file.",
+
+	"thresholds": [10, 18, 28, 40, 54, 70, 88, 108, 130, 154],
+	"post_curve_threshold": 154,
+	"draw_count": 3,
+	"reroll_charges": 1,
+	"banish_charges": 1,
+
+	"skill_colors": {
+		"SplatShotSkill": "red",
+		"RicochetBoltSkill": "red",
+		"CrimsonMeteorSkill": "red",
+		"FrostSpraySkill": "blue",
+		"IceWallSkill": "blue",
+		"MendingDropSkill": "green",
+		"VineTetherSkill": "green",
+		"StaticJoltSkill": "yellow",
+		"FlashStepSkill": "yellow",
+		"ToxicLobSkill": "purple",
+		"PlagueCreepSkill": "purple",
+		"QuickCoatSkill": "orange",
+		"EmberVolleySkill": "orange"
+	},
+
+	"color_kind_keys": {
+		"red": "CARD_KIND_RED",
+		"orange": "CARD_KIND_ORANGE",
+		"yellow": "CARD_KIND_YELLOW",
+		"green": "CARD_KIND_GREEN",
+		"blue": "CARD_KIND_BLUE",
+		"purple": "CARD_KIND_PURPLE"
+	},
+
+	"general_cards": [
+		{"id": "max_hp_10", "name_key": "CARD_MAX_HP_UP", "body_key": "CARD_MAX_HP_UP_BODY", "body_args": [10], "stat": "max_hp", "mode": "add", "value": 10.0},
+		{"id": "max_hp_15", "name_key": "CARD_MAX_HP_UP", "body_key": "CARD_MAX_HP_UP_BODY", "body_args": [15], "stat": "max_hp", "mode": "add", "value": 15.0},
+		{"id": "max_hp_20", "name_key": "CARD_MAX_HP_UP", "body_key": "CARD_MAX_HP_UP_BODY", "body_args": [20], "stat": "max_hp", "mode": "add", "value": 20.0},
+
+		{"id": "speed_10", "name_key": "CARD_SPEED_BOOST", "body_key": "CARD_SPEED_BOOST_BODY", "body_args": [10], "stat": "speed", "mode": "percent", "value": 0.10},
+		{"id": "speed_15", "name_key": "CARD_SPEED_BOOST", "body_key": "CARD_SPEED_BOOST_BODY", "body_args": [15], "stat": "speed", "mode": "percent", "value": 0.15},
+
+		{"id": "power_10", "name_key": "CARD_POWER_UP", "body_key": "CARD_POWER_UP_BODY", "body_args": [10], "stat": "damage", "mode": "percent", "value": 0.10},
+		{"id": "power_15", "name_key": "CARD_POWER_UP", "body_key": "CARD_POWER_UP_BODY", "body_args": [15], "stat": "damage", "mode": "percent", "value": 0.15},
+
+		{"id": "quick_cast_10", "name_key": "CARD_QUICK_CAST", "body_key": "CARD_QUICK_CAST_BODY", "body_args": [10], "stat": "attack_speed", "mode": "percent", "value": 0.10},
+		{"id": "quick_cast_15", "name_key": "CARD_QUICK_CAST", "body_key": "CARD_QUICK_CAST_BODY", "body_args": [15], "stat": "attack_speed", "mode": "percent", "value": 0.15},
+
+		{"id": "magnetism_20", "name_key": "CARD_MAGNETISM", "body_key": "CARD_MAGNETISM_BODY", "body_args": [20], "stat": "magnet_radius", "mode": "percent", "value": 0.20},
+		{"id": "magnetism_30", "name_key": "CARD_MAGNETISM", "body_key": "CARD_MAGNETISM_BODY", "body_args": [30], "stat": "magnet_radius", "mode": "percent", "value": 0.30},
+
+		{"id": "dash_mastery_02", "name_key": "CARD_DASH_MASTERY", "body_key": "CARD_DASH_MASTERY_BODY", "body_args": [0.2], "stat": "dash_cooldown", "mode": "add", "value": -0.2},
+		{"id": "dash_mastery_03", "name_key": "CARD_DASH_MASTERY", "body_key": "CARD_DASH_MASTERY_BODY", "body_args": [0.3], "stat": "dash_cooldown", "mode": "add", "value": -0.3},
+
+		{"id": "regeneration_05", "name_key": "CARD_REGENERATION", "body_key": "CARD_REGENERATION_BODY", "body_args": [0.5], "stat": "regen", "mode": "add", "value": 0.5},
+		{"id": "regeneration_10", "name_key": "CARD_REGENERATION", "body_key": "CARD_REGENERATION_BODY", "body_args": [1], "stat": "regen", "mode": "add", "value": 1.0}
+	],
+
+	"color_card_templates": [
+		{"id": "potency", "name_key": "CARD_COLOR_POTENCY", "body_key": "CARD_COLOR_POTENCY_BODY", "body_args": [15], "stat": "{color}_potency", "mode": "percent", "value": 0.15},
+		{"id": "area", "name_key": "CARD_COLOR_AREA", "body_key": "CARD_COLOR_AREA_BODY", "body_args": [15], "stat": "{color}_area", "mode": "percent", "value": 0.15},
+		{"id": "cast_speed", "name_key": "CARD_COLOR_SPEED", "body_key": "CARD_COLOR_SPEED_BODY", "body_args": [10], "stat": "{color}_cast_speed", "mode": "percent", "value": 0.10},
+		{"id": "count", "name_key": "CARD_COLOR_COUNT", "body_key": "CARD_COLOR_COUNT_BODY", "body_args": [1], "stat": "{color}_count", "mode": "add", "value": 1.0},
+		{"id": "range", "name_key": "CARD_COLOR_RANGE", "body_key": "CARD_COLOR_RANGE_BODY", "body_args": [15], "stat": "{color}_range", "mode": "percent", "value": 0.15}
+	]
+}
