@@ -12,7 +12,23 @@ One spine: every transport calls `DevTools.run(cmd, args)`.
 |-----------|----------|--------|
 | In-process (`DevTools.run`) | Headless test suites | Gate 1 (done) |
 | TCP JSON-lines, 127.0.0.1:8642 | Agent via `tools/devctl.py` from Bash | Gate 2 (done) |
-| Simulated input (`input.*`) | Agent driving menus through real routing | Gate 3 |
+| Simulated input (`input.*`) | Agent driving menus through real routing | Gate 3 (done) |
+
+## Input injection
+
+`input.action` and `input.key` inject via `Input.parse_input_event`, so both
+event handlers and polled action state see them. `input.click` injects via
+`Viewport.push_input(event, in_local_coords=true)` — mouse events through
+`parse_input_event` never reach Control picking, and the screen-coordinate
+default mistranslates positions. A `tap` releases two frames after the press.
+`state.ui` lists visible screens, the focused control, and every clickable
+button with its center, so an agent can navigate menus by focus keys
+(`input.key key=enter`) or real clicks (`input.click node=<path>`).
+
+First real bug caught by these tools: the process's first MenuScreen dropped
+its boot-time `grab_focus` (silently, any display server) — the title screen
+was dead to a pad until a direction press. menu_screen.gd now defers the
+first focus grab by one frame.
 
 ## Bridge
 

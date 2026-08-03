@@ -163,6 +163,14 @@ func _register_all() -> void:
 	_register("profile.restore", "Restore every save file snapshotted at enable()", _cmd_profile_restore)
 	_register("screenshot",
 		"{path?} capture the game viewport to PNG, returns the absolute path", _cmd_screenshot)
+	_register("input.action",
+		"{name, mode: tap|press|release} inject an InputMap action through real routing", _cmd_input_action)
+	_register("input.key",
+		"{key: 'escape', mode: tap|press|release} inject a keyboard event", _cmd_input_key)
+	_register("input.click",
+		"{node: path | pos: [x,y]} left-click through the real UI pipeline", _cmd_input_click)
+	_register("state.ui",
+		"Visible screens, focused control, clickable buttons with centers", _cmd_state_ui)
 
 
 # ---------------------------------------------------------------------------
@@ -574,6 +582,141 @@ func _cmd_state_feel(_args: Dictionary) -> Dictionary:
 		"shake_setting": SaveManager.get_setting("accessibility", "screen_shake"),
 		"time_scale": Engine.time_scale,
 	})
+
+
+# ---------------------------------------------------------------------------
+# Commands — input injection + UI observation
+#
+# Events go through Input.parse_input_event — the real routing path — so
+# focus, visibility gating (menu_screen.gd), and overlay occlusion all apply
+# exactly as they do for a human. A "tap" releases two frames after the
+# press so both event handlers and per-frame polls observe the press.
+# ---------------------------------------------------------------------------
+
+
+## Keyboard/action events go through Input.parse_input_event so polled action
+## state (Input.is_action_pressed) updates too. Mouse events go through
+## Viewport.push_input with in_local_coords=true — parse_input_event mouse
+## events never reach Control picking (any display server), and the default
+## screen-coordinate path mistranslates the position.
+func _dispatch(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		get_viewport().push_input(event, true)
+	else:
+		Input.parse_input_event(event)
+
+
+func _release_later(event: InputEvent) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_dispatch(event)
+
+
+func _inject_pair(mode: String, press: InputEvent, release: InputEvent) -> Dictionary:
+	match mode:
+		"press":
+			_dispatch(press)
+		"release":
+			_dispatch(release)
+		"tap":
+			_dispatch(press)
+			_release_later(release)
+		_:
+			return _err("mode must be tap, press, or release")
+	return _ok({"mode": mode})
+
+
+func _cmd_input_action(args: Dictionary) -> Dictionary:
+	var action := StringName(str(args.get("name", "")))
+	if not InputMap.has_action(action):
+		return _err("Unknown action '%s' — see InputMap in project.godot" % action)
+	var press := InputEventAction.new()
+	press.action = action
+	press.pressed = true
+	var release := InputEventAction.new()
+	release.action = action
+	release.pressed = false
+	return _inject_pair(str(args.get("mode", "tap")), press, release)
+
+
+func _cmd_input_key(args: Dictionary) -> Dictionary:
+	var keycode := OS.find_keycode_from_string(str(args.get("key", "")))
+	if keycode == KEY_NONE:
+		return _err("Unknown key '%s' — use names like escape, enter, a" % args.get("key"))
+	var press := InputEventKey.new()
+	press.keycode = keycode
+	press.physical_keycode = keycode
+	press.pressed = true
+	var release := press.duplicate() as InputEventKey
+	release.pressed = false
+	return _inject_pair(str(args.get("mode", "tap")), press, release)
+
+
+func _cmd_input_click(args: Dictionary) -> Dictionary:
+	var pos: Vector2
+	if args.has("node"):
+		var control := get_tree().root.get_node_or_null(NodePath(str(args["node"]))) as Control
+		if control == null:
+			return _err("No Control at '%s' — state.ui lists clickable paths" % args["node"])
+		if not control.is_visible_in_tree():
+			return _err("'%s' is not visible — a hidden control cannot be clicked" % args["node"])
+		pos = control.get_global_rect().get_center()
+	elif args.has("pos"):
+		var a: Array = args["pos"]
+		if a.size() != 2:
+			return _err("pos must be [x, y] in viewport pixels")
+		pos = Vector2(a[0], a[1])
+	else:
+		return _err("input.click needs {node: path} or {pos: [x, y]}")
+
+	# Hover first so the control under the cursor is current, then press;
+	# buttons act on release (ACTION_MODE_BUTTON_RELEASE), two frames later.
+	var motion := InputEventMouseMotion.new()
+	motion.position = pos
+	motion.global_position = pos
+	_dispatch(motion)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = pos
+	press.global_position = pos
+	press.button_mask = MOUSE_BUTTON_MASK_LEFT
+	var release := press.duplicate() as InputEventMouseButton
+	release.pressed = false
+	release.button_mask = 0
+	var result := _inject_pair("tap", press, release)
+	if result["ok"]:
+		result["data"]["pos"] = [pos.x, pos.y]
+	return result
+
+
+func _cmd_state_ui(_args: Dictionary) -> Dictionary:
+	var focused := get_viewport().gui_get_focus_owner()
+	var screens := []
+	var buttons := []
+	_collect_ui(get_tree().root, screens, buttons)
+	return _ok({
+		"focused": str(focused.get_path()) if focused else "",
+		"screens": screens,
+		"buttons": buttons,
+	})
+
+
+func _collect_ui(node: Node, screens: Array, buttons: Array) -> void:
+	if node is MenuScreen and (node as Control).is_visible_in_tree():
+		screens.append(node.name)
+	if node is BaseButton and (node as Control).is_visible_in_tree():
+		var button := node as BaseButton
+		var center := button.get_global_rect().get_center()
+		buttons.append({
+			"path": str(button.get_path()),
+			"text": str(button.get("text")) if button.get("text") != null else button.name,
+			"disabled": button.disabled,
+			"focused": button.has_focus(),
+			"center": [center.x, center.y],
+		})
+	for child in node.get_children():
+		_collect_ui(child, screens, buttons)
 
 
 func _cmd_screenshot(args: Dictionary) -> Dictionary:

@@ -46,6 +46,10 @@ func _ready() -> void:
 	# game never paused.
 	set_process_unhandled_input(is_visible_in_tree())
 	if is_visible_in_tree():
+		# One frame late on purpose: a grab_focus during the initial scene
+		# build is silently dropped, so the process's first screen booted with
+		# no focus at all — dead to a pad until a direction press.
+		await get_tree().process_frame
 		_on_visibility_changed()
 
 
