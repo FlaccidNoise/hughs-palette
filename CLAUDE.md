@@ -45,6 +45,7 @@ Design docs live in `docs/` — read them before modifying gameplay systems.
 - `ThanksOrbPool` — scripts/systems/thanks_orb_pool.gd
 - `InputDeviceManager` — scripts/systems/input_device_manager.gd
 - `SaveManager` — scripts/systems/save_manager.gd
+- `DevTools` — scripts/systems/dev_tools.gd (debug-only, docs/devtools.md)
 
 ## Collaboration Protocol
 

@@ -127,6 +127,12 @@ func spawn_squad(squad_name: String) -> int:
 	return spawned
 
 
+## Spawns one wave-scaled enemy of the given scene at an exact spot, clamped
+## to arena bounds. The DevTools/test seam — same path squads use.
+func spawn_at(scene: PackedScene, world_pos: Vector3) -> CharacterBody3D:
+	return _instantiate_enemy(scene, _clamp_to_bounds(world_pos))
+
+
 func stop() -> void:
 	set_process(false)
 
@@ -170,7 +176,7 @@ func _spawn_enemy() -> void:
 	_instantiate_enemy(scene, _clamp_to_bounds(spawn_pos))
 
 
-func _instantiate_enemy(scene: PackedScene, world_pos: Vector3) -> void:
+func _instantiate_enemy(scene: PackedScene, world_pos: Vector3) -> CharacterBody3D:
 	var enemy := scene.instantiate() as CharacterBody3D
 	# Scale BEFORE add_child so base_enemy._ready() seeds hp from the scaled max.
 	enemy.max_hp *= _hp_multiplier
@@ -182,6 +188,7 @@ func _instantiate_enemy(scene: PackedScene, world_pos: Vector3) -> void:
 	enemy.global_position = world_pos
 	_active_enemies += 1
 	enemy.enemy_restored.connect(_on_enemy_restored)
+	return enemy
 
 
 func _spread_from(anchor: Vector3) -> Vector3:

@@ -65,6 +65,8 @@ const COLOR_STAT_BASES := {
 
 var hp: float = 100.0
 var is_dead: bool = false
+## DevTools godmode (player.god command) — blocks all damage while true.
+var dev_invulnerable: bool = false
 
 var _damage_flash_tween: Tween
 var _mesh_base_color := Color.TRANSPARENT  # captured on first flash
@@ -313,7 +315,7 @@ func get_dash_cooldown_fraction() -> float:
 ## (docs/spell-system-design.md Dash) and is the counterplay to every boss
 ## telegraph.
 func take_damage(amount: float) -> void:
-	if is_dead or is_dashing():
+	if is_dead or is_dashing() or dev_invulnerable:
 		return
 	hp = max(0.0, hp - amount)
 	health_changed.emit(hp, max_hp)

@@ -33,6 +33,7 @@ AudioManager="*res://scripts/systems/audio_manager.gd"
 ThanksOrbPool="*res://scripts/systems/thanks_orb_pool.gd"
 InputDeviceManager="*res://scripts/systems/input_device_manager.gd"
 SaveManager="*res://scripts/systems/save_manager.gd"
+DevTools="*res://scripts/systems/dev_tools.gd"
 
 [display]
 

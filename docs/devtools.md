@@ -1,0 +1,66 @@
+# DevTools — Agent + Owner Game Control
+
+Debug-only command layer that gives tests, the agent, and the owner full
+control over a running game: spawn, state, paint, time, observation.
+Approved by owner 2026-08-03. Not a gameplay system — no 8-section GDD.
+
+## Architecture
+
+One spine: every transport calls `DevTools.run(cmd, args)`.
+
+| Transport | Consumer | Status |
+|-----------|----------|--------|
+| In-process (`DevTools.run`) | Headless test suites | Gate 1 (done) |
+| TCP JSON-lines, 127.0.0.1:8642 | Agent via `tools/devctl.py` from Bash | Gate 2 |
+| Simulated input (`input.*`) | Agent driving menus through real routing | Gate 3 |
+
+`DevTools` is the last autoload (`scripts/systems/dev_tools.gd`). It is inert
+unless BOTH hold:
+
+- `OS.is_debug_build()` — release exports never arm it
+- `HUGH_DEVTOOLS=1` env, or `--devtools` after `--` on the command line
+
+Normal `make run` playtests are untouched. Test suites call
+`DevTools.enable()` directly.
+
+## Contract
+
+- Command: `run("name", {args})` → `{ok: true, data: {…}}` or
+  `{ok: false, error: "…including the fix"}`.
+- Positions: `pos: [x, z]` or `[x, y, z]` absolute, `rel: [dx, dz]`
+  player-relative. Prefer `rel` in tests — actors drift off origin.
+- `enemy.kill` routes through `take_damage`, so enemies enter the
+  restoration lifecycle — never a raw `queue_free`.
+- Cheats write the real profile. `enable()` snapshots profile, settings, and
+  run-suspend first; `profile.restore` puts all three back and reloads
+  SaveManager.
+- Reach-ins into private state (WaveManager `_spawn_boss`, SaveManager
+  `_load_profile`) live only in dev_tools.gd, never in gameplay code.
+
+## Commands
+
+`help` returns this list with doc lines at runtime.
+
+| Group | Commands |
+|-------|----------|
+| Enemies | `enemy.spawn` (blob/ranged/megablob), `enemy.list`, `enemy.kill` |
+| Flow | `wave.set`, `boss.spawn`, `run.start`, `run.end` |
+| Player | `player.hp`, `player.god`, `player.teleport` |
+| Grants | `grant.thanks`, `grant.levels`, `grant.color`, `loadout.equip` |
+| Paint | `paint.splat`, `paint.erase`, `paint.corrupt`, `paint.query`, `paint.clear` |
+| Time | `time.scale` (Engine.time_scale 0–20), `time.pause` |
+| Observe | `state.player`, `state.enemies`, `state.wave`, `state.paint`, `state.app`, `state.feel` |
+| Safety | `profile.restore` |
+
+Known limits: `time.scale` does not scale audio uniformly. Feel systems
+(hit-stop, shake) self-disable headless — `state.feel` exposes the numbers so
+checks read state instead of assuming VFX.
+
+## Tests
+
+`tests/test_devtools.tscn` — the suite calls `DevTools.run()` in-process,
+which is the same entry point the TCP bridge forwards to.
+
+```sh
+~/Downloads/Godot.app/Contents/MacOS/Godot --path . --headless res://tests/test_devtools.tscn
+```
