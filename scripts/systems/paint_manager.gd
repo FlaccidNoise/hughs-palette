@@ -104,6 +104,7 @@ var _paint_viewport: SubViewport
 var _paint_canvas: StampCanvas
 var _erase_canvas: StampCanvas
 var _brushes: Array[Texture2D] = []
+var _splats: SplatDecalPool
 
 var _corruption_image: Image
 var _corruption_texture: ImageTexture
@@ -147,6 +148,12 @@ func _ready() -> void:
 	_generate_brushes()
 	_build_render_graph()
 	_derive_bounds()
+	# On-geometry splats (paint-tech.md "OWNER RULING 2026-08-03"). Shares the
+	# brush silhouettes with the ground render so both layers look alike.
+	_splats = SplatDecalPool.new()
+	_splats.name = "SplatDecals"
+	_splats.brushes = _brushes
+	add_child(_splats)
 
 
 # ---------------------------------------------------------------------------
@@ -269,6 +276,8 @@ func clear_all() -> void:
 	_corruption_image.fill(Color(0, 0, 0, 0))
 	_corruption_dirty = true
 	_rebuild_row = -1
+	if _splats:
+		_splats.clear_all()
 	clear_render_only()
 
 
@@ -341,21 +350,35 @@ static func nearest_palette_color(color: Color) -> int:
 ## color drives the rendered look only. logical_color is what every gameplay
 ## query reads; pass -1 to derive it from color.
 ##
+## hit_normal/hit_body feed the on-geometry decal pool (visual only): pass the
+## surface normal when the caller knows it, and the body struck when it is an
+## enemy. Defaults mean "unknown" — nearby geometry is still probed.
+##
 ##   PaintManager.stamp(pos, GREEN_COLOR, 2.0, PaintManager.PaintColor.GREEN)
-func stamp(world_pos: Vector3, color: Color, radius: float, logical_color: int = -1) -> void:
+func stamp(
+	world_pos: Vector3, color: Color, radius: float, logical_color: int = -1,
+	hit_normal := Vector3.ZERO, hit_body: Node = null
+) -> void:
 	var logical := logical_color if logical_color >= 0 else nearest_palette_color(color)
 	var cx := _grid_x(world_pos.x)
 	var cy := _grid_y(world_pos.z)
 	var cell_radius := radius / _cell_size
 	_write_disc(cx, cy, cell_radius, logical)
 	_queue_brush(cx, cy, cell_radius, color, randi() % BRUSH_COUNT)
+	_splats.queue_impact(world_pos, color, radius, hit_normal, hit_body)
 
 
 ## Explosive paint splatter — centre blob, satellite splashes, flung droplets.
 ##
 ## Satellite colour jitter is render-only; every cell written carries the same
 ## logical colour (paint-tech.md section 1).
-func splatter(world_pos: Vector3, color: Color, radius: float, logical_color: int = -1) -> void:
+##
+## hit_normal/hit_body feed the on-geometry decal pool (visual only) — see
+## stamp() for the contract.
+func splatter(
+	world_pos: Vector3, color: Color, radius: float, logical_color: int = -1,
+	hit_normal := Vector3.ZERO, hit_body: Node = null
+) -> void:
 	var logical := logical_color if logical_color >= 0 else nearest_palette_color(color)
 	var cx := _grid_x(world_pos.x)
 	var cy := _grid_y(world_pos.z)
@@ -363,6 +386,7 @@ func splatter(world_pos: Vector3, color: Color, radius: float, logical_color: in
 
 	_write_disc(cx, cy, cell_radius, logical)
 	_queue_brush(cx, cy, cell_radius, color, randi() % BRUSH_COUNT)
+	_splats.queue_impact(world_pos, color, radius, hit_normal, hit_body)
 
 	for _i in randi_range(5, 8):
 		var angle := randf() * TAU
@@ -1046,3 +1070,8 @@ func get_paint_texture() -> Texture2D:
 ## Corruption mask, 1:1 with the logical grid. Red channel is the mask.
 func get_corruption_texture() -> Texture2D:
 	return _corruption_texture
+
+
+## The on-geometry splat pool. Visual only — the grid is gameplay authority.
+func get_splat_pool() -> SplatDecalPool:
+	return _splats

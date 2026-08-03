@@ -20,11 +20,14 @@ punchiness pass, then M2 (the remaining 23 of 36 spells, color by color).
 - All test suites green: 129+27+52+87 + two projectile regressions
 
 ## Pending (priority order)
-1. Pooled Decal system: splats on walls/pillars/enemies/any mesh (plan in
-   docs/paint-tech.md "OWNER RULING 2026-08-03"); wire into
-   PaintManager.splatter/stamp; grid stays sole gameplay authority
-2. Punchiness: hit-stop, tier-scaled camera shake (respect shake toggle)
-3. M2 spell batches per docs/plans/2026-08-02-master-implementation-plan.md
+1. Punchiness: hit-stop, tier-scaled camera shake (respect shake toggle)
+2. M2 spell batches per docs/plans/2026-08-02-master-implementation-plan.md
+
+## Done this session (2026-08-03)
+- Pooled Decal splat system (scripts/systems/splat_decal_pool.gd): paint
+  lands on walls/pillars/enemies via PaintManager.splatter/stamp — all 13
+  skills covered; grid stays sole gameplay authority; 10-check headless
+  suite in tests/test_splat_decals.tscn; awaiting owner `make run` look
 
 ## Open Questions
 - Enemy speed ratios: docs say 0.71× player, code runs 0.31× — owner ruling

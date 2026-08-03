@@ -37,7 +37,8 @@ func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 			nearest.take_damage(base_damage * damage_scale(owner_node))
 		if PaintManager:
 			PaintManager.splatter(
-				impact_pos, YELLOW_COLOR, paint_radius, PaintManager.PaintColor.YELLOW
+				impact_pos, YELLOW_COLOR, paint_radius, PaintManager.PaintColor.YELLOW,
+				Vector3.ZERO, nearest
 			)
 	elif PaintManager:
 		# No enemies in range — still paint where the player aimed, so

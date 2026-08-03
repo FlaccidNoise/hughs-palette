@@ -82,14 +82,22 @@ The CPU `Image` path is replaced:
   mesh + spatial shader sampling the composite by world XZ.
 - **OWNER RULING 2026-08-03: paint must splat onto EVERYTHING** — walls,
   pillars, enemies, any model, any terrain. It is the game's core visual
-  selling point, not a floor feature. Plan of record: keep the grid +
-  ground plane for floor coverage and gameplay, ADD a pooled Decal system
-  for on-geometry splats — one Decal per impact with a static splat texture
-  (static textures work fine in Decals; only ViewportTexture is rejected),
-  oriented to the hit normal, capped (~256, recycle oldest), enemy-attached
-  variants following the body (cap per enemy). Visual-only: the logical
-  grid stays the single gameplay authority. This is the top work item for
-  the next session.
+  selling point, not a floor feature. Implemented 2026-08-03 in
+  `scripts/systems/splat_decal_pool.gd`: the grid + ground plane keep floor
+  coverage and gameplay; a pooled Decal system adds on-geometry splats.
+  256 pooled Decals, oldest recycled. Every `PaintManager.splatter()`/
+  `stamp()` queues an impact: a direct decal when the caller passes the
+  surface normal or the body struck (optional `hit_normal`/`hit_body`
+  args), plus 8 probe rays (mask enemies|world) that find nearby geometry.
+  Decal textures are the same generated white splat silhouettes the ground
+  render uses (static ImageTextures — only ViewportTexture is rejected),
+  tinted via `modulate`. Decals orient local +Y to the hit normal.
+  Floor-facing hits (normal.y > 0.85) are skipped — the ground plane owns
+  floor visuals. Enemy hits attach small decals that follow the body by
+  stored local offset (no reparenting), capped 6 per enemy, released when
+  the body frees. Visual-only: the logical grid stays the single gameplay
+  authority; the pool never touches it. Headless proof:
+  `tests/test_splat_decals.tscn` (10 checks).
 
 ### 3. Buff sampling
 

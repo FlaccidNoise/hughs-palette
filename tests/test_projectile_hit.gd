@@ -23,7 +23,12 @@ func _ready() -> void:
 
 	var player_stub := CharacterBody3D.new()
 	var stub_script := GDScript.new()
-	stub_script.source_code = "extends CharacterBody3D\nvar is_dead := false\n"
+	stub_script.source_code = (
+		"extends CharacterBody3D\n"
+		+ "var is_dead := false\n"
+		+ "func add_modifier(_stat, _source, _op, _value) -> void: pass\n"
+		+ "func remove_modifiers(_source) -> void: pass\n"
+	)
 	stub_script.reload()
 	player_stub.set_script(stub_script)
 	player_stub.add_to_group("player")

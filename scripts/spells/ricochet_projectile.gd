@@ -67,7 +67,9 @@ func _physics_process(delta: float) -> void:
 
 		var hit_pos: Vector3 = result["position"]
 		if PaintManager:
-			PaintManager.splatter(hit_pos, paint_color, paint_radius)
+			# The bounce raycast knows the wall normal — the splat decal lands
+			# exactly on the surface that was struck.
+			PaintManager.splatter(hit_pos, paint_color, paint_radius, -1, normal)
 
 		_bounce_count += 1
 		# Boost damage multiplier on each bounce
@@ -88,7 +90,9 @@ func _physics_process(delta: float) -> void:
 			if base_damage > 0.0 and body.has_method("take_damage"):
 				body.take_damage(base_damage * _damage_multiplier)
 			if PaintManager:
-				PaintManager.splatter(body.global_position, paint_color, paint_radius)
+				PaintManager.splatter(
+					body.global_position, paint_color, paint_radius, -1, Vector3.ZERO, body
+				)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -97,7 +101,9 @@ func _on_body_entered(body: Node3D) -> void:
 		if base_damage > 0.0 and body.has_method("take_damage"):
 			body.take_damage(base_damage * _damage_multiplier)
 		if PaintManager:
-			PaintManager.splatter(body.global_position, paint_color, paint_radius)
+			PaintManager.splatter(
+				body.global_position, paint_color, paint_radius, -1, Vector3.ZERO, body
+			)
 
 
 func _despawn() -> void:

@@ -65,7 +65,10 @@ func _handle_hit(body: Node3D) -> void:
 			AudioManager.play_sfx("spell_impact", global_position)
 
 	if PaintManager:
-		PaintManager.splatter(global_position, paint_color, paint_radius)
+		PaintManager.splatter(
+			global_position, paint_color, paint_radius, -1, Vector3.ZERO,
+			body if body.is_in_group("enemies") else null
+		)
 	if AudioManager:
 		AudioManager.play_sfx("paint_splat", global_position)
 

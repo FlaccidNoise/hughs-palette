@@ -96,7 +96,9 @@ func _process(delta: float) -> void:
 	if _paint_timer <= 0.0:
 		_paint_timer = paint_tick_interval
 		if PaintManager:
-			PaintManager.stamp(_target.global_position, paint_color, paint_radius)
+			PaintManager.stamp(
+				_target.global_position, paint_color, paint_radius, -1, Vector3.ZERO, _target
+			)
 
 
 func _is_valid() -> bool:
