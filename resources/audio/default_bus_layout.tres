@@ -1,7 +1,7 @@
 [gd_resource type="AudioBusLayout" format=3 uid="uid://audio_bus_layout"]
 
 [resource]
-bus_count = 6
+bus_count = 7
 
 bus/0/name = &"Master"
 bus/0/solo = false

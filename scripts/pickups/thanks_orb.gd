@@ -1,7 +1,10 @@
+class_name ThanksOrb
 extends Area3D
 
 ## Collectible Thanks orb. Drifts toward the player when within pickup range.
-## Currently cosmetic — no XP system to feed into yet.
+## Pooled by ThanksOrbPool (docs/thanks-system.md, .claude/rules/engine-code.md
+## forbids per-spawn allocation in hot paths) — spawn via
+## ThanksOrbPool.spawn_orb(), never instantiate directly.
 
 const PICKUP_RANGE := 3.0
 const DRIFT_SPEED := 8.0
@@ -11,17 +14,36 @@ const BOB_AMPLITUDE := 0.15
 
 var _player: Node3D
 var _collected := false
+var _vacuuming := false
 var _base_y: float
 
 
 func _ready() -> void:
-	_base_y = global_position.y + FLOAT_HEIGHT
-	global_position.y = _base_y
 	body_entered.connect(_on_body_entered)
-	await get_tree().process_frame
-	var players := get_tree().get_nodes_in_group("player")
-	if players.size() > 0:
-		_player = players[0]
+
+
+## Activates this pooled orb at world_pos, ready to be collected again.
+func reset(world_pos: Vector3) -> void:
+	_collected = false
+	_vacuuming = false
+	scale = Vector3.ONE
+	global_position = world_pos
+	_base_y = world_pos.y + FLOAT_HEIGHT
+	global_position.y = _base_y
+	monitoring = true
+	visible = true
+	set_physics_process(true)
+
+	if not _player or not is_instance_valid(_player):
+		var players := get_tree().get_nodes_in_group("player")
+		if players.size() > 0:
+			_player = players[0]
+
+
+## Skips the pickup-range gate — used for wave-end auto-vacuum, where every
+## live orb flies to the player regardless of distance.
+func start_vacuum() -> void:
+	_vacuuming = true
 
 
 func _physics_process(delta: float) -> void:
@@ -31,9 +53,9 @@ func _physics_process(delta: float) -> void:
 	# Bob up and down
 	global_position.y = _base_y + sin(Time.get_ticks_msec() * 0.001 * BOB_SPEED) * BOB_AMPLITUDE
 
-	# Drift toward player when close
+	# Drift toward player when close, or unconditionally while vacuuming
 	var dist := global_position.distance_to(_player.global_position)
-	if dist < PICKUP_RANGE:
+	if _vacuuming or dist < PICKUP_RANGE:
 		var dir := (_player.global_position - global_position).normalized()
 		global_position += dir * DRIFT_SPEED * delta
 
@@ -44,7 +66,13 @@ func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
 	_collected = true
-	# Pickup tween: scale down and free
+	# Pickup tween: scale down, then return to the pool
 	var tw := create_tween()
 	tw.tween_property(self, "scale", Vector3.ZERO, 0.15).set_ease(Tween.EASE_IN)
-	tw.tween_callback(queue_free)
+	tw.tween_callback(_release)
+
+
+func _release() -> void:
+	monitoring = false
+	visible = false
+	set_physics_process(false)

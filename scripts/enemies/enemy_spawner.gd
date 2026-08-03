@@ -164,7 +164,7 @@ func _instantiate_enemy(scene: PackedScene, world_pos: Vector3) -> void:
 	get_tree().current_scene.add_child(enemy)
 	enemy.global_position = world_pos
 	_active_enemies += 1
-	enemy.enemy_died.connect(_on_enemy_died)
+	enemy.enemy_restored.connect(_on_enemy_restored)
 
 
 func _spread_from(anchor: Vector3) -> Vector3:
@@ -185,5 +185,5 @@ func _clamp_to_bounds(pos: Vector3) -> Vector3:
 	return result
 
 
-func _on_enemy_died(_enemy: CharacterBody3D) -> void:
+func _on_enemy_restored(_enemy: CharacterBody3D) -> void:
 	_active_enemies -= 1

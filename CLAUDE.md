@@ -42,6 +42,7 @@ Design docs live in `docs/` — read them before modifying gameplay systems.
 - `BuffSystem` — scripts/systems/buff_system.gd
 - `KeybindManager` — scripts/systems/keybind_manager.gd
 - `AudioManager` — scripts/systems/audio_manager.gd
+- `ThanksOrbPool` — scripts/systems/thanks_orb_pool.gd
 
 ## Collaboration Protocol
 

@@ -26,7 +26,7 @@ const DIRECT_SLOW_DURATION := 3.0
 const DIRECT_DOT_DURATION := 5.0
 const DIRECT_DOT_DPS := 3.0
 
-signal enemy_died(enemy: CharacterBody3D)
+signal enemy_restored(enemy: CharacterBody3D)
 
 
 func _ready() -> void:
@@ -121,9 +121,9 @@ func _flash_hit() -> void:
 func _die() -> void:
 	_dying = true
 	remove_from_group("enemies")
-	enemy_died.emit(self)
+	enemy_restored.emit(self)
 	if AudioManager:
-		AudioManager.play_sfx("enemy_death", global_position)
+		AudioManager.play_sfx("enemy_restored", global_position)
 	_death_tween = create_tween()
 	_death_tween.tween_property(self, "scale", Vector3.ZERO, 0.3).set_ease(Tween.EASE_IN)
 	_death_tween.tween_callback(queue_free)

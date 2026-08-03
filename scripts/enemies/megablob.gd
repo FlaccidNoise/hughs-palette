@@ -42,7 +42,6 @@ var _phases := [
 
 # --- Preloads ---
 var _shockwave_scene: PackedScene = preload("res://scenes/enemies/shockwave.tscn")
-var _thanks_orb_scene: PackedScene = preload("res://scenes/pickups/thanks_orb.tscn")
 
 # --- Stalk & Lunge params ---
 const APPROACH_SPEED := 1.5
@@ -484,7 +483,7 @@ func _die() -> void:
 	_dying = true
 	velocity = Vector3.ZERO
 	remove_from_group("enemies")
-	enemy_died.emit(self)
+	enemy_restored.emit(self)
 
 	# Paint eruption: splatter in all directions
 	var colors := [
@@ -502,13 +501,12 @@ func _die() -> void:
 		var color: Color = colors[i % colors.size()]
 		PaintManager.splatter(splat_pos, color, DEATH_SPLATTER_RADIUS)
 
-	# Spawn Thanks orbs
+	# Spawn Thanks orbs (pooled — ThanksOrbPool pre-allocates and reuses)
 	for i in DEATH_ORB_COUNT:
-		var orb := _thanks_orb_scene.instantiate() as Area3D
-		get_tree().current_scene.add_child(orb)
 		var angle := randf() * TAU
 		var dist := randf_range(2.0, 8.0)
-		orb.global_position = global_position + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
+		var orb_pos := global_position + Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
+		ThanksOrbPool.spawn_orb(orb_pos)
 
 	# Death tween: flash, freeze, scale down
 	if _boss_mesh:

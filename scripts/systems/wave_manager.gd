@@ -67,6 +67,12 @@ var waves: Array = [
 ]
 
 
+func _ready() -> void:
+	# Wave-end auto-vacuum (docs/thanks-system.md): all live Thanks orbs fly
+	# to the player when a wave ends, whatever the reason (cleared, boss down).
+	wave_completed.connect(ThanksOrbPool.vacuum_all)
+
+
 func configure(spawner: Node3D, player: Node3D, bounds: AABB) -> void:
 	_spawner = spawner
 	_player = player
@@ -198,7 +204,7 @@ func _spawn_boss() -> void:
 			_boss.global_position.z, _level_bounds.position.z + 2.0, _level_bounds.end.z - 2.0
 		)
 
-	_boss.enemy_died.connect(_on_boss_died)
+	_boss.enemy_restored.connect(_on_boss_died)
 	boss_spawned.emit(_boss)
 
 
