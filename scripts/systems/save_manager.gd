@@ -423,6 +423,17 @@ func has_run_snapshot() -> bool:
 	return FileAccess.file_exists(RUN_SUSPEND_PATH)
 
 
+## The suspended wave number for the menu's Resume button, WITHOUT consuming
+## the snapshot. Returns 0 when no valid snapshot exists.
+func peek_run_snapshot_wave() -> int:
+	if not FileAccess.file_exists(RUN_SUSPEND_PATH):
+		return 0
+	var snapshot: Variant = bytes_to_var(FileAccess.get_file_as_bytes(RUN_SUSPEND_PATH))
+	if snapshot is Dictionary:
+		return int(snapshot.get("wave", 0))
+	return 0
+
+
 ## Returns the snapshot and deletes the file — single-use, per §2.5 ("the
 ## slot is consumed at run end... it is deleted when the run ends"). A
 ## missing or unparseable snapshot returns an empty Dictionary rather than

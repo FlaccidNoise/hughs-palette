@@ -13,6 +13,7 @@ var _projectile_scene: PackedScene = preload("res://scenes/spells/purple_project
 
 func _init() -> void:
 	skill_name = "Toxic Lob"
+	color = &"purple"
 	cooldown = 7.0
 	icon_color = Color(0.6, 0.1, 0.9)
 	cast_sound = "spell_cast_purple"
@@ -28,4 +29,4 @@ func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	projectile.global_position = owner_node.global_position + Vector3(0, 0.5, 0)
 
 	if projectile.has_method("setup"):
-		projectile.setup(ctx.aim_dir, owner_node.get_stat(&"damage"))
+		projectile.setup(ctx.aim_dir, damage_scale(owner_node))

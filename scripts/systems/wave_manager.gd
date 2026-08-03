@@ -65,11 +65,11 @@ func _load_config() -> void:
 	victory_pause = _config.get("victory_pause", 3.0)
 
 
-func configure(spawner: Node3D, player: Node3D, bounds: AABB) -> void:
+func configure(spawner: Node3D, player: Node3D, bounds: AABB, start_index: int = 0) -> void:
 	_spawner = spawner
 	_player = player
 	_level_bounds = bounds
-	start_wave(0)
+	start_wave(start_index)
 
 
 ## Begins the wave at wave_index. Emits all_waves_completed if out of range.

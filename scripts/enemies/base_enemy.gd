@@ -51,6 +51,9 @@ var _dying: bool = false
 var _flash_tween: Tween
 var _paint_speed_multiplier: float = 1.0
 var _paint_dot_timer: float = 0.0
+## Bosses set this to 0.1 while channeling: ground-paint ticks are 90%
+## reduced during channels, direct hits stay full (combat-math.md channel rule).
+var channel_paint_resistance: float = 1.0
 var _direct_slow_timer: float = 0.0
 var _direct_dot_timer: float = 0.0
 
@@ -208,10 +211,10 @@ func _sample_debuff_sources(delta: float) -> void:
 		PaintManager.PaintColor.PURPLE:
 			_paint_dot_timer -= delta
 			if _paint_dot_timer <= 0.0:
-				take_damage(PURPLE_DOT_DPS * PAINT_SAMPLE_INTERVAL)
+				take_damage(PURPLE_DOT_DPS * PAINT_SAMPLE_INTERVAL * channel_paint_resistance)
 				_paint_dot_timer = PAINT_SAMPLE_INTERVAL
 		PaintManager.PaintColor.RED:
-			take_damage(RED_DOT_DPS * delta)
+			take_damage(RED_DOT_DPS * delta * channel_paint_resistance)
 
 
 # --- Lifecycle --------------------------------------------------------------

@@ -12,6 +12,7 @@ var _zone_scene: PackedScene = preload("res://scenes/spells/plague_zone.tscn")
 
 func _init() -> void:
 	skill_name = "Plague Creep"
+	color = &"purple"
 	cooldown = 10.0
 	icon_color = Color(0.65, 0.12, 0.92)
 	# Click-location seed — Medium (controller-input.md §2.2).
@@ -27,4 +28,4 @@ func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 
 	# Scale DoT with player damage stat
 	if zone is PlagueZone:
-		(zone as PlagueZone).dot_dps *= owner_node.get_stat(&"damage")
+		(zone as PlagueZone).dot_dps *= damage_scale(owner_node)

@@ -20,7 +20,23 @@ const RANGE_MEDIUM := 8.0
 const RANGE_LONG := 10.0
 
 @export var skill_name: String = "Unnamed"
+## Canon color ("red".."orange"); empty = colorless. Keys the per-color
+## stats that level-up cards move (docs/player-stats.md).
+@export var color: StringName = &""
 @export var cooldown: float = 1.0
+
+var _potency_stat: StringName = &""
+
+
+## Damage multiplier for this skill: global damage stat × the color's potency
+## stat. Cached stat name — the cast path allocates nothing after first use.
+func damage_scale(owner_node: CharacterBody3D) -> float:
+	var scale: float = owner_node.get_stat(&"damage")
+	if color == &"":
+		return scale
+	if _potency_stat == &"":
+		_potency_stat = StringName(String(color) + "_potency")
+	return scale * owner_node.get_stat(_potency_stat)
 @export var icon_color: Color = Color.WHITE
 
 ## Furthest the aim point may sit from the caster, in units. Bounds the reticle

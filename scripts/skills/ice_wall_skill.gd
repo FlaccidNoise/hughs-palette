@@ -18,6 +18,7 @@ var _wall_scene: PackedScene = preload("res://scenes/spells/ice_wall.tscn")
 
 func _init() -> void:
 	skill_name = "Ice Wall"
+	color = &"blue"
 	cooldown = 10.0
 	icon_color = Color(0.27, 0.67, 0.95)
 	# Click-location placement — Medium (controller-input.md §2.2).

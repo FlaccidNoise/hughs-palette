@@ -16,6 +16,7 @@ var _projectile_scene: PackedScene = preload("res://scenes/spells/blue_projectil
 
 func _init() -> void:
 	skill_name = "Frost Spray"
+	color = &"blue"
 	cooldown = 4.0
 	icon_color = Color(0.27, 0.67, 0.95)
 	# Cone — Short (controller-input.md §2.2).
@@ -44,4 +45,4 @@ func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 			projectile.lifetime = projectile_lifetime
 
 		if projectile.has_method("setup"):
-			projectile.setup(spread_dir, owner_node.get_stat(&"damage"))
+			projectile.setup(spread_dir, damage_scale(owner_node))

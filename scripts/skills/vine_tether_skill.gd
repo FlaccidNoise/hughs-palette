@@ -17,6 +17,7 @@ var _tether_scene: PackedScene = preload("res://scenes/spells/vine_tether.tscn")
 
 func _init() -> void:
 	skill_name = "Vine Tether"
+	color = &"green"
 	cooldown = 8.0
 	icon_color = Color(0.18, 0.84, 0.45)
 	# Tether — Medium (controller-input.md §2.2).

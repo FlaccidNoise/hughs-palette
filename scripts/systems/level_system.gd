@@ -161,6 +161,11 @@ func is_choice_open() -> bool:
 	return not _choices.is_empty()
 
 
+## [rerolls_left, banishes_left] — for the card overlay and suspend snapshot.
+func charges() -> Array[int]:
+	return [_rerolls, _banishes]
+
+
 # --- Cards ------------------------------------------------------------------
 
 
@@ -184,6 +189,36 @@ func apply_card(card: Dictionary) -> void:
 	_pending_levels = maxi(_pending_levels - 1, 0)
 	card_applied.emit(card)
 	_present_if_idle()
+
+
+## Rebuilds mid-run state from a suspend snapshot: re-applies every picked
+## card's effect and restores counters without presenting choices
+## (docs/save-and-settings.md §2.5 — cards replay through the normal path).
+func restore(total_thanks: int, picked_cards: Array, rerolls: int, banishes: int) -> void:
+	for card in picked_cards:
+		_apply_to_player(card)
+	_total_thanks = total_thanks
+	_level = 0
+	_thanks_into_level = total_thanks
+	var cost := next_threshold()
+	while cost > 0 and _thanks_into_level >= cost:
+		_thanks_into_level -= cost
+		_level += 1
+		cost = next_threshold()
+	_pending_levels = 0
+	_choices.clear()
+	_rerolls = rerolls
+	_banishes = banishes
+	charges_changed.emit(_rerolls, _banishes)
+	thanks_changed.emit(_total_thanks, _thanks_into_level, cost)
+
+
+## Permanent meta ranks (Fresh Start / Clean Slate) add charges on top of the
+## per-run base (docs/color-economy.md stat tracks).
+func add_bonus_charges(rerolls: int, banishes: int) -> void:
+	_rerolls += rerolls
+	_banishes += banishes
+	charges_changed.emit(_rerolls, _banishes)
 
 
 ## Redraws the open prompt. One charge per run (docs/player-stats.md).

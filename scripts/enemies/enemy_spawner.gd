@@ -37,6 +37,9 @@ var _active_enemies: int = 0
 var _level_bounds: AABB
 var _hp_multiplier: float = 1.0
 var _damage_multiplier: float = 1.0
+## Lifetime count of enemies this spawner spawned that were restored — the
+## run summary's headline number.
+var total_restored: int = 0
 
 
 func configure(min_dist: float, max_dist: float, max_count: int, bounds: AABB = AABB()) -> void:
@@ -201,3 +204,4 @@ func _clamp_to_bounds(pos: Vector3) -> Vector3:
 
 func _on_enemy_restored(_enemy: CharacterBody3D) -> void:
 	_active_enemies -= 1
+	total_restored += 1

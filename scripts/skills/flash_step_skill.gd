@@ -15,6 +15,7 @@ extends Skill
 
 func _init() -> void:
 	skill_name = "Flash Step"
+	color = &"yellow"
 	cooldown = 6.0
 	icon_color = Color(0.99, 0.79, 0.34)
 	# Blink destination — Short (controller-input.md §2.2). This is the only
@@ -30,7 +31,7 @@ func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	var origin: Vector3 = owner_node.global_position
 	var destination: Vector3 = Vector3(ctx.target_pos.x, origin.y, ctx.target_pos.z)
 
-	var damage: float = base_damage * owner_node.get_stat(&"damage")
+	var damage: float = base_damage * damage_scale(owner_node)
 
 	# Origin explosion — paint and damage
 	_explode_at(origin, damage, owner_node)

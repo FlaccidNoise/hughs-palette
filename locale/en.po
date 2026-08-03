@@ -560,3 +560,15 @@ msgstr "Long Reach"
 
 msgid "CARD_COLOR_RANGE_BODY"
 msgstr "+{0}% range for every {1} spell you have equipped."
+
+msgid "BOSS_MEGABLOB"
+msgstr "The Megablob"
+
+msgid "PROMPT_INTRO"
+msgstr "WASD to move · Space to dash (brief invulnerability) · stand in your own paint for buffs"
+
+msgid "SUMMARY_SAVE_ERROR"
+msgstr "Your progress could not be saved — check disk space. This run's rewards may be lost."
+
+msgid "WAVE_VICTORY"
+msgstr "Victory!"

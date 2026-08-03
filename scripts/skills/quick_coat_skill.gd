@@ -16,6 +16,7 @@ const BUFF_SOURCE := &"quick_coat"
 
 func _init() -> void:
 	skill_name = "Quick Coat"
+	color = &"orange"
 	cooldown = 8.0
 	icon_color = Color(0.95, 0.62, 0.04)
 	# Self-cast — Self (controller-input.md §2.2).

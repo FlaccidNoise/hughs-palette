@@ -12,6 +12,7 @@ var _projectile_scene: PackedScene = preload("res://scenes/spells/ricochet_proje
 
 func _init() -> void:
 	skill_name = "Ricochet Bolt"
+	color = &"red"
 	cooldown = 1.2
 	icon_color = Color(0.9, 0.1, 0.1)
 	# Aim-direction projectile — Long (controller-input.md §2.2).
@@ -26,4 +27,4 @@ func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	projectile.global_position = owner_node.global_position + Vector3(0.0, 0.5, 0.0)
 
 	if projectile.has_method("setup"):
-		projectile.setup(ctx.aim_dir, owner_node.get_stat(&"damage"))
+		projectile.setup(ctx.aim_dir, damage_scale(owner_node))

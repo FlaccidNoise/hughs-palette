@@ -14,6 +14,7 @@ const HEAL_AMOUNT := 10.0
 
 func _init() -> void:
 	skill_name = "Mending Drop"
+	color = &"green"
 	cooldown = 4.0
 	icon_color = Color(0.2, 0.8, 0.3)
 	cast_sound = "spell_cast_green"

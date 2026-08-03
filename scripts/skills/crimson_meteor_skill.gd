@@ -11,6 +11,7 @@ var _meteor_scene: PackedScene = preload("res://scenes/spells/meteor_strike.tscn
 
 func _init() -> void:
 	skill_name = "Crimson Meteor"
+	color = &"red"
 	cooldown = 5.0
 	icon_color = Color(0.85, 0.05, 0.05)
 	# Click-location impact point — Medium (controller-input.md §2.2).
@@ -27,4 +28,4 @@ func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	strike.global_position = Vector3(ctx.target_pos.x, 0.0, ctx.target_pos.z)
 
 	if strike.has_method("setup"):
-		strike.setup(owner_node.get_stat(&"damage"))
+		strike.setup(damage_scale(owner_node))

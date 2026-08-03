@@ -18,6 +18,7 @@ const YELLOW_COLOR := Color(0.99, 0.79, 0.15, 1.0)
 
 func _init() -> void:
 	skill_name = "Static Jolt"
+	color = &"yellow"
 	cooldown = 1.5
 	icon_color = Color(0.99, 0.79, 0.15)
 	max_range = RANGE_LONG
@@ -33,7 +34,7 @@ func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	if nearest:
 		var impact_pos := nearest.global_position
 		if nearest.has_method("take_damage"):
-			nearest.take_damage(base_damage * owner_node.get_stat(&"damage"))
+			nearest.take_damage(base_damage * damage_scale(owner_node))
 		if PaintManager:
 			PaintManager.splatter(
 				impact_pos, YELLOW_COLOR, paint_radius, PaintManager.PaintColor.YELLOW

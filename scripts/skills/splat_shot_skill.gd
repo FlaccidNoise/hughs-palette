@@ -11,6 +11,7 @@ var _projectile_scene: PackedScene = preload("res://scenes/spells/red_projectile
 
 func _init() -> void:
 	skill_name = "Splat Shot"
+	color = &"red"
 	cooldown = 0.5
 	icon_color = Color(0.9, 0.2, 0.1)
 	cast_sound = "spell_cast_red"
@@ -26,4 +27,4 @@ func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	projectile.global_position = owner_node.global_position + Vector3(0, 0.5, 0)
 
 	if projectile.has_method("setup"):
-		projectile.setup(ctx.aim_dir, owner_node.get_stat(&"damage"))
+		projectile.setup(ctx.aim_dir, damage_scale(owner_node))

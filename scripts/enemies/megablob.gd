@@ -113,6 +113,9 @@ func _physics_process(delta: float) -> void:
 	if not _target or not is_instance_valid(_target):
 		return
 
+	# Channel rule (combat-math.md): ground-paint ticks are 90% reduced while
+	# channeling Color Drain; direct spell damage stays full.
+	channel_paint_resistance = 0.1 if _state == State.COLOR_DRAIN else 1.0
 	_check_paint_debuffs(delta)
 
 	match _state:

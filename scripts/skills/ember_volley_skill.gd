@@ -17,6 +17,7 @@ var _projectile_scene: PackedScene = preload("res://scenes/spells/ember_projecti
 
 func _init() -> void:
 	skill_name = "Ember Volley"
+	color = &"orange"
 	cooldown = 9.0
 	icon_color = Color(1.0, 0.62, 0.26)
 	# Scatter cone centered on the aim direction — Medium (controller-input.md §2.2).
@@ -28,7 +29,7 @@ func _init() -> void:
 ## on the cast's aim direction.
 func activate(owner_node: CharacterBody3D, ctx: CastContext) -> void:
 	var aim_dir := ctx.aim_dir
-	var damage_mult: float = owner_node.get_stat(&"damage")
+	var damage_mult: float = damage_scale(owner_node)
 	var half_spread: float = deg_to_rad(spread_degrees * 0.5)
 	var launch_up: float = sin(deg_to_rad(launch_angle_degrees))
 	var launch_forward: float = cos(deg_to_rad(launch_angle_degrees))

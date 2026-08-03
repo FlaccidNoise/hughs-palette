@@ -333,6 +333,19 @@ func _test_loadout_picker() -> void:
 		confirmed.size() == 1 and (confirmed[0] as Array).size() == 4,
 		"got %s" % [confirmed])
 
+	# SaveManager seeds a fresh profile with the four starters as string
+	# literals, and MetaCatalog lists them separately. If the two lists drift,
+	# a fresh player gets a slot they cannot fill and the first run is
+	# unstartable — so assert they agree rather than trusting them to.
+	var seeded: Array = SaveManager._default_profile().get("unlocked_spells", [])
+	var missing: PackedStringArray = []
+	for id in MetaCatalog.STARTER_SPELLS:
+		if not seeded.has(String(id)):
+			missing.append(String(id))
+	_check("test_loadout_picker_starters_match_the_seeded_profile",
+		missing.is_empty() and seeded.size() == MetaCatalog.STARTER_SPELLS.size(),
+		"profile seeds %s, catalogue expects %s" % [seeded, MetaCatalog.STARTER_SPELLS])
+
 	_teardown(screen)
 
 
