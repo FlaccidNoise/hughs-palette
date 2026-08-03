@@ -17,7 +17,10 @@ static func _shared_mesh() -> QuadMesh:
 		_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		_material.vertex_color_use_as_albedo = true
 		_mesh = QuadMesh.new()
-		_mesh.size = Vector2(0.14, 0.14)
+		# Legibility floor for the ortho size-20 camera: 0.28 u ≈ 15 px of
+		# screen height. 0.14 u rendered ~7 px and every burst vanished at
+		# gameplay zoom (owner playtest round 4).
+		_mesh.size = Vector2(0.28, 0.28)
 		_mesh.material = _material
 	return _mesh
 

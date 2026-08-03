@@ -29,6 +29,9 @@ func _ready() -> void:
 	_test_shake_hit_scaling_follows_the_damage_ladder()
 	_test_shake_survives_a_missing_rig()
 	_test_hit_stop_is_inert_headless()
+	_test_burst_quads_stay_legible_at_gameplay_zoom()
+	_test_projectile_contact_leaves_a_visible_pop()
+	_test_t1_hit_burst_never_scales_to_invisible()
 
 	print("")
 	print("%d checks, %d failures" % [_checks, _failures])
@@ -152,6 +155,67 @@ func _test_hit_stop_is_inert_headless() -> void:
 		Engine.time_scale == before,
 		"hit_stop leaves time_scale alone headless (%.2f)" % Engine.time_scale
 	)
+
+
+func _test_burst_quads_stay_legible_at_gameplay_zoom() -> void:
+	# Arrange/Act: the shared particle quad, as every burst renders it.
+	var size: float = ImpactVFX._shared_mesh().size.x
+
+	# Assert: >= 0.24 u ≈ 13 px at the ortho size-20 camera. 0.14 u rendered
+	# ~7 px and every burst was invisible in play (playtest round 4).
+	_check(size >= 0.24, "burst quads at least 0.24 u (%.2f)" % size)
+
+
+func _test_projectile_contact_leaves_a_visible_pop() -> void:
+	# Arrange: a red shot and a wall stand-in it just touched.
+	var proj: Area3D = preload("res://scenes/spells/red_projectile.tscn").instantiate()
+	add_child(proj)
+	proj.global_position = Vector3(2.0, 0.5, 0.0)
+	var wall := StaticBody3D.new()
+	add_child(wall)
+	var before := _burst_count()
+
+	# Act
+	proj._handle_hit(wall)
+
+	# Assert: the shot's death spawned a burst node in the scene.
+	_check(_burst_count() > before, "a stopped shot pops at the contact point")
+	wall.queue_free()
+
+
+func _test_t1_hit_burst_never_scales_to_invisible() -> void:
+	# Arrange
+	var enemy: Node3D = preload("res://scenes/enemies/blob_enemy.tscn").instantiate()
+	add_child(enemy)
+	var before := _burst_count()
+
+	# Act: T1 Splat Shot damage (combat-math.md ladder bottom).
+	enemy.take_damage(8.0)
+
+	# Assert: the feel floor keeps the burst at readable strength.
+	var pop := _newest_burst()
+	_check(
+		_burst_count() > before and pop != null and pop.amount >= 12,
+		"a T1 hit (8) still bursts %d particles (>= 12)"
+			% (pop.amount if pop else 0)
+	)
+	enemy.queue_free()
+
+
+func _burst_count() -> int:
+	var count := 0
+	for child in get_children():
+		if child is CPUParticles3D:
+			count += 1
+	return count
+
+
+func _newest_burst() -> CPUParticles3D:
+	var found: CPUParticles3D = null
+	for child in get_children():
+		if child is CPUParticles3D:
+			found = child
+	return found
 
 
 func _check(passed: bool, label: String) -> void:

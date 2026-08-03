@@ -164,7 +164,10 @@ func take_damage(amount: float) -> void:
 	# enemy, not only on the ground (M1 gate feedback). Burst, shake and
 	# hit-stop all scale with what the hit did, anchored to the tier damage
 	# ladder (combat-math.md T1 8 → T4 40; spell-system-design.md Game Feel).
-	var feel := clampf(amount / FEEL_ANCHOR_DAMAGE, 0.0, 1.0)
+	# Floor 0.3: shake and hit-stop stay damage-anchored (T1 = none), but the
+	# burst itself must stay visible at T1's 8 damage — scaling it toward zero
+	# made bread-and-butter hits invisible (owner playtest round 4).
+	var feel := clampf(amount / FEEL_ANCHOR_DAMAGE, 0.3, 1.0)
 	ImpactVFX.burst(
 		get_parent(), global_position + Vector3(0, 0.6, 0), get_restoration_tint(),
 		8 + int(feel * 16.0), 0.8 + feel

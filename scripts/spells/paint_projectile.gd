@@ -31,6 +31,7 @@ func _physics_process(delta: float) -> void:
 
 	_age += delta
 	if _age >= lifetime:
+		ImpactVFX.burst(get_parent(), global_position, paint_color, 10, 1.0)
 		if PaintManager:
 			PaintManager.splatter(global_position, paint_color, paint_radius)
 		if AudioManager:
@@ -53,6 +54,10 @@ func _handle_hit(body: Node3D) -> void:
 	if _hit:
 		return
 	_hit = true
+
+	# The shot must visibly die where it stops — without a pop at the contact
+	# point the hit reads as a pass-through (owner playtests round 3 + 4).
+	ImpactVFX.burst(get_parent(), global_position, paint_color, 14, 1.2)
 
 	if body.is_in_group("enemies"):
 		if base_damage > 0.0 and body.has_method("take_damage"):
