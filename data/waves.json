@@ -1,0 +1,19 @@
+{
+	"comment": "Canon run structure — docs/combat-math.md Run and wave math. 440 total enemies.",
+	"concurrent_cap": 25,
+	"hp_scale_per_wave": 1.12,
+	"damage_scale_per_wave": 1.05,
+	"clear_timeout": 5.0,
+	"victory_pause": 3.0,
+	"waves": [
+		{"duration": 60, "enemy_count": 20, "squad_pool": ["rush", "mixed"]},
+		{"duration": 70, "enemy_count": 28, "squad_pool": ["rush", "mixed", "flankers"]},
+		{"duration": 80, "enemy_count": 36, "squad_pool": ["mixed", "flankers", "skirmish"]},
+		{"duration": 80, "enemy_count": 44, "squad_pool": ["mixed", "skirmish", "ambush"]},
+		{"duration": 85, "enemy_count": 52, "squad_pool": ["flankers", "ambush", "horde"]},
+		{"duration": 90, "enemy_count": 58, "squad_pool": ["skirmish", "ambush", "horde"]},
+		{"duration": 90, "enemy_count": 64, "squad_pool": ["ambush", "horde", "mixed"]},
+		{"duration": 95, "enemy_count": 68, "squad_pool": ["horde", "ambush", "skirmish"]},
+		{"duration": 100, "enemy_count": 70, "squad_pool": ["horde", "ambush", "flankers"], "boss": "megablob"}
+	]
+}

@@ -35,6 +35,8 @@ var _current_interval: float
 var _player: Node3D
 var _active_enemies: int = 0
 var _level_bounds: AABB
+var _hp_multiplier: float = 1.0
+var _damage_multiplier: float = 1.0
 
 
 func configure(min_dist: float, max_dist: float, max_count: int, bounds: AABB = AABB()) -> void:
@@ -42,6 +44,12 @@ func configure(min_dist: float, max_dist: float, max_count: int, bounds: AABB = 
 	max_spawn_distance = max_dist
 	max_enemies = max_count
 	_level_bounds = bounds
+
+
+## Per-wave scaling (docs/combat-math.md): HP ×1.12^wave, damage ×1.05^wave.
+func set_wave_scaling(hp_multiplier: float, damage_multiplier: float) -> void:
+	_hp_multiplier = hp_multiplier
+	_damage_multiplier = damage_multiplier
 
 
 func _ready() -> void:
@@ -161,6 +169,12 @@ func _spawn_enemy() -> void:
 
 func _instantiate_enemy(scene: PackedScene, world_pos: Vector3) -> void:
 	var enemy := scene.instantiate() as CharacterBody3D
+	# Scale BEFORE add_child so base_enemy._ready() seeds hp from the scaled max.
+	enemy.max_hp *= _hp_multiplier
+	if "contact_damage" in enemy:
+		enemy.contact_damage *= _damage_multiplier
+	if "projectile_damage" in enemy:
+		enemy.projectile_damage *= _damage_multiplier
 	get_tree().current_scene.add_child(enemy)
 	enemy.global_position = world_pos
 	_active_enemies += 1

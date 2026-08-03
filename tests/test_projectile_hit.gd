@@ -1,6 +1,6 @@
 extends Node3D
 
-## Regression test: projectile mechanically hits a blob: does a paint projectile mechanically hit a blob?
+## Regression test: a paint projectile must mechanically hit and damage a blob.
 
 const BLOB := preload("res://scenes/enemies/blob_enemy.tscn")
 const PROJECTILE := preload("res://scenes/spells/red_projectile.tscn")
