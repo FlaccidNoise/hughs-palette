@@ -11,8 +11,23 @@ One spine: every transport calls `DevTools.run(cmd, args)`.
 | Transport | Consumer | Status |
 |-----------|----------|--------|
 | In-process (`DevTools.run`) | Headless test suites | Gate 1 (done) |
-| TCP JSON-lines, 127.0.0.1:8642 | Agent via `tools/devctl.py` from Bash | Gate 2 |
+| TCP JSON-lines, 127.0.0.1:8642 | Agent via `tools/devctl.py` from Bash | Gate 2 (done) |
 | Simulated input (`input.*`) | Agent driving menus through real routing | Gate 3 |
+
+## Bridge
+
+`make dev-run` launches windowed with the bridge armed. From Bash:
+
+```sh
+tools/devctl.py state.app
+tools/devctl.py enemy.spawn type=blob rel='[3,0]' count=2
+tools/devctl.py --json '{"cmd": "paint.splat", "args": {"pos": [2, 2], "color": "green"}}'
+tools/devctl.py screenshot                # prints the absolute PNG path
+```
+
+Values parse as JSON when they can, else as strings. Exit codes: 0 ok,
+1 command error, 2 game unreachable. Engine errors land in godot.log —
+read the file, the bridge does not capture them.
 
 `DevTools` is the last autoload (`scripts/systems/dev_tools.gd`). It is inert
 unless BOTH hold:

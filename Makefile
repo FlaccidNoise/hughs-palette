@@ -13,6 +13,9 @@ run: ## Run the game (stdout)
 run-log: ## Run the game, capture output to godot.log
 	$(GODOT) --path $(CURDIR) 2>&1 | tee $(LOG)
 
+dev-run: ## Run with the DevTools bridge armed (tools/devctl.py drives it)
+	HUGH_DEVTOOLS=1 $(GODOT) --path $(CURDIR) 2>&1 | tee $(LOG)
+
 run-headless: ## Run headless for 5 seconds to check for parse/load errors
 	perl -e 'alarm 5; exec @ARGV' $(GODOT) --path $(CURDIR) --headless 2>&1 || true
 

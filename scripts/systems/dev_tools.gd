@@ -28,6 +28,12 @@ const ENEMY_SCENES := {
 	&"megablob": "res://scenes/enemies/megablob.tscn",
 }
 
+const BRIDGE_DEFAULT_PORT := 8642
+
+var _server: TCPServer
+## Each entry: {peer: StreamPeerTCP, buf: String}.
+var _peers: Array[Dictionary] = []
+
 
 func _ready() -> void:
 	_register_all()
@@ -36,6 +42,7 @@ func _ready() -> void:
 		or OS.get_cmdline_user_args().has("--devtools")
 	):
 		enable()
+		start_bridge()
 
 
 ## Arms the registry. Called from _ready when the env gate passes; test suites
@@ -46,6 +53,60 @@ func enable() -> void:
 	enabled = true
 	_backup_saves()
 	print("[DevTools] enabled — %d commands, run(\"help\") lists them" % _commands.size())
+
+
+## Opens the localhost JSON-lines bridge (tools/devctl.py is the client).
+## Called from _ready on env-gated launches; the loopback suite calls it with
+## a test port. Request {"id", "cmd", "args"} → one-line JSON response.
+func start_bridge(port: int = BRIDGE_DEFAULT_PORT) -> Error:
+	if _server:
+		return OK
+	_server = TCPServer.new()
+	var err := _server.listen(port, "127.0.0.1")
+	if err != OK:
+		_server = null
+		push_error("[DevTools] bridge cannot listen on %d (%s) — port in use? Set another via start_bridge" % [port, error_string(err)])
+		return err
+	print("[DevTools] bridge listening on 127.0.0.1:%d" % port)
+	return OK
+
+
+func _process(_delta: float) -> void:
+	if _server == null:
+		return
+	while _server.is_connection_available():
+		_peers.append({"peer": _server.take_connection(), "buf": ""})
+	for i in range(_peers.size() - 1, -1, -1):
+		var entry: Dictionary = _peers[i]
+		var peer: StreamPeerTCP = entry["peer"]
+		peer.poll()
+		var status := peer.get_status()
+		if status == StreamPeerTCP.STATUS_ERROR or status == StreamPeerTCP.STATUS_NONE:
+			_peers.remove_at(i)
+			continue
+		if status != StreamPeerTCP.STATUS_CONNECTED:
+			continue
+		var available := peer.get_available_bytes()
+		if available > 0:
+			entry["buf"] += peer.get_utf8_string(available)
+			var nl: int = (entry["buf"] as String).find("\n")
+			while nl >= 0:
+				var line: String = (entry["buf"] as String).substr(0, nl).strip_edges()
+				entry["buf"] = (entry["buf"] as String).substr(nl + 1)
+				if not line.is_empty():
+					peer.put_data((_handle_bridge_line(line) + "\n").to_utf8_buffer())
+				nl = (entry["buf"] as String).find("\n")
+
+
+func _handle_bridge_line(line: String) -> String:
+	var parsed: Variant = JSON.parse_string(line)
+	if parsed == null or not parsed is Dictionary:
+		return JSON.stringify(
+			{"id": null, "ok": false, "error": 'Malformed JSON — send {"id": 1, "cmd": "help"}'})
+	var request: Dictionary = parsed
+	var result := run(str(request.get("cmd", "")), request.get("args", {}))
+	result["id"] = request.get("id", null)
+	return JSON.stringify(result)
 
 
 ## Executes one command. The single entry point every transport shares.
@@ -100,6 +161,8 @@ func _register_all() -> void:
 	_register("state.app", "Current scene, pause, time scale, fps", _cmd_state_app)
 	_register("state.feel", "Camera trauma + shake setting (feel systems no-op headless)", _cmd_state_feel)
 	_register("profile.restore", "Restore every save file snapshotted at enable()", _cmd_profile_restore)
+	_register("screenshot",
+		"{path?} capture the game viewport to PNG, returns the absolute path", _cmd_screenshot)
 
 
 # ---------------------------------------------------------------------------
@@ -511,6 +574,19 @@ func _cmd_state_feel(_args: Dictionary) -> Dictionary:
 		"shake_setting": SaveManager.get_setting("accessibility", "screen_shake"),
 		"time_scale": Engine.time_scale,
 	})
+
+
+func _cmd_screenshot(args: Dictionary) -> Dictionary:
+	if DisplayServer.get_name() == "headless":
+		return _err("screenshot needs a window — launch via 'make dev-run', not headless")
+	var dir := "user://devtools"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var path := str(args.get("path", "%s/shot_%d.png" % [dir, Time.get_ticks_msec()]))
+	var image := get_viewport().get_texture().get_image()
+	var err := image.save_png(path)
+	if err != OK:
+		return _err("save_png(%s) failed: %s — is the directory writable?" % [path, error_string(err)])
+	return _ok({"path": ProjectSettings.globalize_path(path)})
 
 
 # ---------------------------------------------------------------------------
