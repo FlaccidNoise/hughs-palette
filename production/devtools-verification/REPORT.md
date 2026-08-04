@@ -37,6 +37,15 @@ state, not assumed.
    fast-forward. The driver re-asserts; a proper save/restore of the prior
    scale is a small ImpactFeel change if time-scale testing becomes routine.
 
+## Flow-command sweep (wrap-up addendum)
+
+The full run exercised the natural path, so the jump commands were verified
+separately against a live headless game (8/8): `run.start` from the menu
+(canon starter loadout default), `loadout.equip` live mid-run, `wave.set 5`,
+`boss.spawn` (BOSS state + megablob listed), `enemy.spawn type=megablob`
+(direct path, second boss listed), `run.end abandon`, `profile.restore`.
+Every command in the registry is now proven against a running game.
+
 ## Reproduce
 
 ```sh
