@@ -12,7 +12,7 @@ var _meteor_scene: PackedScene = preload("res://scenes/spells/meteor_strike.tscn
 func _init() -> void:
 	skill_name = "Crimson Meteor"
 	color = &"red"
-	cooldown = 5.0
+	cooldown = 6.0
 	icon_color = Color(0.85, 0.05, 0.05)
 	# Click-location impact point — Medium (controller-input.md §2.2).
 	max_range = RANGE_MEDIUM

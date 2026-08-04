@@ -9,7 +9,7 @@ extends Node3D
 
 @export var delay: float = 0.5
 @export var explosion_radius: float = 6.0
-@export var base_damage: float = 45.0
+@export var base_damage: float = 30.0
 @export var paint_color: Color = Color(0.9, 0.1, 0.1, 1.0)
 @export var paint_radius: float = 6.0
 

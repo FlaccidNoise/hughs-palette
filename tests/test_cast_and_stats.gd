@@ -15,6 +15,7 @@ const PLAYER_SCENE := "res://scenes/player/player.tscn"
 ## Every implemented skill, so a signature or rename regression fails loudly.
 const SKILL_CLASSES := [
 	"SplatShotSkill", "RicochetBoltSkill", "CrimsonMeteorSkill",
+	"SplatterMineSkill", "EruptionSkill", "InfernoWaveSkill",
 	"FrostSpraySkill", "IceWallSkill",
 	"MendingDropSkill", "VineTetherSkill",
 	"StaticJoltSkill", "FlashStepSkill",
@@ -49,6 +50,7 @@ func _ready() -> void:
 	_test_regen(player)
 	_test_dash_iframes(player)
 	_test_range_ladder()
+	_test_red_tier_ladder()
 	_test_roam_limit(targeting, skill_manager)
 	_test_cast_applies_cooldown_reduction(player, skill_manager)
 	_test_range_clamp(player, targeting)
@@ -176,6 +178,9 @@ func _test_range_ladder() -> void:
 		"RicochetBoltSkill": Skill.RANGE_LONG,
 		"StaticJoltSkill": Skill.RANGE_LONG,
 		"CrimsonMeteorSkill": Skill.RANGE_MEDIUM,
+		"SplatterMineSkill": Skill.RANGE_MEDIUM,
+		"EruptionSkill": Skill.RANGE_MEDIUM,
+		"InfernoWaveSkill": Skill.RANGE_SELF,
 		"IceWallSkill": Skill.RANGE_MEDIUM,
 		"VineTetherSkill": Skill.RANGE_MEDIUM,
 		"ToxicLobSkill": Skill.RANGE_MEDIUM,
@@ -196,6 +201,52 @@ func _test_range_ladder() -> void:
 			skill.max_range <= Skill.RANGE_LONG,
 			"%s stays under the 10-unit camera ceiling" % class_id
 		)
+
+
+## The full red line at combat-math.md tier-ladder values — cooldowns on the
+## skills, damages on the entity scenes that carry them.
+func _test_red_tier_ladder() -> void:
+	var cooldowns := {
+		"SplatShotSkill": 0.5,
+		"RicochetBoltSkill": 3.0,
+		"CrimsonMeteorSkill": 6.0,
+		"SplatterMineSkill": 9.0,
+		"EruptionSkill": 12.0,
+		"InfernoWaveSkill": 45.0,
+	}
+	for class_id: String in cooldowns:
+		var skill: Skill = _make_skill(class_id)
+		_check(
+			is_equal_approx(skill.cooldown, cooldowns[class_id]),
+			"%s cooldown %.1fs matches the tier ladder" % [class_id, skill.cooldown]
+		)
+
+	var scene_damage := {
+		"res://scenes/spells/red_projectile.tscn": ["base_damage", 8.0],
+		"res://scenes/spells/ricochet_projectile.tscn": ["base_damage", 18.0],
+		"res://scenes/spells/meteor_strike.tscn": ["base_damage", 30.0],
+		"res://scenes/spells/splatter_mine.tscn": ["blast_damage", 40.0],
+		"res://scenes/spells/inferno_wave.tscn": ["base_damage", 120.0],
+	}
+	for path: String in scene_damage:
+		var node: Node = (load(path) as PackedScene).instantiate()
+		var prop: String = scene_damage[path][0]
+		_check(
+			is_equal_approx(node.get(prop), scene_damage[path][1]),
+			"%s %s = %.0f matches the tier ladder" % [path.get_file(), prop, node.get(prop)]
+		)
+		node.free()
+
+	var eruption: Skill = _make_skill("EruptionSkill")
+	_check(
+		is_equal_approx(eruption.get("base_damage"), 55.0),
+		"Eruption base damage 55 matches the tier ladder"
+	)
+	_check(
+		eruption.target_filter == Skill.TargetFilter.PAINT
+		and eruption.snap_paint_color == PaintManager.PaintColor.RED,
+		"Eruption re-snaps to red paint (controller-input.md R5)"
+	)
 
 
 func _test_roam_limit(targeting: Node3D, skill_manager: Node) -> void:

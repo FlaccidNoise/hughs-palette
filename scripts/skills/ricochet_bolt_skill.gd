@@ -13,7 +13,7 @@ var _projectile_scene: PackedScene = preload("res://scenes/spells/ricochet_proje
 func _init() -> void:
 	skill_name = "Ricochet Bolt"
 	color = &"red"
-	cooldown = 1.2
+	cooldown = 3.0
 	icon_color = Color(0.9, 0.1, 0.1)
 	# Aim-direction projectile — Long (controller-input.md §2.2).
 	max_range = RANGE_LONG

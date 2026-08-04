@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/spells/splatter_mine.gd" id="1_mine"]
+
+[sub_resource type="CylinderMesh" id="Mesh_puddle"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.06
+
+[sub_resource type="StandardMaterial3D" id="Mat_puddle"]
+albedo_color = Color(1, 0.28, 0.34, 0.95)
+emission_enabled = true
+emission = Color(1, 0.2, 0.15, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="CylinderShape3D" id="Shape_trigger"]
+radius = 1.2
+height = 1.6
+
+[node name="SplatterMine" type="Area3D"]
+collision_layer = 0
+collision_mask = 10
+script = ExtResource("1_mine")
+
+[node name="Puddle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("Mesh_puddle")
+surface_material_override/0 = SubResource("Mat_puddle")
+
+[node name="Trigger" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Shape_trigger")

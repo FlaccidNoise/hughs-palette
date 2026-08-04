@@ -9,7 +9,7 @@ extends Area3D
 ## impact point.
 
 @export var speed: float = 18.0
-@export var base_damage: float = 12.0
+@export var base_damage: float = 18.0
 @export var lifetime: float = 4.0
 @export var paint_color: Color = Color(0.9, 0.1, 0.1, 1.0)
 @export var paint_radius: float = 2.5

@@ -634,6 +634,10 @@ func clear_color_in_radius(world_pos: Vector3, color: int, radius: float) -> int
 				cleared += 1
 	if cleared > 0:
 		_queue_brush(cx, cy, cell_radius * ERASE_OVERSCAN, Color.WHITE, STAMP_BRUSH_ERASE)
+		# Consumption reads on every surface, same whole-circle rule as the
+		# render erase above (#103).
+		if _splats:
+			_splats.erase_radius(world_pos, radius)
 	return cleared
 
 
