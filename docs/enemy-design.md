@@ -84,6 +84,7 @@ The before/after should be dramatic:
 | **Post-lunge cooldown** | 1.0s | — |
 | **Attack range** | Melee (lunge) | ~10 units |
 | **Damage interval** | 0.5s | 1.5s (between shots) |
+| **Shot wind-up** | — | 0.35s rear-up + violet glow, inside the 1.5s interval; aim resolves at release |
 | **Thanks dropped** | 1 | 2 |
 
 **Damage reference vs. 100 HP player**: Blob hit = 10% HP. Ranged projectile = 6% HP. Individually manageable, dangerous in groups.
