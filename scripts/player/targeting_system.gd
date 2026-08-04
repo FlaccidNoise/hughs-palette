@@ -79,6 +79,12 @@ const ASSIST_REFERENCE := 60.0
 @export var snap_scan_interval: float = 0.1
 @export var max_snap_results: int = 8
 
+## Dev-only aim point (Vector3, or null when inactive). DevTools `cast.at`
+## sets it around one _try_activate call so an agent can aim without a
+## device; get_raw_point() returns it verbatim, so the cast still runs the
+## full clamp/snap resolution. Same precedent as player.dev_invulnerable.
+var dev_aim_override: Variant = null
+
 var _player: CharacterBody3D
 var _camera: Camera3D
 var _reticle: MeshInstance3D
@@ -178,6 +184,8 @@ func reset() -> void:
 ## Unclamped aim point on the ground plane, for the reticle visual and as the
 ## input to fill_context(). Mouse and pad answer the same question here.
 func get_raw_point() -> Vector3:
+	if dev_aim_override != null:
+		return dev_aim_override
 	if not _player:
 		return Vector3.ZERO
 	if _active_device() == CastContext.Device.GAMEPAD:

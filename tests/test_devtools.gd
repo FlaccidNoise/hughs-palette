@@ -49,6 +49,7 @@ func _ready() -> void:
 	_test_state_paint_counts_and_clear()
 	_test_time_scale()
 	_test_state_player_and_app()
+	_test_cast_at_resolves_through_cast_context()
 
 	print("")
 	print("%d checks, %d failures" % [_checks, _failures])
@@ -257,4 +258,46 @@ func _test_state_player_and_app() -> void:
 	_check(
 		app_state["ok"] and app_state["data"]["headless"] and not app_state["data"]["in_run"],
 		"state.app reports headless and no active run"
+	)
+
+
+func _test_cast_at_resolves_through_cast_context() -> void:
+	# Arrange: slot 1 is Splat Shot (max_range 10) in the canon starter loadout.
+	var sm: Node = _player.get_node(^"SkillManager")
+	var targeting: Node3D = _player.get_node(^"TargetingSystem")
+	var origin: Vector3 = _player.global_position
+
+	# Act + assert: bad slot refused.
+	var bad := DevTools.run("cast.at", {"slot": 9, "rel": [1, 0]})
+	_check(not bad["ok"] and String(bad["error"]).contains("1-4"), "cast.at refuses a bad slot")
+
+	# Act: cast slot 1 three units east of the player.
+	var cast := DevTools.run("cast.at", {"slot": 1, "rel": [3, 0]})
+
+	# Assert: resolved through fill_context — exact target, unit aim, cooldown.
+	_check(cast["ok"], "cast.at casts a ready slot")
+	var d: Dictionary = cast["data"]
+	var target := Vector3(d["target"][0], d["target"][1], d["target"][2])
+	_check(target.is_equal_approx(origin + Vector3(3, 0, 0)), "in-range point resolves verbatim")
+	var aim := Vector3(d["aim_dir"][0], d["aim_dir"][1], d["aim_dir"][2])
+	_check(aim.is_equal_approx(Vector3(1, 0, 0)), "aim_dir points at the target")
+	_check(float(d["cooldown"]) > 0.0, "cast.at starts the real cooldown")
+	_check(targeting.dev_aim_override == null, "aim override is cleared after the cast")
+
+	# Act + assert: a second cast bounces off that cooldown.
+	var blocked := DevTools.run("cast.at", {"slot": 1, "rel": [3, 0]})
+	_check(
+		not blocked["ok"] and String(blocked["error"]).contains("cooling down"),
+		"cast.at refuses a cooling slot with time left"
+	)
+
+	# Act: burn the cooldown, aim far beyond Splat Shot's 10-unit range.
+	sm.cooldown_timers[0] = 0.0
+	var clamped := DevTools.run("cast.at", {"slot": 1, "rel": [50, 0]})
+
+	# Assert: the range clamp pulled the target onto the max_range ring.
+	var far := Vector3(clamped["data"]["target"][0], 0.0, clamped["data"]["target"][2])
+	_check(
+		clamped["ok"] and is_equal_approx(far.distance_to(origin), 10.0),
+		"out-of-range point clamps to max_range"
 	)

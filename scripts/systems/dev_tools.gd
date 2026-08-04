@@ -150,6 +150,8 @@ func _register_all() -> void:
 	_register("grant.color", "{amount} add meta Color to the profile", _cmd_grant_color)
 	_register("loadout.equip",
 		"{ids: [4 spell ids]} equip live (in-run) and persist as last loadout", _cmd_loadout_equip)
+	_register("cast.at",
+		"{slot: 1-4, pos:[x,z]|rel:[dx,dz]} cast that slot at a world point through the real CastContext path", _cmd_cast_at)
 	_register("paint.splat",
 		"{pos, color: red|green|blue|yellow|purple|orange, radius, splatter: bool} paint", _cmd_paint_splat)
 	_register("paint.erase", "{pos, radius} erase paint", _cmd_paint_erase)
@@ -443,6 +445,48 @@ func _cmd_loadout_equip(args: Dictionary) -> Dictionary:
 		p.get_node(^"SkillManager").set_loadout(SkillRegistry.build_loadout(ids))
 		return _ok({"equipped": ids, "live": true})
 	return _ok({"equipped": ids, "live": false})
+
+
+## Casts through the REAL pipeline — TargetingSystem.fill_context (range
+## clamp, arena clamp, enemy snap, paint re-snap) then Skill.activate — by
+## overriding the aim point for exactly one cast. Never calls the skill
+## directly: what this command verifies is the cast path itself.
+func _cmd_cast_at(args: Dictionary) -> Dictionary:
+	var p := _player()
+	if p == null:
+		return _err("No player in the scene")
+	if p.is_dead:
+		return _err("Player is dead — revive via player.hp first")
+	var sm: Node = p.get_node_or_null(^"SkillManager")
+	var targeting: Node3D = p.get_node_or_null(^"TargetingSystem")
+	if sm == null or targeting == null:
+		return _err("Player is missing SkillManager/TargetingSystem — cast.at needs the full player scene")
+	var slot := int(args.get("slot", 0))
+	if slot < 1 or slot > sm.SLOT_COUNT:
+		return _err("slot must be 1-%d (matches the skill bar)" % sm.SLOT_COUNT)
+	var skill: Skill = sm.skills[slot - 1]
+	if skill == null:
+		return _err("Slot %d is empty — loadout.equip fills slots" % slot)
+	var remaining: float = sm.cooldown_timers[slot - 1]
+	if remaining > 0.0:
+		return _err("Slot %d cooling down, %.2fs left — wait, or time.scale to burn it" % [slot, remaining])
+	var pos: Variant = _arg_pos(args)
+	if pos is String:
+		return _err(pos)
+
+	targeting.dev_aim_override = pos
+	sm._try_activate(slot - 1)
+	targeting.dev_aim_override = null
+
+	var ctx: CastContext = sm._ctx
+	return _ok({
+		"slot": slot,
+		"skill": skill.skill_name,
+		"target": _vec(ctx.target_pos),
+		"aim_dir": _vec(ctx.aim_dir),
+		"snapped_enemy": ctx.snapped_enemy.get_instance_id() if ctx.snapped_enemy else null,
+		"cooldown": sm.cooldown_timers[slot - 1],
+	})
 
 
 # ---------------------------------------------------------------------------

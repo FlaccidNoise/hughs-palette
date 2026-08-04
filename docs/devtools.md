@@ -78,6 +78,7 @@ Normal `make run` playtests are untouched. Test suites call
 | Flow | `wave.set`, `boss.spawn`, `run.start`, `run.end` |
 | Player | `player.hp`, `player.god`, `player.teleport` |
 | Grants | `grant.thanks`, `grant.levels`, `grant.color`, `loadout.equip` |
+| Casting | `cast.at` — cast a slot (1-4) at a world point through the real CastContext path (range clamp, enemy snap, paint re-snap); returns the resolved target |
 | Paint | `paint.splat`, `paint.erase`, `paint.corrupt`, `paint.query`, `paint.clear` |
 | Time | `time.scale` (Engine.time_scale 0–20), `time.pause` |
 | Observe | `state.player`, `state.enemies`, `state.wave`, `state.paint`, `state.app`, `state.feel` |
@@ -94,12 +95,14 @@ checks read state instead of assuming VFX.
 `production/devtools-verification/`. 29/29 steps green, see that directory's
 REPORT.md.
 
-Two gotchas that run exposed, both live in the driver:
+One gotcha that run exposed lives in the driver:
 
-- ImpactFeel hit-stop restores `Engine.time_scale` to 1.0, clobbering a
-  devtools fast-forward — re-assert `time.scale` after damage bursts.
 - Run-summary buttons stay disabled through the reveal animation — wait on
   `state.ui` `disabled: false` before clicking.
+
+(The run also exposed ImpactFeel hit-stop clobbering an external
+`Engine.time_scale`; fixed in 295d510 — hit-stop now restores the prior
+scale, no re-assert needed.)
 
 DevTools runs with `PROCESS_MODE_ALWAYS` so the bridge keeps answering while
 the tree is paused (card select, pause menu, `time.pause`).
