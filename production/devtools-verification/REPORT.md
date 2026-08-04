@@ -32,10 +32,10 @@ state, not assumed.
 2. **Megablob identity** (megablob.gd) — the boss inherited
    `enemy_id = &"blob"`, so the enemy_lifecycle.json thanks lookup and any
    id-based tooling misidentified it. Fixed: `&"megablob"` + config entry.
-3. **Hit-stop vs time.scale** (driver-level workaround) — ImpactFeel
-   hit-stop restores `Engine.time_scale` to 1.0, clobbering a devtools
-   fast-forward. The driver re-asserts; a proper save/restore of the prior
-   scale is a small ImpactFeel change if time-scale testing becomes routine.
+3. **Hit-stop vs time.scale** — ImpactFeel hit-stop restored
+   `Engine.time_scale` to a hardcoded 1.0, clobbering a devtools
+   fast-forward. Fixed in 295d510 (restores the prior scale); the driver's
+   re-assert stays as a harmless belt-and-braces.
 
 ## Flow-command sweep (wrap-up addendum)
 
