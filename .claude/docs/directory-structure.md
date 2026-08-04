@@ -11,7 +11,7 @@
 │   ├── camera/                  # Camera controller
 │   ├── player/                  # Player, skill manager, wand
 │   ├── enemies/                 # Base enemy, blob, ranged, megablob, spawner
-│   ├── skills/                  # Skill implementations (7 of 36)
+│   ├── skills/                  # Skill implementations (16 of 36)
 │   ├── spells/                  # Projectile physics
 │   ├── pickups/                 # Thanks orbs
 │   ├── systems/                 # Autoloads (paint, buff, keybind, audio) + non-autoload systems (wave, post-process)
