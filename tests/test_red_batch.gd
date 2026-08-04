@@ -41,6 +41,18 @@ func _ready() -> void:
 	floor_body.add_child(floor_shape)
 	add_child(floor_body)
 
+	# Wall on the world layer (4), like every arena wall — phase E proves the
+	# ricochet bounce raycast sees it.
+	var wall := StaticBody3D.new()
+	wall.collision_layer = 4
+	var wall_shape := CollisionShape3D.new()
+	var wall_box := BoxShape3D.new()
+	wall_box.size = Vector3(1, 3, 20)
+	wall_shape.shape = wall_box
+	wall_shape.position = Vector3(10, 1.5, 0)
+	wall.add_child(wall_shape)
+	add_child(wall)
+
 	_player = (load("res://scenes/player/player.tscn") as PackedScene).instantiate()
 	add_child(_player)
 	_player.global_position = Vector3.ZERO
@@ -213,6 +225,29 @@ func _physics_process(_delta: float) -> void:
 						and mine.global_position.distance_to(Vector3(-6, 0, 3)) < 0.1:
 					oldest_gone = false
 			_check("test_red_mine_cap_fizzles_the_oldest", oldest_gone, "")
+
+		# --- Phase E: Ricochet Bolt bounces off world-layer walls ------------
+		460:
+			var bolt := (
+				load("res://scenes/spells/ricochet_projectile.tscn") as PackedScene
+			).instantiate()
+			add_child(bolt)
+			bolt.name = "BounceBolt"
+			bolt.global_position = Vector3(2, 0.5, 0)
+			bolt.setup(Vector3.RIGHT)
+		520:
+			# 18 u/s covers the 7.5u to the wall face in ~0.42s — by now a
+			# working bounce has it flying back; a broken raycast (the mask-2
+			# regression) sails it through the wall and far past x=12.
+			var bolt := get_node_or_null(^"BounceBolt") as Node3D
+			_check(
+				"test_red_ricochet_bounces_off_world_layer_wall",
+				bolt != null and bolt._bounce_count >= 1 and bolt.global_position.x < 9.0,
+				"bolt %s" % (
+					"gone" if bolt == null
+					else "bounces %d at x=%.1f" % [bolt._bounce_count, bolt.global_position.x]
+				)
+			)
 
 			print("RED BATCH: %d/%d checks passed" % [_passed, _passed + _failed])
 			get_tree().quit(0 if _failed == 0 else 1)

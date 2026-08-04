@@ -49,9 +49,9 @@ func _physics_process(delta: float) -> void:
 		global_position,
 		global_position + _direction * (speed * delta + 0.25)
 	)
-	# Mask 2 = static world geometry (walls/floor) — same layer walls occupy.
-	# We do NOT include layer 4 (enemies) here; enemy hits are via body_entered.
-	ray_params.collision_mask = 2
+	# Mask 4 = world geometry (arena walls/props all sit on layer 4).
+	# Enemies (layer 2) are excluded — the bolt pierces them via overlap.
+	ray_params.collision_mask = 4
 	ray_params.exclude = [self]
 	var result := space_state.intersect_ray(ray_params)
 
@@ -61,7 +61,9 @@ func _physics_process(delta: float) -> void:
 		normal.y = 0.0
 		if normal.length_squared() > 0.001:
 			normal = normal.normalized()
-			_direction = _direction.reflect(normal)
+			# bounce(), not reflect() — Godot's reflect() mirrors across the
+			# plane and leaves a head-on direction unchanged.
+			_direction = _direction.bounce(normal)
 			_direction.y = 0.0
 			_direction = _direction.normalized()
 
