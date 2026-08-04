@@ -163,9 +163,6 @@ def main():
                 last_wave = wave["wave"]
                 print(f"  ... wave {last_wave} ({wave.get('state')})", flush=True)
             br.cmd("enemy.kill", all=True)
-            # Hit-stop from those kills restores Engine.time_scale to 1.0 —
-            # re-assert the fast-forward every sweep.
-            br.cmd("time.scale", value=8.0)
             time.sleep(1.0)
         note("reached the boss wave", br.wave().get("state") == "BOSS",
              f"cards clicked along the way: {cards_taken}")

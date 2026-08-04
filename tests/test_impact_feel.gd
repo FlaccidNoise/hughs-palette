@@ -29,6 +29,7 @@ func _ready() -> void:
 	_test_shake_hit_scaling_follows_the_damage_ladder()
 	_test_shake_survives_a_missing_rig()
 	_test_hit_stop_is_inert_headless()
+	await _test_hit_stop_restores_an_external_time_scale()
 	_test_burst_quads_stay_legible_at_gameplay_zoom()
 	_test_projectile_contact_leaves_a_visible_pop()
 	_test_t1_hit_burst_never_scales_to_invisible()
@@ -155,6 +156,27 @@ func _test_hit_stop_is_inert_headless() -> void:
 		Engine.time_scale == before,
 		"hit_stop leaves time_scale alone headless (%.2f)" % Engine.time_scale
 	)
+
+
+func _test_hit_stop_restores_an_external_time_scale() -> void:
+	# Arrange: an external system (devtools fast-forward) owns the scale.
+	Engine.time_scale = 3.0
+
+	# Act: freeze, overlap a second freeze, let the owning timer restore.
+	# _hit_stop_apply bypasses only the headless guard.
+	ImpactFeel._hit_stop_apply(self, 0.01, 0.05)
+	ImpactFeel._hit_stop_apply(self, 0.01, 0.05)
+	var frozen := Engine.time_scale
+	await get_tree().create_timer(0.05, true, false, true).timeout
+
+	# Assert
+	_check(is_equal_approx(frozen, 0.05), "hit-stop freezes time (%.2f)" % frozen)
+	_check(
+		is_equal_approx(Engine.time_scale, 3.0),
+		"the restore gives back the external scale, not 1.0 (%.2f)"
+			% Engine.time_scale
+	)
+	Engine.time_scale = 1.0
 
 
 func _test_burst_quads_stay_legible_at_gameplay_zoom() -> void:

@@ -30,6 +30,11 @@ const HIT_STOP_TIME_SCALE := 0.05
 ## Monotonic id: an overlapping hit-stop takes ownership and the stale
 ## timer's restore becomes a no-op, so time_scale can never stick low.
 static var _hitstop_id := 0
+## Captured when a stop begins (not on overlaps): the restore must give back
+## whatever scale an external system owned (devtools fast-forward, a future
+## slow-mo), never a hardcoded 1.0.
+static var _restore_scale := 1.0
+static var _stopped := false
 
 
 ## Camera shake for a damage number, per the Game Feel escalation table.
@@ -60,8 +65,15 @@ static func hit_stop(
 ) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	_hit_stop_apply(node, duration, time_scale)
+
+
+static func _hit_stop_apply(node: Node, duration: float, time_scale: float) -> void:
 	if not node.is_inside_tree():
 		return
+	if not _stopped:
+		_restore_scale = Engine.time_scale
+		_stopped = true
 	Engine.time_scale = time_scale
 	_hitstop_id += 1
 	var id := _hitstop_id
@@ -70,5 +82,6 @@ static func hit_stop(
 	node.get_tree().create_timer(duration, true, false, true).timeout.connect(
 		func() -> void:
 			if id == _hitstop_id:
-				Engine.time_scale = 1.0
+				Engine.time_scale = _restore_scale
+				_stopped = false
 	)
