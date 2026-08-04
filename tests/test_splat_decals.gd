@@ -5,8 +5,10 @@ extends Node3D
 ## pool throws ballistic droplets from every impact; where they land decides
 ## where marks appear. These checks cover droplet spawn/settle, wall marks
 ## from real trajectories, orientation, small-splotch sizing, floor grid
-## stamps, enemy attach/follow, the per-enemy cap, release-on-free, and
-## dedup saturation under repeated same-spot impacts.
+## stamps, enemy attach/follow, the per-enemy cap, release-on-free, dedup
+## saturation under repeated same-spot impacts, and the erase/corrupt hook
+## that keeps the decal layer coherent with paint removal and inversion
+## (#103).
 
 const RED := Color(1.0, 0.278, 0.341)
 const SATURATE_START := 130
@@ -216,6 +218,62 @@ func _physics_process(_delta: float) -> void:
 				_pool.follow_total() == 0,
 				"follow_total = %d after enemy freed" % _pool.follow_total()
 			)
+		260:
+			# Saturate droplets are long dead (last burst frame 159 + 1.5s cap).
+			_check(
+				"test_splat_pool_droplets_dead_before_corrupt_phase",
+				_pool.droplet_count() == 0,
+				"%d droplets alive — phase timing broken" % _pool.droplet_count()
+			)
+			# Act: corrupt a disc covering the wall splats near z=0.
+			PaintManager.corrupt_radius(Vector3(4.5, 0.0, 0.0), 3.0)
+		261:
+			# Assert: RED (r=1.0) tints to r≈0.43 under the compositor formula.
+			var tinted := 0
+			for decal in _visible_decals():
+				if decal.modulate.r < 0.6:
+					tinted += 1
+			_check(
+				"test_splat_pool_corrupt_radius_tints_decals_in_disc",
+				tinted >= 1,
+				"no decal darkened below r=0.6"
+			)
+			# Act: corrupt the same disc again.
+			PaintManager.corrupt_radius(Vector3(4.5, 0.0, 0.0), 3.0)
+		262:
+			# Assert: corruption applies once — a double-tinted RED falls
+			# below r=0.3.
+			var stacked := ""
+			for decal in _visible_decals():
+				if decal.modulate.r < 0.3:
+					stacked = "%s at r=%.2f" % [decal.name, decal.modulate.r]
+			_check(
+				"test_splat_pool_corrupt_applies_once_per_decal",
+				stacked == "",
+				"stacked tint: %s" % stacked
+			)
+			# Act: vacuum the whole splat field.
+			PaintManager.erase_radius(Vector3(4.5, 0.0, 0.0), 12.0)
+		263:
+			# Assert: erase clears the decal layer, not just the grid (#103).
+			_check(
+				"test_splat_pool_erase_radius_clears_decals",
+				_pool.active_count() == 0,
+				"%d decals survive the erase" % _pool.active_count()
+			)
+		264, 265, 266:
+			# Act: fresh bursts at the erased spot.
+			PaintManager.splatter(Vector3(4.5, 0.0, 0.0), RED, 2.0)
+		360:
+			# Assert: erased slots accept fresh paint — the dedup mirror was
+			# released with the decals.
+			_check(
+				"test_splat_pool_erased_wall_accepts_fresh_paint",
+				_pool.active_count() > 0,
+				"no decal after three fresh bursts — dedup mirror stale"
+			)
+			print("SPLAT DECALS: %d/%d checks passed" % [_passed, _passed + _failed])
+			get_tree().quit(0 if _failed == 0 else 1)
 		_:
 			var n := _frame - SATURATE_START
 			if n >= 0 and n < SATURATE_IMPACTS:
@@ -232,5 +290,3 @@ func _physics_process(_delta: float) -> void:
 					"active %d vs %d at 10 impacts — pool churns"
 					% [active, _count_at_mid]
 				)
-				print("SPLAT DECALS: %d/%d checks passed" % [_passed, _passed + _failed])
-				get_tree().quit(0 if _failed == 0 else 1)

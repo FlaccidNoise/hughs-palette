@@ -96,6 +96,14 @@ const ENEMY_ATTACH_MIN_HEIGHT := 0.25
 ## projection, so a splat never smears across a perpendicular corner.
 const NORMAL_FADE := 0.3
 
+## Corrupted-decal tint — the ground compositor's exact formula and defaults
+## (shaders/canvas_paint_composite.gdshader): desaturate toward Rec. 601
+## luma, darken, add the oily sheen. Decals and ground must read as the same
+## corruption; change the shader, change these.
+const CORRUPT_DESATURATE := 0.35
+const CORRUPT_DARKEN := 0.45
+const CORRUPT_SHEEN := Vector3(0.06, 0.03, 0.08)
+
 ## White splat silhouettes, injected by PaintManager — the same set the
 ## ground render uses, so on-geometry splats match the floor's look.
 var brushes: Array[Texture2D] = []
@@ -140,6 +148,8 @@ var _slot_world := PackedByteArray()
 var _slot_pos := PackedVector3Array()
 var _slot_color := PackedColorArray()
 var _slot_threshold_sq := PackedFloat32Array()
+## 1 = already tinted by corrupt_radius — corruption applies once per decal.
+var _slot_corrupt := PackedByteArray()
 
 
 func _ready() -> void:
@@ -156,6 +166,7 @@ func _ready() -> void:
 	_slot_pos.resize(POOL_SIZE)
 	_slot_color.resize(POOL_SIZE)
 	_slot_threshold_sq.resize(POOL_SIZE)
+	_slot_corrupt.resize(POOL_SIZE)
 	_drop_pos.resize(MAX_DROPLETS)
 	_drop_vel.resize(MAX_DROPLETS)
 	_drop_color.resize(MAX_DROPLETS)
@@ -221,12 +232,68 @@ func clear_all() -> void:
 	for i in POOL_SIZE:
 		_decals[i].visible = false
 		_slot_world[i] = 0
+		_slot_corrupt[i] = 0
 		_release_follow(i)
 	_q_count = 0
 	_next = 0
 	_drop_count = 0
 	if _droplet_mm:
 		_droplet_mm.visible_instance_count = 0
+
+
+## Hide every decal — wall, prop and enemy-attached — inside the XZ disc.
+## Same footprint geometry as the grid ops: a disc in XZ, full height.
+## PaintManager.erase_radius forwards here so paint removal (Megablob
+## vacuum, boss erasure) reads on every surface, not just the floor (#103).
+##
+##   pool.erase_radius(megablob.global_position, vacuum_radius)
+func erase_radius(center: Vector3, radius: float) -> void:
+	var r_sq := radius * radius
+	for i in POOL_SIZE:
+		var decal := _decals[i]
+		if not decal.visible:
+			continue
+		var dx := decal.global_position.x - center.x
+		var dz := decal.global_position.z - center.z
+		if dx * dx + dz * dz > r_sq:
+			continue
+		decal.visible = false
+		_slot_world[i] = 0
+		_slot_corrupt[i] = 0
+		_release_follow(i)
+
+
+## Tint every decal inside the XZ disc to the corrupted look, once per decal
+## — corruption does not stack. Never spawns decals, matching the grid rule
+## that corruption only inverts existing paint. PaintManager.corrupt_radius
+## forwards here (M3 Corruptor inversion, #103).
+##
+##   pool.corrupt_radius(corruptor.global_position, invert_radius)
+func corrupt_radius(center: Vector3, radius: float) -> void:
+	var r_sq := radius * radius
+	for i in POOL_SIZE:
+		var decal := _decals[i]
+		if not decal.visible or _slot_corrupt[i] == 1:
+			continue
+		var dx := decal.global_position.x - center.x
+		var dz := decal.global_position.z - center.z
+		if dx * dx + dz * dz > r_sq:
+			continue
+		var c := decal.modulate
+		# Rec. 601 luma, matching the compositor shader.
+		var luma := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+		var sick := Color(
+			lerpf(c.r, luma, CORRUPT_DESATURATE) * CORRUPT_DARKEN + CORRUPT_SHEEN.x,
+			lerpf(c.g, luma, CORRUPT_DESATURATE) * CORRUPT_DARKEN + CORRUPT_SHEEN.y,
+			lerpf(c.b, luma, CORRUPT_DESATURATE) * CORRUPT_DARKEN + CORRUPT_SHEEN.z,
+			c.a
+		)
+		decal.modulate = sick
+		_slot_corrupt[i] = 1
+		# Dedup must track the tinted colour, so the original colour can be
+		# painted back over the corrupted spot.
+		if _slot_world[i] == 1:
+			_slot_color[i] = sick
 
 
 ## Live decal count. Test/debug introspection.
@@ -471,6 +538,7 @@ func _acquire() -> int:
 	var idx := _next
 	_next = (_next + 1) % POOL_SIZE
 	_slot_world[idx] = 0
+	_slot_corrupt[idx] = 0
 	_release_follow(idx)
 	return idx
 

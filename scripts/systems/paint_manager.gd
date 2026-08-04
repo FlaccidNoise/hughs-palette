@@ -428,6 +428,9 @@ func erase_radius(world_pos: Vector3, radius: float) -> void:
 	var cell_radius := radius / _cell_size
 	_erase_disc(cx, cy, cell_radius)
 	_queue_brush(cx, cy, cell_radius * ERASE_OVERSCAN, Color.WHITE, STAMP_BRUSH_ERASE)
+	# Removal must read on every surface — walls and enemies too (#103).
+	if _splats:
+		_splats.erase_radius(world_pos, radius)
 
 
 ## Erase paint along a line segment with the given width.
@@ -743,6 +746,9 @@ func _set_spent_in_radius(world_pos: Vector3, radius: float, spent: bool) -> voi
 ## (docs/boss-palette.md). Colour bits survive.
 func corrupt_radius(world_pos: Vector3, radius: float) -> void:
 	_set_corrupt_in_radius(world_pos, radius, true)
+	# Inversion must read on every surface — walls and enemies too (#103).
+	if _splats:
+		_splats.corrupt_radius(world_pos, radius)
 
 
 ## Cleanse corruption inside the radius, preserving the underlying colour.
