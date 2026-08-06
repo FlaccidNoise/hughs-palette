@@ -6,6 +6,7 @@ screenshot.png
 godot.log
 godot_stdout.log
 godot_stderr.log
+validate.log
 
 # Game Studios framework (session ephemera)
 production/session-logs/
