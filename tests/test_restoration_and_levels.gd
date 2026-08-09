@@ -1,7 +1,7 @@
 extends Node3D
 
 ## Headless assertions for the M1 restoration lifecycle and level-up system.
-## Run: ~/Downloads/Godot.app/Contents/MacOS/Godot --path . --headless \
+## Run: godot --path . --headless \
 ##          res://tests/test_restoration_and_levels.tscn
 ## Exit code is the failure count clamped to 1, so CI can gate on it. It runs
 ## as a scene rather than with --script because the assertions need the

@@ -3,7 +3,7 @@ extends Node3D
 ## Headless assertions for the impact-feel pathway: trauma shake math, the
 ## accessibility screen_shake setting, damage-anchored shake scaling, and the
 ## headless hit-stop guard.
-## Run: ~/Downloads/Godot.app/Contents/MacOS/Godot --path . --headless \
+## Run: godot --path . --headless \
 ##          res://tests/test_impact_feel.tscn
 ## Runs as a scene because add_trauma reads the SaveManager autoload.
 ##

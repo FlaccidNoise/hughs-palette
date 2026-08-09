@@ -4,7 +4,7 @@ extends Node3D
 ## (docs/devtools.md): the real app flow (scenes/app.tscn) driven only
 ## through injected events — the same routing a keyboard and mouse use, so
 ## the menu_screen.gd visibility gate and focus rules apply.
-## Run: ~/Downloads/Godot.app/Contents/MacOS/Godot --path . --headless \
+## Run: godot --path . --headless \
 ##          res://tests/test_devtools_ui.tscn
 
 const APP_SCENE := "res://scenes/app.tscn"

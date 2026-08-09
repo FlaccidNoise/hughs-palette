@@ -3,7 +3,7 @@ extends Node
 ## Headless assertions for the M1 SaveManager work: profile round-trip,
 ## corrupt-primary→backup fallback, suspend single-use consume, and the
 ## KeybindManager per-device-class merge fix.
-## Run: ~/Downloads/Godot.app/Contents/MacOS/Godot --path . --headless \
+## Run: godot --path . --headless \
 ##          res://tests/test_save_system.tscn
 ## Exit code is the failure count clamped to 1.
 ##

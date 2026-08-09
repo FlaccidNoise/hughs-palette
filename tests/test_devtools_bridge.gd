@@ -3,7 +3,7 @@ extends Node3D
 ## Headless loopback assertions for the DevTools TCP bridge
 ## (docs/devtools.md): a real StreamPeerTCP client connects to the in-process
 ## server and exercises the JSON-lines protocol end to end.
-## Run: ~/Downloads/Godot.app/Contents/MacOS/Godot --path . --headless \
+## Run: godot --path . --headless \
 ##          res://tests/test_devtools_bridge.tscn
 
 ## Off the default port so a live dev-run game never collides with the suite.

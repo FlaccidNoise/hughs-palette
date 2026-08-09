@@ -1,7 +1,7 @@
 extends Node3D
 
 ## Headless assertions for the DevTools command registry (docs/devtools.md).
-## Run: ~/Downloads/Godot.app/Contents/MacOS/Godot --path . --headless \
+## Run: godot --path . --headless \
 ##          res://tests/test_devtools.tscn
 ## Runs as a scene because every command reads the autoloads. Exit code is
 ## the failure count clamped to 1.

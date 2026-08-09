@@ -1,7 +1,7 @@
 extends Node
 
 ## Headless assertions for the M0 CastContext + stat engine work.
-## Run: ~/Downloads/Godot.app/Contents/MacOS/Godot --path . --headless \
+## Run: godot --path . --headless \
 ##          res://tests/test_cast_and_stats.tscn
 ## Exit code is the failure count clamped to 1, so CI can gate on it. It runs
 ## as a scene rather than with --script because the assertions need the

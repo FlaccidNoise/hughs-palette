@@ -1,4 +1,6 @@
-GODOT := ~/Downloads/Godot.app/Contents/MacOS/Godot
+# Godot 4.6 binary. Uses `godot` from PATH; override for a non-PATH install:
+#   make run GODOT=~/Downloads/Godot.app/Contents/MacOS/Godot
+GODOT ?= godot
 PROJECT := $(CURDIR)/project.godot
 LOG := $(CURDIR)/godot.log
 VALIDATE_LOG := $(CURDIR)/validate.log

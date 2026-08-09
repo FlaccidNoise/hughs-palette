@@ -10,7 +10,7 @@ extends Node3D
 ## 3-mine cap, Eruption's consume-and-scale payoff, and Inferno Wave's
 ## crossing damage + ring paint flood.
 ##
-## Run: ~/Downloads/Godot.app/Contents/MacOS/Godot --path . --headless \
+## Run: godot --path . --headless \
 ##          res://tests/test_red_batch.tscn
 
 const RED_LOADOUT: Array = [

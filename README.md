@@ -11,11 +11,17 @@ resource: you mix it, spend it, and run out of it.
 <https://godotengine.org/download>. The project pins `4.6` in
 `project.godot` — older 4.x releases will fail to open the scenes.
 
-The `Makefile` calls Godot as `godot`, so put it on your `PATH`:
+The `Makefile` invokes `godot` from your `PATH`:
 
 ```bash
 # macOS, after dragging Godot.app to /Applications
 ln -s /Applications/Godot.app/Contents/MacOS/Godot /usr/local/bin/godot
+```
+
+If you would rather not touch `PATH`, point any target at the binary directly:
+
+```bash
+make run GODOT=~/Downloads/Godot.app/Contents/MacOS/Godot
 ```
 
 ## Run it
