@@ -69,4 +69,4 @@ Every task follows: **Question → Options → Decision → Draft → Approval**
 
 Work is tracked in jtbug, group `painter`. The MCP server `jtbug` is registered via `.mcp.json` (actor `claude-painter`). Check `briefing` at session start. File discovered problems with `bug_create` into group `painter` instead of fixing out-of-scope things inline. Reference bugs as `#N` in commits.
 
-CLI fallback: `BUG_URL=https://${BUG_HOST} BUG_ACTOR=claude-painter node <repos>/jtBugTracking/packages/cli/bin/bug.js <cmd>`
+CLI fallback: `BUG_URL=${BUG_URL} BUG_ACTOR=claude-painter node <repos>/jtBugTracking/packages/cli/bin/bug.js <cmd>`
