@@ -36,6 +36,28 @@ const SOUND_PRIORITY: Dictionary = {
 	"paint_splat": Priority.LOW,
 }
 
+## Maps sound name → asset path. Kenney CC0 audio (docs/audio-design.md);
+## color-family and impact character chosen per §3.3 and Appendix A.
+const SOUND_PATHS: Dictionary = {
+	"spell_cast_red":    "res://assets/audio/kenney_impact_sounds/Audio/impactWood_light_000.ogg",
+	"spell_cast_blue":   "res://assets/audio/kenney_impact_sounds/Audio/impactGlass_light_000.ogg",
+	"spell_cast_green":  "res://assets/audio/kenney_impact_sounds/Audio/impactSoft_medium_000.ogg",
+	"spell_cast_yellow": "res://assets/audio/kenney_impact_sounds/Audio/impactMetal_light_000.ogg",
+	"spell_cast_purple": "res://assets/audio/kenney_impact_sounds/Audio/impactSoft_heavy_000.ogg",
+	"spell_cast_orange": "res://assets/audio/kenney_impact_sounds/Audio/impactMetal_medium_000.ogg",
+	"spell_impact":      "res://assets/audio/kenney_impact_sounds/Audio/impactGeneric_light_000.ogg",
+	"paint_splat":       "res://assets/audio/kenney_impact_sounds/Audio/impactSoft_heavy_002.ogg",
+	"enemy_hit":         "res://assets/audio/kenney_impact_sounds/Audio/impactPunch_medium_000.ogg",
+	"enemy_restored":    "res://assets/audio/kenney_interface_sounds/Audio/confirmation_001.ogg",
+	"player_hit":        "res://assets/audio/kenney_impact_sounds/Audio/impactPunch_heavy_000.ogg",
+	"ui_move":           "res://assets/audio/kenney_interface_sounds/Audio/scroll_001.ogg",
+	"ui_confirm":        "res://assets/audio/kenney_interface_sounds/Audio/click_001.ogg",
+	"ui_back":           "res://assets/audio/kenney_interface_sounds/Audio/back_001.ogg",
+	"ui_denied":         "res://assets/audio/kenney_interface_sounds/Audio/error_001.ogg",
+	"ui_tick":           "res://assets/audio/kenney_interface_sounds/Audio/tick_001.ogg",
+	"ui_purchase":       "res://assets/audio/kenney_interface_sounds/Audio/confirmation_002.ogg",
+}
+
 ## Maps sound name → AudioStream resource.
 var _sounds: Dictionary = {}
 
@@ -95,6 +117,11 @@ func play_sfx_2d(sound_name: String, volume_db: float = 0.0, pitch_override: flo
 	_player_2d.play()
 
 
+## Returns true if `sound_name` is registered and can be played.
+func has_sound(sound_name: String) -> bool:
+	return _sounds.has(sound_name)
+
+
 ## Finds a pool slot for `priority`: a free slot first, round-robin for even
 ## wear; failing that, the lowest-priority playing slot below `priority`.
 ## Returns -1 if every slot holds equal-or-higher priority audio.
@@ -152,90 +179,16 @@ func _create_sfx_pool() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Sound registry — placeholder procedural tones
+# Sound registry
 # ---------------------------------------------------------------------------
-# All sounds below are generated tones. Replace AudioStream resources here
-# when real audio assets arrive — no other code changes needed.
+# Kenney CC0 audio (assets/audio/kenney_impact_sounds/,
+# assets/audio/kenney_interface_sounds/). See docs/audio-design.md for the
+# sound design spec.
+#
+# Boss cues are per-boss restoration cues (docs/audio-design.md §3.6
+# "Boss defeat"), not implemented yet. boss_roar is retired — a roar is
+# a monster dying, and every boss defeat in this game is a restoration.
 
 func _register_sounds() -> void:
-	# Spell casts — each color has a distinct pitch character
-	_sounds["spell_cast_red"]    = _generate_tone(440.0, 0.15)   # sharp attack
-	_sounds["spell_cast_blue"]   = _generate_tone(330.0, 0.20)   # cool, lower
-	_sounds["spell_cast_green"]  = _generate_tone(523.0, 0.25)   # warm, mid-high
-	_sounds["spell_cast_yellow"] = _generate_tone(660.0, 0.10)   # quick zap
-	_sounds["spell_cast_purple"] = _generate_tone(277.0, 0.30)   # deep, ominous
-	_sounds["spell_cast_orange"] = _generate_tone(550.0, 0.12)   # fiery snap
-
-	# Impact and environment
-	_sounds["spell_impact"]  = _generate_tone(220.0, 0.10)       # projectile thud
-	_sounds["paint_splat"]   = _generate_tone(180.0, 0.15)       # wet splat, lower
-
-	# Enemy feedback
-	_sounds["enemy_hit"]      = _generate_tone(350.0, 0.08)              # quick hit confirmation
-	_sounds["enemy_restored"] = _generate_sweep_tone(100.0, 200.0, 0.40) # rising restoration tone
-
-	# Player feedback
-	_sounds["player_hit"] = _generate_tone(150.0, 0.20)          # heavy player impact
-
-	# Boss cues are per-boss restoration cues (docs/audio-design.md §3.6
-	# "Boss defeat"), not implemented yet. boss_roar is retired — a roar is
-	# a monster dying, and every boss defeat in this game is a restoration.
-
-
-# ---------------------------------------------------------------------------
-# Procedural tone generators (placeholders only)
-# ---------------------------------------------------------------------------
-
-## Generate a sine tone at a fixed frequency with a linear amplitude fade.
-func _generate_tone(frequency: float, duration: float, volume: float = 0.8) -> AudioStreamWAV:
-	var sample_rate := 22050
-	var num_samples := int(sample_rate * duration)
-	var data := PackedByteArray()
-	data.resize(num_samples * 2)  # 16-bit samples = 2 bytes each
-
-	for i in num_samples:
-		var t := float(i) / sample_rate
-		var envelope := clampf(1.0 - t / duration, 0.0, 1.0)  # linear fade out
-		var sample := sin(t * frequency * TAU) * volume * envelope
-		var sample_int := clampi(int(sample * 32767), -32768, 32767)
-		data[i * 2]     = sample_int & 0xFF
-		data[i * 2 + 1] = (sample_int >> 8) & 0xFF
-
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = sample_rate
-	stream.stereo = false
-	stream.data = data
-	return stream
-
-
-## Generate a sine tone that linearly sweeps from start_freq to end_freq.
-## Used for enemy_restored: one octave rise (100 Hz → 200 Hz) — restoration
-## rises, it never falls (a descending sweep reads as a death sound).
-func _generate_sweep_tone(start_freq: float, end_freq: float, duration: float, volume: float = 0.8) -> AudioStreamWAV:
-	var sample_rate := 22050
-	var num_samples := int(sample_rate * duration)
-	var data := PackedByteArray()
-	data.resize(num_samples * 2)
-
-	var phase := 0.0
-	for i in num_samples:
-		var t := float(i) / sample_rate
-		var progress := t / duration
-		var freq := lerpf(start_freq, end_freq, progress)
-		var envelope := clampf(1.0 - progress, 0.0, 1.0)  # linear fade out
-		var sample := sin(phase * TAU) * volume * envelope
-		phase += freq / sample_rate
-		# Keep phase in [0, 1] to avoid float precision drift over long samples
-		if phase >= 1.0:
-			phase -= 1.0
-		var sample_int := clampi(int(sample * 32767), -32768, 32767)
-		data[i * 2]     = sample_int & 0xFF
-		data[i * 2 + 1] = (sample_int >> 8) & 0xFF
-
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = sample_rate
-	stream.stereo = false
-	stream.data = data
-	return stream
+	for sound_name in SOUND_PATHS:
+		_sounds[sound_name] = load(SOUND_PATHS[sound_name])

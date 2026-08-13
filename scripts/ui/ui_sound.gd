@@ -53,9 +53,6 @@ static func _play(event: String) -> void:
 	var audio := tree.root.get_node_or_null(^"/root/AudioManager")
 	if audio == null:
 		return
-	# `has_sound` does not exist on AudioManager yet. Once the audio owner adds
-	# it and registers the events below, menu audio starts working with no
-	# change here.
 	if not audio.has_method(&"has_sound") or not audio.has_sound(event):
 		if not _warned.has(event):
 			_warned[event] = true

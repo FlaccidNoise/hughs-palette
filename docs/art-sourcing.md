@@ -55,12 +55,27 @@ for use.
 | KayKit Character Pack: Skeletons | Kay Lousberg | CC0 | kaylousberg.com | 2026-07-01 |
 | KayKit Dungeon Remastered | Kay Lousberg | CC0 | kaylousberg.com | 2026-07-01 |
 | KayKit Medieval Hexagon Pack | Kay Lousberg | CC0 | kaylousberg.com | 2026-07-01 |
+| Kenney Splat Pack | Kenney | CC0 | https://kenney.nl/assets/splat-pack | 2026-08-12 |
+| Kenney Particle Pack | Kenney | CC0 | https://kenney.nl/assets/particle-pack | 2026-08-12 |
+| Kenney Smoke Particles | Kenney | CC0 | https://kenney.nl/assets/smoke-particles | 2026-08-12 |
+| Kenney UI Pack: Adventure | Kenney | CC0 | https://kenney.nl/assets/ui-pack-adventure | 2026-08-12 |
+| Kenney Fantasy UI Borders | Kenney | CC0 | https://kenney.nl/assets/fantasy-ui-borders | 2026-08-12 |
+| Kenney Impact Sounds | Kenney | CC0 | https://kenney.nl/assets/impact-sounds | 2026-08-12 |
+| Kenney Interface Sounds | Kenney | CC0 | https://kenney.nl/assets/interface-sounds | 2026-08-12 |
 
-All four verified directly against their bundled `LICENSE.txt` files in
-`addons/*/LICENSE.txt` (or `addons/*/Assets/LICENSE.txt`) during this pass —
-each states CC0 explicitly, attribution requested but "not mandatory."
-No credits-screen entry is required for these, but crediting Kay Lousberg
-costs nothing and is good practice.
+All four KayKit packs verified directly against their bundled `LICENSE.txt`
+files in `addons/*/LICENSE.txt` (or `addons/*/Assets/LICENSE.txt`) during
+that pass — each states CC0 explicitly, attribution requested but "not
+mandatory." No credits-screen entry is required for these, but crediting
+Kay Lousberg costs nothing and is good practice.
+
+The seven Kenney packs above were verified against each pack's bundled
+`License.txt`, which states CC0 (public domain) explicitly. Extracted to:
+`assets/textures/kenney_splat_pack/`, `assets/textures/kenney_particle_pack/`,
+`assets/textures/kenney_smoke_particles/`, `assets/ui/kenney_ui_pack_adventure/`,
+`assets/ui/kenney_fantasy_ui_borders/`, `assets/audio/kenney_impact_sounds/`,
+`assets/audio/kenney_interface_sounds/`. No credits-screen entry required
+(CC0), but crediting Kenney costs nothing and is good practice.
 
 ## 4. Candidate Pack Shortlist
 
