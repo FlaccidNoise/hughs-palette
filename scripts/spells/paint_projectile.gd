@@ -1,5 +1,16 @@
 extends Area3D
 
+## World geometry layer. The stopping surface is looked up here only — enemies
+## (layer 2) get an attached splat instead of a world decal.
+const WORLD_LAYER := 4
+## How far back along the flight line the surface probe starts. The Area3D
+## overlap that ends the shot fires once the projectile is already inside the
+## surface, so the probe has to begin behind it to find the face.
+const SURFACE_PROBE_BACK := 1.0
+## How far past the stopping point the probe still looks, for the frame where
+## the overlap fires just short of contact.
+const SURFACE_PROBE_AHEAD := 0.5
+
 @export var speed: float = 15.0
 @export var base_damage: float = 0.0
 @export var lifetime: float = 3.0
@@ -70,11 +81,37 @@ func _handle_hit(body: Node3D) -> void:
 			AudioManager.play_sfx("spell_impact", global_position)
 
 	if PaintManager:
+		# Paint where the shot actually stopped, on the surface that stopped
+		# it: a real normal is what lets the splat pool wrap the prop instead
+		# of leaving a speckle beside the floor blob (#464).
+		var impact_pos := global_position
+		var impact_normal := Vector3.ZERO
+		# The struck body travels with the hit: the pool clamps the splat to
+		# that body's top face so it cannot smear across it.
+		var impact_body: Node = body
+		if not body.is_in_group("enemies"):
+			var surface := _probe_stopping_surface()
+			if not surface.is_empty():
+				impact_pos = surface["position"]
+				impact_normal = surface["normal"]
+				impact_body = surface["collider"]
 		PaintManager.splatter(
-			global_position, paint_color, paint_radius, -1, Vector3.ZERO,
-			body if body.is_in_group("enemies") else null
+			impact_pos, paint_color, paint_radius, -1, impact_normal, impact_body
 		)
 	if AudioManager:
 		AudioManager.play_sfx("paint_splat", global_position)
 
 	queue_free()
+
+
+## Contact point and normal of the world surface that stopped the shot, or an
+## empty Dictionary when the probe finds none (the shot died in the open).
+## Runs once, at death — never in the flight loop.
+func _probe_stopping_surface() -> Dictionary:
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(
+		global_position - _direction * SURFACE_PROBE_BACK,
+		global_position + _direction * SURFACE_PROBE_AHEAD,
+		WORLD_LAYER
+	)
+	return space.intersect_ray(query)

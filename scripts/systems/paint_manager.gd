@@ -148,11 +148,12 @@ func _ready() -> void:
 	_generate_brushes()
 	_build_render_graph()
 	_derive_bounds()
-	# On-geometry splats (paint-tech.md "OWNER RULING 2026-08-03"). Shares the
-	# brush silhouettes with the ground render so both layers look alike.
+	# On-geometry splats (paint-tech.md "OWNER RULING 2026-08-03"). The pool
+	# loads its own Kenney splat silhouettes; the two layers are tied together
+	# by size instead — a geometry splat matches the floor blob the same cast
+	# writes (#464), which is what makes them read as one system.
 	_splats = SplatDecalPool.new()
 	_splats.name = "SplatDecals"
-	_splats.brushes = _brushes
 	add_child(_splats)
 
 

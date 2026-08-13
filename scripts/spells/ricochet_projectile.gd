@@ -71,7 +71,9 @@ func _physics_process(delta: float) -> void:
 		if PaintManager:
 			# The bounce raycast knows the wall normal — the splat decal lands
 			# exactly on the surface that was struck.
-			PaintManager.splatter(hit_pos, paint_color, paint_radius, -1, normal)
+			PaintManager.splatter(
+				hit_pos, paint_color, paint_radius, -1, normal, result["collider"]
+			)
 
 		_bounce_count += 1
 		# Boost damage multiplier on each bounce
@@ -79,8 +81,9 @@ func _physics_process(delta: float) -> void:
 		# Clear pierce memory — new flight segment can re-hit the same enemies
 		_pierced_enemies.clear()
 	elif result:
-		# Out of bounces — stop at the wall
-		_despawn()
+		# Out of bounces — stop at the wall, and paint the wall that stopped
+		# it rather than the air in front of it (#464).
+		_despawn(result["position"], result["normal"], result["collider"])
 		return
 
 	global_position += _direction * speed * delta
@@ -108,7 +111,15 @@ func _on_body_entered(body: Node3D) -> void:
 			)
 
 
-func _despawn() -> void:
+## hit_pos/hit_normal/hit_body describe the surface the bolt died against;
+## leave them out when it simply timed out in the open.
+func _despawn(
+	hit_pos := Vector3.ZERO, hit_normal := Vector3.ZERO, hit_body: Node = null
+) -> void:
 	if PaintManager:
-		PaintManager.splatter(global_position, paint_color, paint_radius)
+		var struck := hit_normal != Vector3.ZERO
+		PaintManager.splatter(
+			hit_pos if struck else global_position, paint_color, paint_radius,
+			-1, hit_normal, hit_body
+		)
 	queue_free()
