@@ -88,6 +88,21 @@ Known limits: `time.scale` does not scale audio uniformly. Feel systems
 (hit-stop, shake) self-disable headless — `state.feel` exposes the numbers so
 checks read state instead of assuming VFX.
 
+Capture gotchas (found during jtbug #464 verification):
+
+- `screenshot` returns a stale frame while the tree is paused — and level-up
+  card screens auto-pause after enemy kills while `state.app` still reads
+  high fps. Before trusting a capture: check `state.ui` for `screens: []`,
+  dismiss cards with `input.key key=enter`, stage live, pause only as the
+  final step, and md5-compare consecutive captures.
+- `paint.clear` while paused wipes the grid but the rendered layer stays
+  visibly stale until the tree runs again.
+- The camera does not follow `player.teleport` over long jumps — wait a beat
+  or stage against an obstacle already in frame.
+- The bridge binds one port (8642, first instance wins). A second `make
+  dev-run` logs "Already in use" and devctl silently drives the OTHER
+  instance. Check `lsof -nP -iTCP:8642` before staging.
+
 ## End-to-end proof
 
 `tools/e2e_run.py` launches the game and plays a full run agent-driven

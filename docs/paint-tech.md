@@ -88,10 +88,10 @@ The CPU `Image` path is replaced:
   1024 pooled Decals, oldest recycled. Every `PaintManager.splatter()`/
   `stamp()` queues an impact: a direct decal when the caller passes the
   surface normal or the body struck (optional `hit_normal`/`hit_body`
-  args). Decal textures are the same generated white splat silhouettes the
-  ground render uses (static ImageTextures — only ViewportTexture is
-  rejected), tinted via `modulate`. Decals orient local +Y to the hit
-  normal. Floor-facing hits (normal.y > 0.85) are never decaled — the
+  args). Decal textures are the 36 Kenney Splat Pack silhouettes
+  (`assets/textures/kenney_splat_pack/`, CC0, static PNGs — only
+  ViewportTexture is rejected), tinted via `modulate`. Decals orient
+  local +Y to the hit normal. Floor-facing hits (normal.y > 0.85) are never decaled — the
   ground plane owns floor visuals. Enemy hits attach small decals that
   follow the body by stored local offset (no reparenting), capped 6 per
   enemy, released when the body frees. The logical grid stays the single
@@ -117,7 +117,29 @@ The CPU `Image` path is replaced:
   instead of churning the pool — old splats no longer visibly vanish
   mid-run. Decals verified on arbitrary meshes via the KayKit props in
   `scenes/arena/arena.tscn` (pillar, barrel, crates, column — CC0).
-  Headless proof: `tests/test_splat_decals.tscn` (15 checks).
+  Splash model v3 (owner ruling 2026-08-13, jtbug #464: floor and prop
+  paint must read as ONE system, no box-shaped artifacts; overturns v2's
+  "splotches much smaller"): the direct impact splat is floor-blob sized —
+  `2 * paint_radius * rand(BRUSH_MIN_SCALE, BRUSH_MAX_SCALE)`, the same
+  distribution the grid stamps, read live from PaintManager so the two
+  layers cannot drift. Every splat stays on the face it was aimed at:
+  no cross-corner bleed (`SURFACE_NORMAL_FADE 0.5`), width capped to
+  92% of the face's visual AABB, top edge clamped below the prop top,
+  aspect floored at 2:1 so clamps narrow rather than flatten. Corners
+  get one splat per face — dedup is normal-aware (`DEDUP_NORMAL_DOT`),
+  so the same spot on the same plane dedups but the other face of a
+  corner never does. Ground bursts sweep 20 rays out to 2.25x radius
+  (the floor blob's full satellite footprint); past the main disc a
+  face gets a 0.9u base band exactly when the grid carries this cast's
+  colour at its foot, so saturated floor never meets a bare face and
+  props on bare ground stay bare. Droplet marks sit at 0.22-0.4u (the
+  ortho-20 legibility floor) and the in-flight spray quads carry a splat
+  albedo with alpha scissor. Worst case 32 decals per burst before
+  dedup; live count exposed as the `paint/live_splat_decals` monitor —
+  watch it against Forward+'s 512 clustered-element budget (shared with
+  lights) in playtests, since paint never decays.
+  Headless proof: `tests/test_splat_decals.tscn` (29 checks, including
+  negative-controlled corner, face-cap, top-clamp, and base-band tests).
 
 ### 3. Buff sampling
 
